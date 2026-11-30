@@ -10,9 +10,13 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) �
 |---|---|---|---|
 | [Revizto Project Intelligence Blueprint](mcp-blueprints/revizto-project-intelligence/) | `2.0.0` | Live project intelligence: a six-view Cowork dashboard over your Revizto licences and projects, plus curated Revizto platform skills. Opens read-only every session; approved writes when you allow them. | Required |
 | [Revizto Project Intelligence Matrix](plugins/revizto-pi-matrix/) | `1.0.1` | Clash governance: build clash tests from your project's search sets or the Codifying Coordination v2.0 template and export them for Revizto to import. Live clash data in 04 Health, read-only. | Optional |
-| [Converters](plugins/converters/) | — | Reserved for Revizto ↔ JSON converters. Nothing published yet. | — |
+| [Revizto JSON Converter Blueprint](plugins/revizto-json-converter/) | `0.1.0` | Convert Search Sets, Clash Tests, and Appearance Templates to readable JSON and back. Standalone local Python tool with synthetic examples and validation. | Not required |
 
 Each plugin installs on its own. Install one or both.
+
+The **JSON Converter Blueprint** runs separately through Python. Follow its
+[own setup instructions](plugins/revizto-json-converter/README.md#install-and-check);
+the Claude installation steps below apply to the two plugins only.
 
 ---
 

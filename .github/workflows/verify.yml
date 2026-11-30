@@ -46,3 +46,32 @@ jobs:
         run: python3 ../../tools/claudeai/install-helper.test.py
       - name: asset, public-safe, read-only, version and licence gates
         run: node tools/verify.mjs
+  converter:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: plugins/revizto-json-converter
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - name: install the declared Python dependencies and verify the Blueprint
+        run: |
+          python3 -m venv "$RUNNER_TEMP/converter-venv"
+          "$RUNNER_TEMP/converter-venv/bin/python" -m pip install -r requirements-tested.txt
+          "$RUNNER_TEMP/converter-venv/bin/python" -B check_bundle.py
+      - name: release inventory and repository licence copies
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path.cwd()
+          manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+          tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "."]).decode().split("\0")) - {""}
+          assert tracked == set(manifest["files"]) | {"MANIFEST.json"}, "Unexpected or missing Blueprint files"
+          assert manifest["version"] == "0.1.0" and manifest["schemaVersion"] == 14
+          for name in ("LICENSE", "NOTICE", "TERMS.md"):
+              assert (root / name).read_bytes() == (root.parents[1] / name).read_bytes(), name
+          print("Release inventory, version and licence copies verified.")
+          PY

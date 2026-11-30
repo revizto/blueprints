@@ -1,0 +1,4209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Revizto exchange JSON pilot v14",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "profile",
+        "fileVersion",
+        "contents"
+      ],
+      "properties": {
+        "format": {
+          "const": "searchSets"
+        },
+        "schemaVersion": {
+          "const": 14
+        },
+        "profile": {
+          "const": "revizto-5.18.0.64503"
+        },
+        "fileVersion": {
+          "const": {
+            "major": 1,
+            "minor": 0
+          }
+        },
+        "contents": {
+          "$ref": "#/$defs/vim.MarkerSearchSetFile"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "profile",
+        "fileVersion",
+        "contents"
+      ],
+      "properties": {
+        "format": {
+          "const": "clashTests"
+        },
+        "schemaVersion": {
+          "const": 14
+        },
+        "profile": {
+          "const": "revizto-5.18.0.64503"
+        },
+        "fileVersion": {
+          "const": {
+            "major": 1,
+            "minor": 0
+          }
+        },
+        "contents": {
+          "$ref": "#/$defs/ReadableClashContents"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "profile",
+        "fileVersion",
+        "contents"
+      ],
+      "properties": {
+        "format": {
+          "const": "appearanceTemplates"
+        },
+        "schemaVersion": {
+          "const": 14
+        },
+        "profile": {
+          "const": "revizto-5.18.0.64503"
+        },
+        "fileVersion": {
+          "const": {
+            "major": 1,
+            "minor": 0
+          }
+        },
+        "contents": {
+          "$ref": "#/$defs/vim.AppearSetFile"
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "vim.MarkerSearchSetFile": {
+      "type": "object",
+      "properties": {
+        "searchSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.MarkerSearchSet"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.MarkerSearchSet": {
+      "type": "object",
+      "properties": {
+        "guid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "parentGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/vim.SearchProto.Set"
+        },
+        "nameStorages": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "created": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)$",
+              "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+            },
+            "updated": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)$",
+              "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+            }
+          }
+        },
+        "type": {
+          "enum": [
+            "folder",
+            "searchSet"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "guid",
+        "type"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "folder"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "query"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ]
+    },
+    "vim.SearchProto.Set": {
+      "type": "object",
+      "properties": {
+        "pruneBelowResult": {
+          "type": "boolean"
+        },
+        "expression": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.SearchProto.Set.Token"
+          }
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "any",
+            "firstObject"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.Set.Token": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "condition",
+            "leftBracket",
+            "rightBracket",
+            "or",
+            "and",
+            "not",
+            "searchIn"
+          ]
+        },
+        "condition": {
+          "$ref": "#/$defs/vim.SearchProto.Condition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.Condition": {
+      "type": "object",
+      "properties": {
+        "searchSet": {
+          "$ref": "#/$defs/vim.SearchProto.SetCondition"
+        },
+        "property": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition"
+        },
+        "sectionBox": {
+          "$ref": "#/$defs/vim.SearchProto.SectionBoxCondition"
+        },
+        "smartSelection": {
+          "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+        },
+        "selection": {
+          "$ref": "#/$defs/vim.SearchProto.SelectionCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.SetCondition": {
+      "type": "object",
+      "properties": {
+        "setRef": {
+          "$ref": "#/$defs/vim.SearchProto.SetRef"
+        },
+        "set": {
+          "$ref": "#/$defs/vim.SearchProto.Set"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.SetRef": {
+      "type": "object",
+      "properties": {
+        "guid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.PropertyCondition": {
+      "type": "object",
+      "properties": {
+        "comparison": {
+          "type": "object",
+          "properties": {
+            "matchCategoryDisplayName": {
+              "type": "boolean"
+            },
+            "matchCategoryInternalName": {
+              "type": "boolean"
+            },
+            "matchPropertyDisplayName": {
+              "type": "boolean"
+            },
+            "matchPropertyInternalName": {
+              "type": "boolean"
+            },
+            "matchCase": {
+              "type": "boolean"
+            },
+            "matchDiacritics": {
+              "type": "boolean"
+            },
+            "matchCharacterWidths": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "matchCategoryDisplayName",
+            "matchCategoryInternalName",
+            "matchPropertyDisplayName",
+            "matchPropertyInternalName",
+            "matchCase",
+            "matchDiacritics",
+            "matchCharacterWidths"
+          ],
+          "additionalProperties": false
+        },
+        "category": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition.NameType"
+        },
+        "property": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition.NameType"
+        },
+        "value": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition.DataType"
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "never",
+            "hasCategory",
+            "hasNoCategory",
+            "hasProperty",
+            "hasNoProperty",
+            "sameType",
+            "equals",
+            "notEquals",
+            "lessThan",
+            "lessOrEqual",
+            "greaterOrEqual",
+            "greaterThan",
+            "contains",
+            "wildcard",
+            "empty",
+            "notEmpty",
+            "notDefined"
+          ]
+        },
+        "valueType": {
+          "type": "string",
+          "enum": [
+            "none",
+            "integer",
+            "decimal",
+            "boolean",
+            "identifierString",
+            "displayString",
+            "time",
+            "length",
+            "angle",
+            "area",
+            "volume"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "operator"
+            ],
+            "properties": {
+              "operator": {
+                "enum": [
+                  "empty",
+                  "hasCategory",
+                  "hasNoCategory",
+                  "hasNoProperty",
+                  "hasProperty",
+                  "notDefined",
+                  "notEmpty"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "valueType"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "vim.SearchProto.PropertyCondition.NameType": {
+      "type": "object",
+      "properties": {
+        "internalName": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.PropertyCondition.DataType": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "none"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "integer"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "decimal"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "boolean"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "identifierString"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "displayString"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "time"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "length"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "angle"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "area"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "volume"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 0
+        }
+      ]
+    },
+    "vim.SearchProto.SectionBoxCondition": {
+      "type": "object",
+      "properties": {
+        "sectioncuts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.Plane"
+          }
+        },
+        "bind3D": {
+          "$ref": "#/$defs/vim.Bind3d"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.Plane": {
+      "type": "object",
+      "properties": {
+        "normal": {
+          "$ref": "#/$defs/vim.Vector3"
+        },
+        "dist": {
+          "type": "number"
+        },
+        "existBind": {
+          "type": "boolean"
+        },
+        "normalBind": {
+          "$ref": "#/$defs/vim.Vector3"
+        },
+        "distBind": {
+          "type": "number"
+        },
+        "roadName": {
+          "type": "string"
+        },
+        "roadGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "distFootFromRoadStart": {
+          "type": "number"
+        },
+        "backwardRoadCut": {
+          "type": "boolean"
+        },
+        "verticalRoadCut": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.Vector3": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.Bind3d": {
+      "type": "object",
+      "properties": {
+        "sceneId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "cadId": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "instanceCadPartId": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.SmartSelectionCondition": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "selected",
+            "below"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.SearchProto.Condition"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.SelectionCondition": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "add",
+            "remove"
+          ]
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sceneBindUniqueId",
+              "cadId",
+              "instanceCadPartId",
+              "entityId"
+            ],
+            "properties": {
+              "sceneBindUniqueId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "cadId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "instanceCadPartId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "entityId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              }
+            }
+          }
+        },
+        "referencesWithAuthoringIds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sceneBindUniqueId",
+              "cadId",
+              "instanceCadPartId",
+              "entityId",
+              "authoringToolId"
+            ],
+            "properties": {
+              "sceneBindUniqueId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "cadId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "instanceCadPartId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "entityId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "authoringToolId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "references",
+          "referencesWithAuthoringIds"
+        ]
+      }
+    },
+    "vim.SearchProto.SelectionStorageSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sceneBindUniqueId",
+              "cadId",
+              "instanceCadPartId",
+              "entityId"
+            ],
+            "properties": {
+              "sceneBindUniqueId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "cadId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "instanceCadPartId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "entityId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              }
+            }
+          }
+        },
+        "referencesWithAuthoringIds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sceneBindUniqueId",
+              "cadId",
+              "instanceCadPartId",
+              "entityId",
+              "authoringToolId"
+            ],
+            "properties": {
+              "sceneBindUniqueId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "cadId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "instanceCadPartId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "entityId": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$",
+                "maxLength": 20
+              },
+              "authoringToolId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "references"
+          ]
+        },
+        {
+          "required": [
+            "referencesWithAuthoringIds"
+          ]
+        }
+      ]
+    },
+    "Revizto.Clashes.SClashesTestsFile": {
+      "type": "object",
+      "properties": {
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesTest"
+          }
+        },
+        "revisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesTestRevision"
+          }
+        },
+        "customizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesTestCustomization"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTest": {
+      "type": "object",
+      "properties": {
+        "guid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "autor": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "isLock": {
+          "type": "boolean"
+        },
+        "isMyLock": {
+          "type": "boolean"
+        },
+        "lockAuthor": {
+          "type": "string"
+        },
+        "lockDateTime": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "editors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesTestEditor"
+          }
+        },
+        "lastITSyncedResultStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestEditor": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "permission": {
+          "type": "string",
+          "enum": [
+            "admin",
+            "editResults",
+            "noPermissions"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestRevision": {
+      "type": "object",
+      "properties": {
+        "testGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "guid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "isRemoved": {
+          "type": "boolean"
+        },
+        "autor": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "customizationGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "customizationStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "customizationSelectionStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "customizationRuleStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "result3DStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultSelectionStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultRuleStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "stat": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestStat"
+        },
+        "localCreatedAt": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "localCreatedBy": {
+          "type": "string"
+        },
+        "clashDetectionAt": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "clashDetectionBy": {
+          "type": "string"
+        },
+        "syncITAt": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "syncITBy": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "cacheVersion": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "affectedModelsStat": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.ClashesTestAffectedModelStat"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestStat": {
+      "type": "object",
+      "properties": {
+        "clashesNew": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "clashesClashing": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "clashesResolved": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "groupsNew": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "groupsClashing": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "groupsResolved": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "groupsReviewed": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "issue": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "notIssue": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "issueOpen": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "issueInprogress": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "issueSolved": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "issueClosed": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "issueDeleted": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "resultStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "groupsNotReviewed": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "groupsApproved": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "groupsOnHold": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.ClashesTestAffectedModelStat": {
+      "type": "object",
+      "properties": {
+        "modelReviztoId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "modelPathOfNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clashesCount": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestCustomization": {
+      "type": "object",
+      "properties": {
+        "searchSetsA": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SSearchSetRef"
+          }
+        },
+        "searchSetsB": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SSearchSetRef"
+          }
+        },
+        "rule": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestRule"
+        },
+        "levelModel": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestLevelModel"
+        },
+        "gridModels": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestGridModels"
+        },
+        "clashNaming": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestClashNaming"
+        },
+        "clashMetadata": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestClashMetadata"
+        },
+        "grouping": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestGrouping"
+        },
+        "issueAutomation": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestIssueAutomation"
+        },
+        "issueViewSettings": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestIssueViewSettings"
+        },
+        "ignoreRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashTestIgnoreRule"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SSearchSetRef": {
+      "type": "object",
+      "properties": {
+        "guid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestRule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "treatContainedObjectsAsClashes",
+            "treatTouchingAsClash",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "hard"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "treatTouchingAsClash": {
+              "type": "boolean"
+            },
+            "treatContainedObjectsAsClashes": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clearance",
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "clearance"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "clearance": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMinimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "ft",
+                        "m",
+                        "mm"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "horizontal",
+                    "vertical",
+                    "unit"
+                  ],
+                  "properties": {
+                    "horizontal": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "vertical": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "ft",
+                        "m",
+                        "mm"
+                      ]
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "horizontal": {
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "vertical": {
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "penetrationTolerance",
+            "treatContainedObjectsAsClashes",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "tolerance"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "treatContainedObjectsAsClashes": {
+              "type": "boolean"
+            },
+            "penetrationTolerance": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0,
+                      "exclusiveMinimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "ft",
+                        "m",
+                        "mm"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "horizontal",
+                    "vertical",
+                    "unit"
+                  ],
+                  "properties": {
+                    "horizontal": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "vertical": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "ft",
+                        "m",
+                        "mm"
+                      ]
+                    }
+                  },
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "horizontal": {
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    },
+                    {
+                      "properties": {
+                        "vertical": {
+                          "exclusiveMinimum": 0
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "surfaces",
+            "treatTouchingAsClash",
+            "type",
+            "verticalClearance"
+          ],
+          "properties": {
+            "type": {
+              "const": "directlyAbove"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "verticalClearance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            },
+            "treatTouchingAsClash": {
+              "type": "boolean"
+            },
+            "surfaces": {
+              "enum": [
+                "topToBottom",
+                "bottomToTop",
+                "topToTop",
+                "bottomToBottom"
+              ]
+            },
+            "distanceCalculation": {
+              "enum": [
+                "vertical",
+                "extremePoints"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "surfaces": {
+                    "enum": [
+                      "topToBottom",
+                      "bottomToTop"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "distanceCalculation"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "distanceCalculation"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "surfaces",
+            "treatTouchingAsClash",
+            "type",
+            "verticalClearance"
+          ],
+          "properties": {
+            "type": {
+              "const": "directlyBelow"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "verticalClearance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            },
+            "treatTouchingAsClash": {
+              "type": "boolean"
+            },
+            "surfaces": {
+              "enum": [
+                "topToBottom",
+                "bottomToTop",
+                "topToTop",
+                "bottomToBottom"
+              ]
+            },
+            "distanceCalculation": {
+              "enum": [
+                "vertical",
+                "extremePoints"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "surfaces": {
+                    "enum": [
+                      "topToBottom",
+                      "bottomToTop"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "distanceCalculation"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "distanceCalculation"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "inside"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "duplicates"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "requiredObjectCount",
+            "requiredProximity",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "requiredObjectProximity"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "requiredObjectCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "requiredProximity": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "value",
+                    "unit"
+                  ],
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "ft",
+                        "m",
+                        "mm"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "horizontal",
+                    "vertical",
+                    "unit"
+                  ],
+                  "properties": {
+                    "horizontal": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "vertical": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "ft",
+                        "m",
+                        "mm"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "requiredDistance",
+            "requiredObjectCount",
+            "surfaces",
+            "treatTouchingAsClash",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "requiredObjectProximityAbove"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "requiredObjectCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "surfaces": {
+              "enum": [
+                "topToBottom",
+                "bottomToTop",
+                "topToTop",
+                "bottomToBottom"
+              ]
+            },
+            "requiredDistance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            },
+            "treatTouchingAsClash": {
+              "type": "boolean"
+            },
+            "distanceCalculation": {
+              "enum": [
+                "vertical",
+                "extremePoints"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "surfaces": {
+                    "enum": [
+                      "topToBottom",
+                      "bottomToTop"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "distanceCalculation"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "distanceCalculation"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "requiredDistance",
+            "requiredObjectCount",
+            "surfaces",
+            "treatTouchingAsClash",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "requiredObjectProximityBelow"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "requiredObjectCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "surfaces": {
+              "enum": [
+                "topToBottom",
+                "bottomToTop",
+                "topToTop",
+                "bottomToBottom"
+              ]
+            },
+            "requiredDistance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            },
+            "treatTouchingAsClash": {
+              "type": "boolean"
+            },
+            "distanceCalculation": {
+              "enum": [
+                "vertical",
+                "extremePoints"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "surfaces": {
+                    "enum": [
+                      "topToBottom",
+                      "bottomToTop"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "distanceCalculation"
+                ]
+              },
+              "else": {
+                "not": {
+                  "required": [
+                    "distanceCalculation"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ignore",
+            "ignoreClashesWithinSameElement",
+            "objects",
+            "requiredObjectCount",
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "requiredObjectProximityInside"
+            },
+            "objects": {
+              "enum": [
+                "elements",
+                "geometries"
+              ]
+            },
+            "ignore": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sameModel",
+                "roomObjects",
+                "areaObjects",
+                "spaceObjects",
+                "zoneObjects",
+                "duplicates"
+              ],
+              "properties": {
+                "sameModel": {
+                  "type": "boolean"
+                },
+                "roomObjects": {
+                  "type": "boolean"
+                },
+                "areaObjects": {
+                  "type": "boolean"
+                },
+                "spaceObjects": {
+                  "type": "boolean"
+                },
+                "zoneObjects": {
+                  "type": "boolean"
+                },
+                "duplicates": {
+                  "enum": [
+                    "none",
+                    "similar",
+                    "strict"
+                  ]
+                }
+              }
+            },
+            "ignoreClashesWithinSameElement": {
+              "type": "boolean"
+            },
+            "requiredObjectCount": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      ]
+    },
+    "Revizto.Clashes.SClashesTestLevelModel": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source"
+          ],
+          "properties": {
+            "source": {
+              "const": "project"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "model",
+            "useLevelAboveClash"
+          ],
+          "properties": {
+            "source": {
+              "const": "custom"
+            },
+            "model": {
+              "$ref": "#/$defs/Revizto.Clashes.SPermanentLinkIdNamed"
+            },
+            "useLevelAboveClash": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "Revizto.Clashes.SPermanentLinkIdNamed": {
+      "type": "object",
+      "properties": {
+        "sceneBindUniqueId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestGridModels": {
+      "type": "object",
+      "properties": {
+        "linkIdNameds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SPermanentLinkIdNamed"
+          }
+        },
+        "proximityOfGridIntersections": {
+          "type": "number"
+        },
+        "isStoreGridIntersectionsInProximity": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestClashNaming": {
+      "type": "object",
+      "properties": {
+        "nameFormat": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesNameFormatItem"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesNameFormatItem": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "enum": [
+            "text",
+            "geometryA",
+            "elementA",
+            "geometryB",
+            "elementB",
+            "selectionElementA",
+            "selectionElementB",
+            "selectionGeometryA",
+            "selectionGeometryB",
+            "selectionLevel",
+            "selectionGrid",
+            "selectionRoom",
+            "selectionZone",
+            "selectionArea",
+            "selectionSpace",
+            "propertyElementA",
+            "propertyElementB",
+            "propertyGeometryA",
+            "propertyGeometryB",
+            "selectionSearchSet",
+            "selectionRoad"
+          ]
+        },
+        "text": {
+          "type": "string"
+        },
+        "condition": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestClashMetadata": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "collectAll"
+          ],
+          "properties": {
+            "collectAll": {
+              "const": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "isLevel": {
+              "type": "boolean"
+            },
+            "isRoom": {
+              "type": "boolean"
+            },
+            "isZone": {
+              "type": "boolean"
+            },
+            "isArea": {
+              "type": "boolean"
+            },
+            "isSpace": {
+              "type": "boolean"
+            },
+            "isGrid": {
+              "type": "boolean"
+            },
+            "collectAll": {
+              "const": false
+            },
+            "isRoad": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Revizto.Clashes.SClashesTestGrouping": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesTestGrouping.Item"
+          }
+        },
+        "nameFormat": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesNameFormatItem"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestGrouping.Item": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "selection"
+          ],
+          "properties": {
+            "type": {
+              "const": "selection"
+            },
+            "selection": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingBySelection"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "distance"
+          ],
+          "properties": {
+            "type": {
+              "const": "proximity"
+            },
+            "distance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "chainingDistance",
+            "maximumChainSize"
+          ],
+          "properties": {
+            "type": {
+              "const": "chainedProximity"
+            },
+            "chainingDistance": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            },
+            "maximumChainSize": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "ft",
+                    "m",
+                    "mm"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "property"
+          ],
+          "properties": {
+            "type": {
+              "const": "property"
+            },
+            "property": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingByProperty"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "searchSet"
+          ],
+          "properties": {
+            "type": {
+              "const": "searchSet"
+            },
+            "searchSet": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingBySearchSet"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "area"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "grid"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "groupAllTogether"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "level"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "room"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "space"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "zone"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "const": "road"
+            },
+            "selection": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingBySelection"
+            },
+            "proximity": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingByProximity"
+            },
+            "chainedProximity": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingByChainedProximity"
+            },
+            "property": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingByProperty"
+            },
+            "searchSet": {
+              "$ref": "#/$defs/Revizto.Clashes.SGroupingBySearchSet"
+            }
+          }
+        }
+      ]
+    },
+    "Revizto.Clashes.SGroupingBySelection": {
+      "type": "object",
+      "properties": {
+        "select": {
+          "type": "string",
+          "enum": [
+            "elementA",
+            "elementB",
+            "geometryA",
+            "geometryB"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SGroupingByProximity": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SGroupingByChainedProximity": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "type": "number"
+        },
+        "maxChainLength": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SGroupingByProperty": {
+      "type": "object",
+      "properties": {
+        "select": {
+          "type": "string",
+          "enum": [
+            "elementA",
+            "elementB",
+            "geometryA",
+            "geometryB"
+          ]
+        },
+        "condition": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SGroupingBySearchSet": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "defaultName": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SGroupingBySearchSetRule"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SGroupingBySearchSetRule": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SGroupingBySearchSetCondition"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SGroupingBySearchSetCondition": {
+      "type": "object",
+      "properties": {
+        "logicalOP": {
+          "type": "string",
+          "enum": [
+            "or",
+            "and"
+          ]
+        },
+        "groupingCondition": {
+          "type": "string",
+          "enum": [
+            "anyClashingObject",
+            "clashingObjectA",
+            "clashingObjectB",
+            "bothClashingObjects",
+            "noneOfTheClashingObjects",
+            "clashingObjectADoesnt",
+            "clashingObjectBDoesnt"
+          ]
+        },
+        "searchSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SSearchSetRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestIssueAutomation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "isSyncAllClashes": {
+          "type": "boolean"
+        },
+        "isAddClashNumberToIssueName": {
+          "type": "boolean"
+        },
+        "advancedAutomationData": {
+          "$ref": "#/$defs/Revizto.Clashes.SAdvancedAutomationData"
+        },
+        "stamp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "guid": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+            },
+            "abbreviation": {
+              "type": "string"
+            }
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assignee": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "none",
+                "trivial",
+                "minor",
+                "major",
+                "critical",
+                "blocker"
+              ]
+            },
+            "deadline": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Revizto.Clashes.SDateOffset"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "watchers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "watcherTags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "customType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Revizto.Clashes.SDateOffset": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "string",
+          "enum": [
+            "days",
+            "weeks",
+            "months"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SAdvancedAutomationData": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "dontCreateIssue",
+            "createIssue"
+          ]
+        },
+        "advancedAutomationRules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SAdvancedAutomationRule"
+          }
+        },
+        "locationFilters": {
+          "$ref": "#/$defs/Revizto.Clashes.SLocationFilters"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SAdvancedAutomationRule": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SAdvancedAutomationCondition"
+          }
+        },
+        "action": {
+          "$ref": "#/$defs/Revizto.Clashes.SAdvancedAutomationAction"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SAdvancedAutomationCondition": {
+      "type": "object",
+      "properties": {
+        "logicalOP": {
+          "type": "string",
+          "enum": [
+            "or",
+            "and"
+          ]
+        },
+        "advancedAutomationCondition": {
+          "type": "string",
+          "enum": [
+            "anyObject",
+            "anyObjectA",
+            "anyObjectB",
+            "noObjects",
+            "noObjectsA",
+            "noObjectsB",
+            "allObjects",
+            "allObjectsA",
+            "allObjectsB"
+          ]
+        },
+        "searchSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SSearchSetRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SAdvancedAutomationAction": {
+      "type": "object",
+      "properties": {
+        "createIssue": {
+          "$ref": "#/$defs/Revizto.Clashes.SAdvancedAutomationActionCreateIssue"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SAdvancedAutomationActionCreateIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stamp": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "guid": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+            },
+            "abbreviation": {
+              "type": "string"
+            }
+          }
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "assignee": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "priority": {
+              "type": "string",
+              "enum": [
+                "none",
+                "trivial",
+                "minor",
+                "major",
+                "critical",
+                "blocker"
+              ]
+            },
+            "deadline": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Revizto.Clashes.SDateOffset"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "watchers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "watcherTags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "customType": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Revizto.Clashes.SLocationFilters": {
+      "type": "object",
+      "properties": {
+        "areaFilter": {
+          "$ref": "#/$defs/Revizto.Clashes.SLocationFilter"
+        },
+        "spaceFilter": {
+          "$ref": "#/$defs/Revizto.Clashes.SLocationFilter"
+        },
+        "roomFilter": {
+          "$ref": "#/$defs/Revizto.Clashes.SLocationFilter"
+        },
+        "levelFilter": {
+          "$ref": "#/$defs/Revizto.Clashes.SLocationFilter"
+        },
+        "zoneFilter": {
+          "$ref": "#/$defs/Revizto.Clashes.SLocationFilter"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SLocationFilter": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "enum": [
+            "onlyCreateIfAny",
+            "onlyCreateIfAll",
+            "dontCreateIfAny",
+            "dontCreateIfAll"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings": {
+      "type": "object",
+      "properties": {
+        "clashColorSelectionA": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
+          "description": "#RRGGBBAA; #RRGGBB input implies full opacity. Output uses eight uppercase hex digits."
+        },
+        "clashColorSelectionB": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
+          "description": "#RRGGBBAA; #RRGGBB input implies full opacity. Output uses eight uppercase hex digits."
+        },
+        "clashColorResolvedIgnored": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$",
+          "description": "#RRGGBBAA; #RRGGBB input implies full opacity. Output uses eight uppercase hex digits."
+        },
+        "defaultZoomFactor": {
+          "type": "number"
+        },
+        "heightIsDefinedByNeighboringLevels": {
+          "type": "boolean"
+        },
+        "issueScreenshotSettings": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings"
+        },
+        "syncUpdateScreenshot": {
+          "type": "string",
+          "enum": [
+            "changed",
+            "all",
+            "changedExceptManual",
+            "none"
+          ]
+        },
+        "syncUpdateView": {
+          "type": "string",
+          "enum": [
+            "changed",
+            "all",
+            "none"
+          ]
+        },
+        "sectionBoxFitAround": {
+          "type": "string",
+          "enum": [
+            "clash",
+            "level"
+          ]
+        },
+        "sectionBoxTopOffset": {
+          "type": "number"
+        },
+        "sectionBoxBotOffset": {
+          "type": "number"
+        },
+        "focusCameraOnLevel": {
+          "type": "boolean"
+        },
+        "sectionBoxSizeLimit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unit": {
+              "enum": [
+                "ft",
+                "m",
+                "mm"
+              ]
+            }
+          },
+          "description": "Full UI size limit; encoding converts to half-size in feet."
+        },
+        "camera": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "direction"
+              ],
+              "properties": {
+                "direction": {
+                  "enum": [
+                    "top",
+                    "automatic",
+                    "bottom",
+                    "left",
+                    "right",
+                    "front",
+                    "back",
+                    "topFrontLeft",
+                    "topFrontRight",
+                    "topBackLeft",
+                    "topBackRight"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "direction",
+                "verticalAngleDegrees",
+                "horizontalAngleDegrees"
+              ],
+              "properties": {
+                "direction": {
+                  "const": "manual"
+                },
+                "verticalAngleDegrees": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "horizontalAngleDegrees": {
+                  "type": "number"
+                }
+              }
+            }
+          ]
+        },
+        "sectionBoxHorizontalExtentModel": {
+          "$ref": "#/$defs/vim.SearchProto.SelectionStorageItemLIIL"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "sectionBoxFitAround"
+            ],
+            "properties": {
+              "sectionBoxFitAround": {
+                "const": "level"
+              }
+            }
+          },
+          "then": {},
+          "else": {
+            "not": {
+              "required": [
+                "sectionBoxHorizontalExtentModel"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings": {
+      "type": "object",
+      "properties": {
+        "appearance": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings.AppearenceStruct"
+        },
+        "clashColors": {
+          "type": "string",
+          "enum": [
+            "threeColors",
+            "twoColors"
+          ]
+        },
+        "transparentA": {
+          "type": "boolean"
+        },
+        "transparentB": {
+          "type": "boolean"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "clashViewpoint",
+            "topDownMap",
+            "both"
+          ]
+        },
+        "grids": {
+          "type": "boolean"
+        },
+        "mapRooms": {
+          "type": "boolean"
+        },
+        "mapZoomFactor": {
+          "type": "number"
+        },
+        "isolation": {
+          "type": "string",
+          "enum": [
+            "isolateInTransparency",
+            "isolate",
+            "showAll"
+          ]
+        },
+        "isApplySectionBox": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings.AppearenceStruct": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "white",
+            "noAppearance",
+            "userAppearanceTemplate"
+          ]
+        },
+        "atguid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "atName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.SelectionStorageItemLIIL": {
+      "type": "object",
+      "properties": {
+        "sceneBindUniqueId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        },
+        "cadId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        },
+        "instanceCadPartId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        },
+        "entityId": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "maxLength": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "Revizto.Clashes.SClashTestIgnoreRule": {
+      "type": "object",
+      "properties": {
+        "ruleType": {
+          "type": "string",
+          "enum": [
+            "abSearchSet",
+            "aSearchSet",
+            "bSearchSet",
+            "bothProperty",
+            "bothSearchSet",
+            "bothABSearchSet"
+          ]
+        },
+        "searchSets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SSearchSetRef"
+          }
+        },
+        "searchSetsB": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SSearchSetRef"
+          }
+        },
+        "condition": {
+          "$ref": "#/$defs/vim.SearchProto.PropertyCondition"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.AppearSetFile": {
+      "type": "object",
+      "properties": {
+        "templates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.AppearSet"
+          }
+        },
+        "templateOrder": {
+          "$ref": "#/$defs/vim.AppearSetOrder"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "templates"
+      ]
+    },
+    "vim.AppearSet": {
+      "type": "object",
+      "properties": {
+        "created": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "updated": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "name": {
+          "type": "string"
+        },
+        "share": {
+          "type": "string",
+          "enum": [
+            "personal",
+            "everyone"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.SearchProto.VisualOperation"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "rules"
+      ]
+    },
+    "vim.SMarker.VisualOperations": {
+      "type": "object",
+      "properties": {
+        "storageFormat": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "storageHash": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "storage": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.AppearSet.Refs": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.SearchProto.SetRef"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.AppearSetOrder": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.AppearSetOrder.Item"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.AppearSetOrder.Item": {
+      "type": "object",
+      "properties": {
+        "guid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SMarker.VisualOperationsStorage": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vim.SearchProto.VisualOperation"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "vim.SearchProto.VisualOperation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "none"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "hide"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "unhide"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "isolate"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "color"
+          ],
+          "properties": {
+            "operation": {
+              "const": "color"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "transparencyPercent"
+          ],
+          "properties": {
+            "operation": {
+              "const": "transparent"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            },
+            "transparencyPercent": {
+              "type": "integer",
+              "enum": [
+                25,
+                50,
+                75
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation",
+            "surroundingTransparencyPercent"
+          ],
+          "properties": {
+            "operation": {
+              "const": "isolateInTransparency"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            },
+            "surroundingTransparencyPercent": {
+              "type": "integer",
+              "enum": [
+                25,
+                50,
+                75
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "resetColor"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "resetTransparency"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "unhideAll"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "resetAllColor"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "resetAllTransparency"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "require"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "unrequire"
+            },
+            "selection": {
+              "$ref": "#/$defs/vim.SearchProto.SmartSelectionCondition"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "unrequireAll"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "operation"
+          ],
+          "properties": {
+            "operation": {
+              "const": "showAll"
+            }
+          }
+        }
+      ]
+    },
+    "ExportStateMetadata": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "isRemoved": {
+          "type": "boolean"
+        },
+        "autor": {
+          "type": "string"
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "customizationStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "customizationSelectionStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "customizationRuleStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "result3DStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultSelectionStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "resultRuleStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "stat": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestStat"
+        },
+        "localCreatedAt": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "localCreatedBy": {
+          "type": "string"
+        },
+        "clashDetectionAt": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "clashDetectionBy": {
+          "type": "string"
+        },
+        "syncITAt": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)$",
+          "description": "A decimal 64-bit integer string preserves precision in HTML and JavaScript."
+        },
+        "syncITBy": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "cacheVersion": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "affectedModelsStat": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.ClashesTestAffectedModelStat"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReadableClashTest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "autor": {
+          "type": "string"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "editors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Revizto.Clashes.SClashesTestEditor"
+          }
+        },
+        "lastITSyncedResultStateGuid": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "settings": {
+          "$ref": "#/$defs/Revizto.Clashes.SClashesTestCustomization"
+        },
+        "exportMetadata": {
+          "$ref": "#/$defs/ExportStateMetadata"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "settings",
+        "exportMetadata"
+      ]
+    },
+    "ReadableClashContents": {
+      "type": "object",
+      "required": [
+        "tests"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReadableClashTest"
+          }
+        }
+      }
+    }
+  }
+}

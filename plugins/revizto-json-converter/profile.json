@@ -1,0 +1,267 @@
+{
+  "id": "revizto-5.18.0.64503",
+  "enums": {
+    "vim.SearchProto.Set.Token.type": {
+      "condition": 0,
+      "leftBracket": 1,
+      "rightBracket": 2,
+      "or": 3,
+      "and": 4,
+      "not": 5,
+      "searchIn": 6
+    },
+    "vim.SearchProto.PropertyCondition.test": {
+      "never": 0,
+      "hasCategory": 1,
+      "hasNoCategory": 2,
+      "hasProperty": 3,
+      "hasNoProperty": 4,
+      "sameType": 5,
+      "equals": 6,
+      "notEquals": 7,
+      "lessThan": 8,
+      "lessOrEqual": 9,
+      "greaterOrEqual": 10,
+      "greaterThan": 11,
+      "contains": 12,
+      "wildcard": 13,
+      "empty": 14,
+      "notEmpty": 15,
+      "notDefined": 16
+    },
+    "vim.SearchProto.PropertyCondition.DataType.type": {
+      "none": 0,
+      "integer": 1,
+      "decimal": 2,
+      "boolean": 3,
+      "identifierString": 4,
+      "displayString": 5,
+      "time": 6,
+      "length": 7,
+      "angle": 8,
+      "area": 9,
+      "volume": 10
+    },
+    "vim.SearchProto.SelectionCondition.operaion": {
+      "add": 0,
+      "remove": 1
+    },
+    "vim.SearchProto.SmartSelectionCondition.mode": {
+      "selected": 0,
+      "below": 1
+    },
+    "vim.SearchProto.SelectionStorageSlot.storage_format": {
+      "liil": 1,
+      "liils": 2
+    },
+    "Revizto.Clashes.SClashesTestRule.TestType": {
+      "hard": 0,
+      "clearance": 1,
+      "tolerance": 2,
+      "clearanceSplit": 3,
+      "toleranceSplit": 4,
+      "directlyAbove": 5,
+      "directlyBelow": 6,
+      "inside": 7,
+      "duplicates": 8,
+      "requiredObjectProximity": 9,
+      "requiredObjectProximityVerticalHorizontal": 10,
+      "requiredObjectProximityAbove": 11,
+      "requiredObjectProximityBelow": 12,
+      "requiredObjectProximityInside": 13
+    },
+    "Revizto.Clashes.SClashesTestGrouping.Item.Type": {
+      "selection": 0,
+      "level": 1,
+      "grid": 2,
+      "room": 3,
+      "zone": 4,
+      "area": 5,
+      "space": 6,
+      "proximity": 7,
+      "chainedProximity": 8,
+      "property": 9,
+      "groupAllTogether": 10,
+      "searchSet": 11,
+      "road": 12
+    },
+    "Revizto.Clashes.SClashesTestEditor.Permission": {
+      "admin": 0,
+      "editResults": 1,
+      "noPermissions": 2
+    },
+    "Revizto.Clashes.SGroupingBySelection.Select": {
+      "elementA": 0,
+      "elementB": 1,
+      "geometryA": 2,
+      "geometryB": 3
+    },
+    "Revizto.Clashes.SGroupingByProperty.Select": {
+      "elementA": 0,
+      "elementB": 1,
+      "geometryA": 2,
+      "geometryB": 3
+    },
+    "Revizto.Clashes.SDateOffset.units": {
+      "days": 0,
+      "weeks": 1,
+      "months": 2
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.SyncUpdateScreenshot": {
+      "changed": 0,
+      "all": 1,
+      "changedExceptManual": 2,
+      "none": 3
+    },
+    "vim.SearchProto.Set.resolution": {
+      "any": 0,
+      "firstObject": 1
+    },
+    "Revizto.Clashes.SClashTestIgnoreRule.RuleType": {
+      "abSearchSet": 0,
+      "aSearchSet": 1,
+      "bSearchSet": 2,
+      "bothProperty": 3,
+      "bothSearchSet": 4,
+      "bothABSearchSet": 5
+    },
+    "Revizto.Clashes.SAdvancedAutomationData.Action": {
+      "dontCreateIssue": 0,
+      "createIssue": 1
+    },
+    "Revizto.Clashes.SAdvancedAutomationCondition.LogicalOP": {
+      "or": 0,
+      "and": 1
+    },
+    "Revizto.Clashes.SAdvancedAutomationCondition.AdvancedAutomationCondition": {
+      "anyObject": 0,
+      "anyObjectA": 1,
+      "anyObjectB": 2,
+      "noObjects": 3,
+      "noObjectsA": 4,
+      "noObjectsB": 5,
+      "allObjects": 6,
+      "allObjectsA": 7,
+      "allObjectsB": 8
+    },
+    "Revizto.Clashes.SLocationFilter.Operation": {
+      "onlyCreateIfAny": 0,
+      "onlyCreateIfAll": 1,
+      "dontCreateIfAny": 2,
+      "dontCreateIfAll": 3
+    },
+    "Revizto.Clashes.SClashesTestIssueAutomation.Prority": {
+      "none": 0,
+      "trivial": 1,
+      "minor": 2,
+      "major": 3,
+      "critical": 4,
+      "blocker": 5
+    },
+    "Revizto.Clashes.SAdvancedAutomationActionCreateIssue.Prority": {
+      "none": 0,
+      "trivial": 1,
+      "minor": 2,
+      "major": 3,
+      "critical": 4,
+      "blocker": 5
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.DefaultCameraAngle": {
+      "automatic": 0,
+      "deg45TopDown": 1,
+      "deg45BottomUp": 2,
+      "topDown": 3,
+      "bottomUp": 4,
+      "fromSide": 5
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.SyncUpdateView": {
+      "changed": 0,
+      "all": 1,
+      "none": 2
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.SectionBoxFitAround": {
+      "clash": 0,
+      "level": 1
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.CameraAngle": {
+      "top": 0,
+      "automatic": 1,
+      "bottom": 2,
+      "left": 3,
+      "right": 4,
+      "front": 5,
+      "back": 6,
+      "topFrontLeft": 7,
+      "topFrontRight": 8,
+      "topBackLeft": 9,
+      "topBackRight": 10,
+      "manual": 11
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings.AppearenceStruct.Type": {
+      "white": 0,
+      "noAppearance": 1,
+      "userAppearanceTemplate": 2
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings.ClashColors": {
+      "threeColors": 0,
+      "twoColors": 1
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings.View": {
+      "clashViewpoint": 0,
+      "topDownMap": 1,
+      "both": 2
+    },
+    "Revizto.Clashes.SClashesTestIssueViewSettings.ScreenshotSettings.Isolation": {
+      "isolateInTransparency": 0,
+      "isolate": 1,
+      "showAll": 2
+    },
+    "vim.SearchProto.VisualOperation.op": {
+      "none": 0,
+      "hide": 1,
+      "unhide": 2,
+      "isolate": 3,
+      "color": 4,
+      "transparent": 5,
+      "isolateInTransparency": 6,
+      "resetColor": 7,
+      "resetTransparency": 8,
+      "unhideAll": 9,
+      "resetAllColor": 10,
+      "resetAllTransparency": 11,
+      "require": 12,
+      "unrequire": 13,
+      "unrequireAll": 14,
+      "showAll": 15
+    }
+  },
+  "nameFormatEnums": {
+    "clashNaming": {
+      "text": 0,
+      "geometryA": 1,
+      "elementA": 2,
+      "geometryB": 3,
+      "elementB": 4
+    },
+    "grouping": {
+      "text": 0,
+      "selectionElementA": 1,
+      "selectionElementB": 2,
+      "selectionGeometryA": 3,
+      "selectionGeometryB": 4,
+      "selectionLevel": 5,
+      "selectionGrid": 6,
+      "selectionRoom": 7,
+      "selectionZone": 8,
+      "selectionArea": 9,
+      "selectionSpace": 10,
+      "propertyElementA": 11,
+      "propertyElementB": 12,
+      "propertyGeometryA": 13,
+      "propertyGeometryB": 14,
+      "selectionSearchSet": 15,
+      "selectionRoad": 16
+    }
+  },
+  "descriptorSha256": "82f1e5dc7cf7fd42a607d63f1a0921cfb4338e65232f0d4352064627b25f9e39"
+}

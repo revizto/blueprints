@@ -1,0 +1,101 @@
+{
+  "format": "searchSets",
+  "schemaVersion": 14,
+  "profile": "revizto-5.18.0.64503",
+  "fileVersion": {
+    "major": 1,
+    "minor": 0
+  },
+  "contents": {
+    "searchSets": [
+      {
+        "guid": "00000000-0000-0000-0000-000000000001",
+        "name": "Walls",
+        "query": {
+          "pruneBelowResult": false,
+          "expression": [
+            {
+              "type": "condition",
+              "condition": {
+                "property": {
+                  "comparison": {
+                    "matchCategoryDisplayName": true,
+                    "matchCategoryInternalName": true,
+                    "matchPropertyDisplayName": true,
+                    "matchPropertyInternalName": true,
+                    "matchCase": true,
+                    "matchDiacritics": true,
+                    "matchCharacterWidths": true
+                  },
+                  "category": {
+                    "displayName": "Revit Type"
+                  },
+                  "property": {
+                    "displayName": "Category"
+                  },
+                  "value": {
+                    "type": "displayString",
+                    "values": [
+                      "Walls"
+                    ]
+                  },
+                  "operator": "equals"
+                }
+              }
+            }
+          ],
+          "resolution": "firstObject"
+        },
+        "metadata": {
+          "created": "638396640000000000",
+          "updated": "638396640000000000"
+        },
+        "type": "searchSet"
+      },
+      {
+        "guid": "00000000-0000-0000-0000-000000000002",
+        "name": "Doors",
+        "query": {
+          "pruneBelowResult": false,
+          "expression": [
+            {
+              "type": "condition",
+              "condition": {
+                "property": {
+                  "comparison": {
+                    "matchCategoryDisplayName": true,
+                    "matchCategoryInternalName": true,
+                    "matchPropertyDisplayName": true,
+                    "matchPropertyInternalName": true,
+                    "matchCase": false,
+                    "matchDiacritics": true,
+                    "matchCharacterWidths": true
+                  },
+                  "category": {
+                    "displayName": "Revit Type"
+                  },
+                  "property": {
+                    "displayName": "Category"
+                  },
+                  "value": {
+                    "type": "displayString",
+                    "values": [
+                      "Doors"
+                    ]
+                  },
+                  "operator": "equals"
+                }
+              }
+            }
+          ],
+          "resolution": "firstObject"
+        },
+        "metadata": {
+          "created": "638396640000000000",
+          "updated": "638396640000000000"
+        },
+        "type": "searchSet"
+      }
+    ]
+  }
+}
