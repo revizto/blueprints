@@ -50,6 +50,7 @@ python -B check_bundle.py
 
 The check verifies the packaged files and converts the synthetic examples in
 both directions. It does not open Revizto or test an import into your project.
+It also checks empty exports in each supported format.
 Run it before changing the supplied files or saving a different unit preference.
 `MANIFEST.json` lists the release file hashes; it is an integrity check, not a
 publisher signature. Keep the whole converter folder together because the

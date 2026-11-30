@@ -724,6 +724,11 @@ def decode_bytes(data, kind, *, output_unit="m"):
 def encode_document(document):
     """Validate user intent before restoring storage details on a private copy."""
     validate_document(document)
+    # An omitted repeated collection represents an empty export. Restore it on
+    # a private copy so validation accepts decoded files without editing input.
+    if document["format"] == "searchSets" and "searchSets" not in document["contents"]:
+        document = copy.deepcopy(document)
+        document["contents"]["searchSets"] = []
     semantic.validate_encode_limits(document, fail)
     semantic_search.validate_encode_links(document, fail)
     validate_history_ticks(document)

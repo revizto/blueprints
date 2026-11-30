@@ -29,7 +29,15 @@ def main():
             raise ValueError(f"Example does not match its JSON: {stem}")
         if c.decode_bytes(c.encode_document(document), kind) != document:
             raise ValueError(f"Example conversion failed: {stem}")
-    print(f"Package check passed. Schema {c.SCHEMA_VERSION}; four synthetic example pairs verified.")
+    # Empty exports have no repeated records, which can omit a JSON collection.
+    # Check this boundary as well as the populated synthetic examples above.
+    for kind, (message_type, ident, _) in c.FORMATS.items():
+        empty = c.message_class(message_type)()
+        empty.Ident, empty.VersionMajor, empty.VersionMinor = ident, 1, 0
+        document = c.decode_bytes(empty.SerializeToString(deterministic=True), kind)
+        if c.decode_bytes(c.encode_document(document), kind) != document:
+            raise ValueError(f"Empty export conversion failed: {kind}")
+    print(f"Package check passed. Schema {c.SCHEMA_VERSION}; four synthetic example pairs and empty exports verified.")
     print("Application imports and project reference resolution still need your test.")
 
 

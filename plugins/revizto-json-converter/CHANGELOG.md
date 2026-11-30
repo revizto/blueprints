@@ -9,7 +9,9 @@
 - Include validation rules, automatic grouping of long Search Set value lists,
   dependency guidance, and four synthetic JSON/native example pairs.
 - Include a release manifest and a check for file integrity and example
-  round trips. The reviewed file-format profile targets Revizto Windows
+  round trips, including empty exports in all three formats. An omitted
+  Search Set collection is accepted as empty during validation and encoding.
+  The reviewed file-format profile targets Revizto Windows
   build 5.18.0.64503; other builds have not been comprehensively tested.
 - Apply the repository's Apache License 2.0 and Repository Terms 2.0.
 
