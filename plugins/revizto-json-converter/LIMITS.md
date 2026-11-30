@@ -119,5 +119,6 @@ does not guarantee sufficient memory or reasonable execution time.
 
 Keep original exports. Conversion is intended to preserve the reviewed active
 configuration, with documented normalization, rather than every stored byte,
-dormant value or project-side import effect. Report unexpected errors using
-`FEEDBACK.md`, including the command, error message and converter schema version.
+dormant value or project-side import effect. Report unexpected errors as described
+in the [README](README.md#report-a-problem), including the command, error message
+and converter schema version.

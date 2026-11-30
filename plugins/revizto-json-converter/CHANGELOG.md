@@ -13,7 +13,9 @@
   Search Set collection is accepted as empty during validation and encoding.
   The reviewed file-format profile targets Revizto Windows
   build 5.18.0.64503; other builds have not been comprehensively tested.
-- Apply the repository's Apache License 2.0 and Repository Terms 2.0.
+- Apply the repository's Apache License 2.0, NOTICE and Repository Terms 2.0,
+  with identical local copies for separately shared folders.
+- Keep setup, IT guidance and issue-reporting instructions in the README.
 
 The Blueprint version and JSON schema version are separate. This publication
 uses schema version 14 and rejects other schema versions.

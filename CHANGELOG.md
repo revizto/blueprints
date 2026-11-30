@@ -13,9 +13,9 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   JSON and back through local Python commands. No MCP connection or Claude
   installation is required, so it has no marketplace entry.
 - Include JSON schema 14, synthetic examples, dependency and IT guidance,
-  encoding limits, feedback instructions, and integrity/roundtrip checks.
+  encoding limits, issue-reporting instructions, and integrity/roundtrip checks.
 - Add a repository check for the converter and include the repository licence,
-  notice, and terms in its folder.
+  notice, and terms in its folder for separately shared copies.
 - Remove the empty converter reservation; the catalogue links directly to the
   [JSON Converter Blueprint](plugins/revizto-json-converter/).
 

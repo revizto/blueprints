@@ -22,7 +22,7 @@ tested. This experimental Blueprint is not a supported public Revizto API.
 
 ## Install and check
 
-First read the [licence](LICENSE) and [repository terms](TERMS.md). Install
+First read the [licence](LICENSE), [notice](NOTICE) and [repository terms](TERMS.md). Install
 Python 3.10 or later through your organization's approved process. Conversion
 was tested on Windows with Python 3.12.
 
@@ -64,6 +64,9 @@ an installation command, and the Python interpreter in use, then exit with code
 remains visible; double-clicking a Python file can close its window immediately.
 
 ## Dependencies and IT review
+
+If your organization requires approval to run Python scripts or install packages,
+ask your IT/security team before installing.
 
 The converter directly uses the following two packages, pinned in
 `requirements.txt`:
@@ -205,12 +208,13 @@ metres are used. Encoding reads the units written in the JSON. Search property
 filter values, raw coordinates, Section Box geometry, and unreviewed offsets
 retain their stored numeric values; the preference does not convert them.
 
-## Send feedback
+## Report a problem
 
-Use `FEEDBACK.md` to record what you tried, the result, and anything confusing.
-Report it through [GitHub Issues](https://github.com/revizto/blueprints/issues)
-or your agreed Revizto contact. GitHub Issues are public; share only information
-that you are permitted to publish.
+Report problems through [GitHub Issues](https://github.com/revizto/blueprints/issues).
+Include the Revizto build, operating system, Python version, Blueprint/schema
+version, command and full error message. Describe the expected and actual result,
+including import results and selected-object counts if relevant.
+GitHub Issues are public; share only information that you are permitted to publish.
 An error message and a small anonymized example are more useful than a large
 project export. Before sharing a file or sending it to an external AI tool,
 check it for project names, email addresses, references, and other project data.
@@ -233,8 +237,7 @@ methods. The bundle contains no original application source files.
 | `requirements*.txt` | Direct dependencies and the separately pinned tested set. |
 | `check_bundle.py` / `MANIFEST.json` | Release file hashes and synthetic roundtrip checks. |
 | `examples/` | Four synthetic JSON/native example pairs. |
-| `LIMITS.md` / `FEEDBACK.md` | Constraints and a feedback form. |
-| `COVER_LETTER.md` | A reusable introduction for colleagues trying the Blueprint. |
+| `LIMITS.md` | Validation rules, automatic transformations and project-dependent checks. |
 
 ## Licence and terms
 
@@ -243,5 +246,8 @@ for Revizto's names, logos, trademarks, service marks and other brand assets
 (the Excluded Materials, Section 5 of the Terms) and the third-party components
 listed in [NOTICE](NOTICE), which keep their own licences. Its use is subject to
 the [Revizto Open-Source Repository Terms and Conditions, Version 2.0 — 13 November 2026](TERMS.md).
+The local `LICENSE`, `NOTICE` and `TERMS.md` are identical copies of the repository
+files, included so the legal information accompanies a separately shared folder.
+They do not introduce different terms for this Blueprint.
 The converter contains no vendored dependency packages; the dependencies you
 install retain their own licences.
