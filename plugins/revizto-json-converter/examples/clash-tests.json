@@ -1,0 +1,78 @@
+{
+  "format": "clashTests",
+  "schemaVersion": 14,
+  "profile": "revizto-5.18.0.64503",
+  "fileVersion": {
+    "major": 1,
+    "minor": 0
+  },
+  "contents": {
+    "tests": [
+      {
+        "name": "Walls versus doors",
+        "isPublic": false,
+        "settings": {
+          "searchSetsA": [
+            {
+              "guid": "00000000-0000-0000-0000-000000000001",
+              "path": [
+                "Walls"
+              ]
+            }
+          ],
+          "searchSetsB": [
+            {
+              "guid": "00000000-0000-0000-0000-000000000002",
+              "path": [
+                "Doors"
+              ]
+            }
+          ],
+          "rule": {
+            "type": "hard",
+            "objects": "geometries",
+            "ignore": {
+              "sameModel": true,
+              "roomObjects": false,
+              "areaObjects": false,
+              "spaceObjects": false,
+              "zoneObjects": false,
+              "duplicates": "none"
+            },
+            "ignoreClashesWithinSameElement": true,
+            "treatContainedObjectsAsClashes": true,
+            "treatTouchingAsClash": true
+          },
+          "clashNaming": {
+            "nameFormat": [
+              {
+                "key": "text",
+                "text": "Walls versus doors"
+              }
+            ]
+          },
+          "grouping": {
+            "items": [
+              {
+                "type": "groupAllTogether"
+              }
+            ]
+          },
+          "issueViewSettings": {
+            "clashColorSelectionA": "#FF0000FF",
+            "clashColorSelectionB": "#00FF00FF",
+            "clashColorResolvedIgnored": "#0000FFFF",
+            "sectionBoxSizeLimit": {
+              "value": 9.144,
+              "unit": "m"
+            },
+            "camera": {
+              "direction": "left"
+            }
+          }
+        },
+        "exportMetadata": {}
+      }
+    ]
+  }
+}

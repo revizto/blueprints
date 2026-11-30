@@ -2,7 +2,20 @@
 
 Repository-level changes: layout, licence, additions and removals. Each item keeps its own changelog in its
 folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md) ·
-[Matrix](plugins/revizto-pi-matrix/CHANGELOG.md).
+[Matrix](plugins/revizto-pi-matrix/CHANGELOG.md) ·
+[JSON Converter](plugins/revizto-json-converter/CHANGELOG.md).
+
+## 30 November 2026 — JSON Converter Blueprint 0.1.0
+
+- Add the independent Revizto JSON Converter Blueprint in
+  `plugins/revizto-json-converter/`, published as files rather than an archive.
+  It converts Search Sets, Clash Tests, and Appearance Templates to readable
+  JSON and back through local Python commands. No MCP connection or Claude
+  installation is required, so it has no marketplace entry.
+- Include JSON schema 14, synthetic examples, dependency and IT guidance,
+  encoding limits, feedback instructions, and integrity/roundtrip checks.
+- Add a repository check for the converter and include the repository licence,
+  notice, and terms in its folder.
 
 ## Unreleased — Apache License 2.0 and the Revizto Open-Source Repository Terms 2.0; Blueprint 2.0.0; Matrix 1.0.1
 

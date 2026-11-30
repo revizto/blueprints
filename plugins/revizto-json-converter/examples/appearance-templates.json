@@ -1,0 +1,57 @@
+{
+  "format": "appearanceTemplates",
+  "schemaVersion": 14,
+  "profile": "revizto-5.18.0.64503",
+  "fileVersion": {
+    "major": 1,
+    "minor": 0
+  },
+  "contents": {
+    "templates": [
+      {
+        "name": "Walls and doors",
+        "share": "personal",
+        "rules": [
+          {
+            "operation": "color",
+            "selection": {
+              "mode": "selected",
+              "items": [
+                {
+                  "searchSet": {
+                    "setRef": {
+                      "guid": "00000000-0000-0000-0000-000000000001",
+                      "path": [
+                        "Walls"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "color": "#E73130FF"
+          },
+          {
+            "operation": "transparent",
+            "selection": {
+              "mode": "selected",
+              "items": [
+                {
+                  "searchSet": {
+                    "setRef": {
+                      "guid": "00000000-0000-0000-0000-000000000002",
+                      "path": [
+                        "Doors"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "transparencyPercent": 50
+          }
+        ]
+      }
+    ]
+  }
+}
