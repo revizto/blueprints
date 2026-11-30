@@ -16,6 +16,8 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   encoding limits, feedback instructions, and integrity/roundtrip checks.
 - Add a repository check for the converter and include the repository licence,
   notice, and terms in its folder.
+- Remove the empty converter reservation; the catalogue links directly to the
+  [JSON Converter Blueprint](plugins/revizto-json-converter/).
 
 ## Unreleased — Apache License 2.0 and the Revizto Open-Source Repository Terms 2.0; Blueprint 2.0.0; Matrix 1.0.1
 
@@ -72,4 +74,5 @@ and tools, and gains its second plugin.
 - **One install sequence** in the [README](README.md) covers both plugins.
 - **CI** runs each plugin's gates from its own folder.
 - **Licence copy per plugin.** Each plugin folder carries a byte-identical copy of the root `LICENSE.md`.
-- **`plugins/converters/` reserved** for Revizto ↔ JSON converters. Nothing is published there yet.
+- **Converter reservation.** Initially reserved for Revizto ↔ JSON tools; now
+  replaced by the independent [JSON Converter Blueprint](plugins/revizto-json-converter/).
