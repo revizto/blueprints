@@ -22,6 +22,8 @@ TARGETS = [('plugins/revizto-pi-matrix/skills/project-intelligence-matrix', 'mat
            ('mcp-blueprints/revizto-carbon/skills/project-intelligence-carbon', 'carbon.html', 'pi-carbon.html', 'carbon-claudeai.html'),
            ('mcp-blueprints/revizto-classification/skills/project-intelligence-classification', 'classification.html', 'pi-classification.html', 'classification-claudeai.html')]
 EXAMPLE = 'mcp__<connector-id>__\n<connector display name>\n'
+# The Change Tracker (mcp-blueprints/revizto-change-tracker) is N/A here: it reads no connector, so its SKILL.md has no
+# connector helper and its build no install marker (its verify.mjs asserts both).
 fails = 0
 
 

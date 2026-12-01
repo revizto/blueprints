@@ -1,0 +1,8 @@
+{
+  "name": "revizto-project-intelligence-change-tracker",
+  "version": "1.0.0",
+  "description": "Change tracking for Revizto: compare two Revizto object-property exports, see what was added, removed or modified, and write the changes back to Revizto with a custom property import. Runs entirely offline; no connector.",
+  "author": { "name": "Revizto" },
+  "license": "Apache-2.0",
+  "keywords": ["revizto", "bim", "change-tracking", "custom-properties", "model-comparison", "aeco"]
+}
