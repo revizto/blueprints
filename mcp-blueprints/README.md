@@ -7,6 +7,7 @@ you explicitly allow it, write) your Revizto project data through the MCP connec
 |---|---|
 | [revizto-project-intelligence](revizto-project-intelligence/) | Live project intelligence dashboard in Claude Cowork, plus curated Revizto platform skills. Read-only by default. |
 | [revizto-carbon](revizto-carbon/) | Embodied carbon (A1–A3) from a live project's materials, priced against cited factor libraries. Read-only; ships no sample data, reads live through the connector. |
+| [revizto-classification](revizto-classification/) | Classification against your own list (MasterFormat or Uniclass 2015), exported for Revizto's custom property import. Export-CSV route needs no connector; live reads optional, read-only. |
 
 ## Prerequisites
 
