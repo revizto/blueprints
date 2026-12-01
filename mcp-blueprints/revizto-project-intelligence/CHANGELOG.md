@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.1 — 2026-12-02 (a fix for the Revizto MCP server's output-format check; build `2026-12-02.1`)
+
+A fix release. On the Ireland (EU) region the Blueprint could show "No projects in this licence" and an empty
+Morning brief under the error "The Revizto MCP couldn't serve the request — Invalid structured output for tool
+'list_projects' …". The cause is on the Revizto MCP server: its newer build declares that every ID in a project
+listing is a standard (hyphenated) UUID, but Revizto still stores some IDs in an older form — every model revision,
+and some older user accounts. Claude checks each response against the format the server declares and refuses the
+whole listing when one ID does not match. Nothing in your account, licence or connector causes it.
+
+> **Action required.** Re-run the `project-intelligence-dashboard` skill to install 2.0.1. The Terms are unchanged,
+> so you are not asked to accept them again.
+
+- **Projects list again on every region.** When the server's own format check refuses the model-revision details,
+  the Blueprint asks for the project list without them and remembers that for the connection, so the refused
+  request is not repeated. Re-check asks again, so a fixed server is picked up without a new release.
+- **The model revision is named as unavailable, never guessed.** Where the server cannot supply it, the project bar,
+  the project facts and the Model data sharing check say the revision is unavailable from this server. The Blueprint
+  no longer shows "Model rev #0", or the previous project's revision, in its place.
+- **One unreadable project no longer hides the rest.** A project the server cannot describe (for example one owned
+  by an older Revizto account) is set aside; the others list, and the project picker says how many could not be
+  read and why. A licence whose only projects are unreadable says so instead of reading as empty.
+- **A failed read is shown as a failure.** When the projects cannot be read at all, the dashboard shows the cause in
+  place of the views; it no longer paints "0 active of 0", "No projects in this licence" or zero members over an
+  error banner. A server format fault no longer tells you to reload, because reloading returns the same refusal.
+- **Licences stay selectable.** A licence whose projects the server returned is treated as readable even when the
+  format check refuses part of the response.
+- **Pages are capped at 1440 px again.** A comment in the stylesheet closed early and disabled the page-width cap
+  (found 25 November, fixed in the source then; it ships here).
+
 ## 2.0.0 — 2026-11-24 (the Revizto Open-Source Repository Terms 2.0 and the Apache License 2.0; installs with Claude's Artifact tool; security; a redesign on the Revizto design standard; build `2026-11-24.3`)
 
 The first release since 1.0.4. It carries everything prepared as 1.0.5, which was not released on its own (the

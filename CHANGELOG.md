@@ -5,6 +5,14 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [Matrix](plugins/revizto-pi-matrix/CHANGELOG.md) ·
 [JSON Converter](plugins/revizto-json-converter/CHANGELOG.md).
 
+## 2 December 2026 — Blueprint 2.0.1 and Matrix 1.0.2 (fix for the Revizto MCP server's output-format check)
+
+- **Blueprint 2.0.1** and **Matrix 1.0.2**: on the Ireland (EU) region the project list could fail with "Invalid structured
+  output for tool 'list_projects'". The Revizto MCP server's newer build declares a format its own data does not always
+  meet (some IDs are in an older form), and Claude refuses the whole response. Both now read around it: the projects
+  list, any project the server cannot describe is counted and named rather than hiding the rest, and the cause is
+  reported as the server's, not the customer's. Details in each item's CHANGELOG.
+
 ## 30 November 2026 — JSON Converter Blueprint 0.1.0
 
 - Add the independent Revizto JSON Converter Blueprint in

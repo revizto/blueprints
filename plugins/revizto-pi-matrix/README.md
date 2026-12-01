@@ -11,7 +11,7 @@ Authoring and export work **offline**. With the Revizto MCP connector, **04 Heal
 those clash tests are running in a live project. Live reads are **read-only, always**: this build has
 no write path to Revizto.
 
-**Status:** `v1.0.1`. Version history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** `v1.0.2`. Version history in [CHANGELOG.md](CHANGELOG.md).
 
 > ### Upgrading? Re-run the install skill.
 >
@@ -82,7 +82,7 @@ serves the Matrix — do not add a second one.
 **Add the marketplace by URL.** In Claude: **Directory → Plugins → Personal → +** → `revizto/blueprints`
 → turn **"Sync automatically" off** → **Sync** → install **revizto-project-intelligence-matrix**.
 
-The install detail should list **1 skill** at version **1.0.1**.
+The install detail should list **1 skill** at version **1.0.2**.
 
 > **Upgrading?** Remove the old entry before installing the new one, or Claude keeps serving the cached
 > version.
@@ -110,7 +110,7 @@ If Claude starts *designing* a matrix instead, the skill is not enabled — go b
 
 - The Matrix opens on **Start here**, offering your search-set export or the Codifying Coordination v2.0
   template.
-- **About** reads version **1.0.1**.
+- **About** reads version **1.0.2**.
 - **Live data (if connected):** open **04 Health** and read a project. Allow the Revizto tools when the
   artifact asks, then the **Terms** gate appears at that first read — not when the Matrix opens. Accept
   it, and the read runs.
