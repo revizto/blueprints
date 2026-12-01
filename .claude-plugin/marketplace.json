@@ -36,6 +36,16 @@
         "name": "Revizto"
       },
       "keywords": ["revizto", "bim", "embodied-carbon", "lca", "sustainability", "mcp", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-classification",
+      "source": "./mcp-blueprints/revizto-classification",
+      "description": "Classification for Revizto: map a project's model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto to import. No classification text ships. Works offline from an export CSV; live reads are optional and read-only.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "classification", "masterformat", "uniclass", "custom-properties", "mcp", "aeco"]
     }
   ]
 }

@@ -12,6 +12,7 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) �
 | [Revizto Project Intelligence Matrix](plugins/revizto-pi-matrix/) | `1.0.2` | Clash governance: build clash tests from your project's search sets or the Codifying Coordination v2.0 template and export them for Revizto to import. Live clash data in 04 Health, read-only. | Optional |
 | [Revizto JSON Converter Blueprint](plugins/revizto-json-converter/) | `0.1.0` | Convert Search Sets, Clash Tests, and Appearance Templates to readable JSON and back. Standalone local Python tool with synthetic examples and validation. | Not required |
 | [Revizto Project Intelligence Carbon Blueprint](mcp-blueprints/revizto-carbon/) | `1.0.0` | Embodied carbon: an A1–A3 screening of a project's materials, read through the Revizto MCP Server and priced against cited factor libraries. Read-only; ships no sample data. | Required |
+| [Revizto Project Intelligence Classification Blueprint](mcp-blueprints/revizto-classification/) | `1.0.0` | Classification: map model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto's custom property import. No classification text ships. | Optional |
 
 Each plugin installs on its own. Install any of them.
 
@@ -27,7 +28,8 @@ Five steps, per user, **no Claude admin required**. Every plugin comes from the 
 step says where they differ. Each plugin's own README has the full detail, verification and
 troubleshooting: [Blueprint](mcp-blueprints/revizto-project-intelligence/README.md) ·
 [Matrix](plugins/revizto-pi-matrix/README.md) ·
-[Carbon](mcp-blueprints/revizto-carbon/README.md).
+[Carbon](mcp-blueprints/revizto-carbon/README.md) ·
+[Classification](mcp-blueprints/revizto-classification/README.md).
 
 ### Prerequisites
 
@@ -60,6 +62,7 @@ installing.
 author and export clash tests.
 
 - **Carbon Blueprint:** required; it ships no sample data and reads each project's materials live.
+- **Classification Blueprint:** only for its live-read source; the export-CSV route needs no connector.
 
 Add the **Revizto MCP** connector for your region as a custom connector under **Customize → Connectors**,
 then sign in with your Revizto account and approve the tool access it requests. One connector per region
@@ -94,6 +97,7 @@ automatically" OFF** → **Sync**. Then install any of them:
 | Blueprint | **revizto-project-intelligence** | 3 skills at version 2.0.1 |
 | Matrix | **revizto-project-intelligence-matrix** | 1 skill at version 1.0.2 |
 | Carbon | **revizto-project-intelligence-carbon** | 1 skill at version 1.0.0 |
+| Classification | **revizto-project-intelligence-classification** | 1 skill at version 1.0.0 |
 
 > **Added this marketplace before the rename?** It was previously published as `revizto/project-intelligence-blueprint`.
 > Remove that marketplace and add `revizto/blueprints` instead. The Blueprint now lives in
@@ -109,6 +113,7 @@ one of them. Under **Directory → Skills**, switch on:
   and `skill-aeco-innovation-revizto-api` (Revizto platform and API reference).
 - Matrix: **`project-intelligence-matrix`** — required.
 - Carbon: **`project-intelligence-carbon`** — required.
+- Classification: **`project-intelligence-classification`** — required.
 
 Confirm with *"list your available skills"* before continuing.
 
@@ -119,6 +124,7 @@ In a Claude task, say:
 - *Open the Revizto Project Intelligence Blueprint — follow the `project-intelligence-dashboard` skill.*
 - *Open the Revizto Project Intelligence Matrix — follow the `project-intelligence-matrix` skill.*
 - *Open the Revizto Project Intelligence Carbon Blueprint — follow the `project-intelligence-carbon` skill.*
+- *Open the Revizto Project Intelligence Classification Blueprint — follow the `project-intelligence-classification` skill.*
 
 Each skill copies its bundled file, checks it against its manifest and publishes it as an artifact. With
 the Artifact tool it makes no Revizto calls: the artifact asks you to allow its Revizto tools the first time
@@ -129,7 +135,8 @@ the skill is not enabled — go back to Step 4.
 Then verify each one against its own README:
 [Blueprint → Verify](mcp-blueprints/revizto-project-intelligence/README.md#verify) ·
 [Matrix → Verify](plugins/revizto-pi-matrix/README.md#verify) ·
-[Carbon → Verify](mcp-blueprints/revizto-carbon/README.md#verify).
+[Carbon → Verify](mcp-blueprints/revizto-carbon/README.md#verify) ·
+[Classification → Verify](mcp-blueprints/revizto-classification/README.md#verify).
 
 **Upgrading any plugin?** Updating the plugin does not update an artifact you have already opened —
 re-run its install skill (Step 5).
