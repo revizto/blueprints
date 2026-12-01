@@ -11,32 +11,34 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) �
 | [Revizto Project Intelligence Blueprint](mcp-blueprints/revizto-project-intelligence/) | `2.0.1` | Live project intelligence: a six-view Cowork dashboard over your Revizto licences and projects, plus curated Revizto platform skills. Opens read-only every session; approved writes when you allow them. | Required |
 | [Revizto Project Intelligence Matrix](plugins/revizto-pi-matrix/) | `1.0.2` | Clash governance: build clash tests from your project's search sets or the Codifying Coordination v2.0 template and export them for Revizto to import. Live clash data in 04 Health, read-only. | Optional |
 | [Revizto JSON Converter Blueprint](plugins/revizto-json-converter/) | `0.1.0` | Convert Search Sets, Clash Tests, and Appearance Templates to readable JSON and back. Standalone local Python tool with synthetic examples and validation. | Not required |
+| [Revizto Project Intelligence Carbon Blueprint](mcp-blueprints/revizto-carbon/) | `1.0.0` | Embodied carbon: an A1–A3 screening of a project's materials, read through the Revizto MCP Server and priced against cited factor libraries. Read-only; ships no sample data. | Required |
 
-Each plugin installs on its own. Install one or both.
+Each plugin installs on its own. Install any of them.
 
 The **JSON Converter Blueprint** runs separately through Python. Follow its
 [own setup instructions](plugins/revizto-json-converter/README.md#install-and-check);
-the Claude installation steps below apply to the two plugins only.
+the Claude installation steps below apply to the Claude plugins only.
 
 ---
 
 # Install
 
-Five steps, per user, **no Claude admin required**. Both plugins come from the same marketplace; each
+Five steps, per user, **no Claude admin required**. Every plugin comes from the same marketplace; each
 step says where they differ. Each plugin's own README has the full detail, verification and
 troubleshooting: [Blueprint](mcp-blueprints/revizto-project-intelligence/README.md) ·
-[Matrix](plugins/revizto-pi-matrix/README.md).
+[Matrix](plugins/revizto-pi-matrix/README.md) ·
+[Carbon](mcp-blueprints/revizto-carbon/README.md).
 
 ### Prerequisites
 
-- **Claude with artifacts switched on.** Both plugins install as artifacts. Artifacts need **Settings →
+- **Claude with artifacts switched on.** Every plugin installs as an artifact. Artifacts need **Settings →
   Capabilities → "Create and edit files"** (on Team and Enterprise an owner sets it).
 - **For live Revizto data** (always for the Blueprint; optional for the Matrix): a Revizto licence the
   MCP Server accepts. Three things must all be true: the **Revizto MCP Server** app is activated on the
   organisation account, your licence role is **Administrator or Owner**, and that account is authorised
   for your connector.
 - **(Team/Enterprise only)** your Claude admin allows the Revizto MCP connector domain(s) — and, for the
-  Blueprint, `cdn.jsdelivr.net` — under **Admin settings → Capabilities**.
+  Blueprint and the Carbon Blueprint, `cdn.jsdelivr.net` — under **Admin settings → Capabilities**.
 
 ### Step 1 — Check how your Claude creates artifacts
 
@@ -57,9 +59,11 @@ installing.
 **Blueprint: required. Matrix: only for live data** — skip this step if you only want the Matrix to
 author and export clash tests.
 
+- **Carbon Blueprint:** required; it ships no sample data and reads each project's materials live.
+
 Add the **Revizto MCP** connector for your region as a custom connector under **Customize → Connectors**,
 then sign in with your Revizto account and approve the tool access it requests. One connector per region
-serves both plugins. If your organisation manages your Claude account, an owner must add the connector once
+serves every plugin. If your organisation manages your Claude account, an owner must add the connector once
 from **Organization settings → Connectors** before members can add it.
 
 | Field | Value |
@@ -83,12 +87,13 @@ region can you access?"*
 ### Step 3 — Add the marketplace and install
 
 In Claude: **Directory → Plugins → Personal → +** → enter `revizto/blueprints` → turn **"Sync
-automatically" OFF** → **Sync**. Then install either or both:
+automatically" OFF** → **Sync**. Then install any of them:
 
 | Plugin | Install | The install detail should list |
 |---|---|---|
 | Blueprint | **revizto-project-intelligence** | 3 skills at version 2.0.1 |
 | Matrix | **revizto-project-intelligence-matrix** | 1 skill at version 1.0.2 |
+| Carbon | **revizto-project-intelligence-carbon** | 1 skill at version 1.0.0 |
 
 > **Added this marketplace before the rename?** It was previously published as `revizto/project-intelligence-blueprint`.
 > Remove that marketplace and add `revizto/blueprints` instead. The Blueprint now lives in
@@ -103,6 +108,7 @@ one of them. Under **Directory → Skills**, switch on:
 - Blueprint: **`project-intelligence-dashboard`** — required. Optionally `skill-aeco-innovation-revizto`
   and `skill-aeco-innovation-revizto-api` (Revizto platform and API reference).
 - Matrix: **`project-intelligence-matrix`** — required.
+- Carbon: **`project-intelligence-carbon`** — required.
 
 Confirm with *"list your available skills"* before continuing.
 
@@ -112,6 +118,7 @@ In a Claude task, say:
 
 - *Open the Revizto Project Intelligence Blueprint — follow the `project-intelligence-dashboard` skill.*
 - *Open the Revizto Project Intelligence Matrix — follow the `project-intelligence-matrix` skill.*
+- *Open the Revizto Project Intelligence Carbon Blueprint — follow the `project-intelligence-carbon` skill.*
 
 Each skill copies its bundled file, checks it against its manifest and publishes it as an artifact. With
 the Artifact tool it makes no Revizto calls: the artifact asks you to allow its Revizto tools the first time
@@ -121,9 +128,10 @@ the skill is not enabled — go back to Step 4.
 
 Then verify each one against its own README:
 [Blueprint → Verify](mcp-blueprints/revizto-project-intelligence/README.md#verify) ·
-[Matrix → Verify](plugins/revizto-pi-matrix/README.md#verify).
+[Matrix → Verify](plugins/revizto-pi-matrix/README.md#verify) ·
+[Carbon → Verify](mcp-blueprints/revizto-carbon/README.md#verify).
 
-**Upgrading either plugin?** Updating the plugin does not update an artifact you have already opened —
+**Upgrading any plugin?** Updating the plugin does not update an artifact you have already opened —
 re-run its install skill (Step 5).
 
 ---

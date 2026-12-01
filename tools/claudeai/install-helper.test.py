@@ -18,7 +18,8 @@ OK = ['Revizto "Syd"', 'Sydney"', 'Sydney\\', 'Sydney\\\\\\', 'a</script><b>x', 
       '$(touch %s) `touch %s` ${HOME}' % (CANARY, CANARY), 'PY', 'RVZ_CONNECTORS_END ']
 REFUSED = ['two\nlines', 'tab\there', 'x\nPY\ntouch %s\n' % CANARY, 'Sydney\r', 'Syd\rmcp__evil__\rEvil', 'a\r\nb']
 TARGETS = [('plugins/revizto-pi-matrix/skills/project-intelligence-matrix', 'matrix.html', 'pi-matrix.html', 'matrix-claudeai.html'),
-           ('mcp-blueprints/revizto-project-intelligence/skills/project-intelligence-dashboard', 'dashboard.html', 'pi-blueprint.html', 'dashboard-claudeai.html')]
+           ('mcp-blueprints/revizto-project-intelligence/skills/project-intelligence-dashboard', 'dashboard.html', 'pi-blueprint.html', 'dashboard-claudeai.html'),
+           ('mcp-blueprints/revizto-carbon/skills/project-intelligence-carbon', 'carbon.html', 'pi-carbon.html', 'carbon-claudeai.html')]
 EXAMPLE = 'mcp__<connector-id>__\n<connector display name>\n'
 fails = 0
 
@@ -45,7 +46,7 @@ for skill_dir, asset, page, claudeai in TARGETS:
         return r, open(os.path.join(d, page), encoding='utf-8').read(), os.path.exists(os.path.join(d, 'rvz-connectors.txt'))
 
     def readback(out):
-        if page == 'pi-matrix.html':
+        if page != 'pi-blueprint.html':   # every page but the Blueprint's writes CONNECTORS=[...]
             js = re.search(r"const CONNECTORS=\[.*?\];", out).group(0) + ';process.stdout.write(JSON.stringify(CONNECTORS))'
         else:
             g = re.search(r"const CONFIG=\{connectors:\[\n( /\*[\s\S]*?\*/\n)([\s\S]*?)\],readOnly:", out)

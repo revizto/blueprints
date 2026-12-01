@@ -3,7 +3,8 @@
 Repository-level changes: layout, licence, additions and removals. Each item keeps its own changelog in its
 folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md) ·
 [Matrix](plugins/revizto-pi-matrix/CHANGELOG.md) ·
-[JSON Converter](plugins/revizto-json-converter/CHANGELOG.md).
+[JSON Converter](plugins/revizto-json-converter/CHANGELOG.md) ·
+[Carbon](mcp-blueprints/revizto-carbon/CHANGELOG.md).
 
 ## 2 December 2026 — Blueprint 2.0.1 and Matrix 1.0.2 (fix for the Revizto MCP server's output-format check)
 
@@ -17,6 +18,15 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   `count`, the isolation limit, a refusal that names no row), checks the empty-state wording, and checks that every place
   the page writes an empty state passes it the read's unreadable count and limit flag. Each check is re-run
   on a copy of the page with its defect put back and must fail there. CI runs it for the Blueprint and the Matrix.
+
+## Unreleased — new blueprints
+
+- **Revizto Project Intelligence Carbon Blueprint 1.0.0** (`mcp-blueprints/revizto-carbon/`): embodied carbon, A1–A3,
+  from a live project's materials, priced against cited factor libraries. Read-only.
+- **Shared tools.** `tools/claudeai/port.mjs` derives each new blueprint's claude.ai build and refuses what it
+  cannot fully apply; a build that carries the white form controls itself is accepted, never given a second
+  copy. `NOTICE` lists the third-party components of every item; the copy in each item's folder follows it,
+  the JSON Converter's included (its `MANIFEST.json` records the new hash).
 
 ## 30 November 2026 — JSON Converter Blueprint 0.1.0
 
