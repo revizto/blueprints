@@ -5,7 +5,8 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [Matrix](plugins/revizto-pi-matrix/CHANGELOG.md) ·
 [JSON Converter](plugins/revizto-json-converter/CHANGELOG.md) ·
 [Carbon](mcp-blueprints/revizto-carbon/CHANGELOG.md) ·
-[Classification](mcp-blueprints/revizto-classification/CHANGELOG.md).
+[Classification](mcp-blueprints/revizto-classification/CHANGELOG.md) ·
+[Change Tracker](mcp-blueprints/revizto-change-tracker/CHANGELOG.md).
 
 ## 2 December 2026 — Blueprint 2.0.1 and Matrix 1.0.2 (fix for the Revizto MCP server's output-format check)
 
@@ -26,6 +27,8 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   from a live project's materials, priced against cited factor libraries. Read-only.
 - **Revizto Project Intelligence Classification Blueprint 1.0.0** (`mcp-blueprints/revizto-classification/`): classification
   against the user's own list (MasterFormat or Uniclass 2015); no classification text ships.
+- **Revizto Project Intelligence Change Tracker 1.0.0** (`mcp-blueprints/revizto-change-tracker/`): compare two
+  Revizto object-property exports and write the changes back. Offline.
 - **Shared tools.** `tools/claudeai/port.mjs` derives each new blueprint's claude.ai build and refuses what it
   cannot fully apply; a build that carries the white form controls itself is accepted, never given a second
   copy. `NOTICE` lists the third-party components of every item; the copy in each item's folder follows it,

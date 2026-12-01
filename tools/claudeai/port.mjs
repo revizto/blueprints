@@ -47,13 +47,17 @@
 //       (design-standard 1.7.0), which the port accepts verbatim and never doubles; its own no-bridge sentence is
 //       reworded as Carbon's; its mfDownload() goes through the downloads capability (dlblob.js), its callers keeping
 //       their copy-from-a-box fallback; the shim's no-connector sentence names the CSV route and the sample.
+//   R11 the Change Tracker reads two files and has no connector: no shim, no bridge, no connector table. Its
+//       build already carries the host-proof controls (design-standard 1.7.0), which the port accepts verbatim and
+//       never doubles; its anchor download becomes the earlier release's own claude.ai saving through the downloads capability,
+//       byte for byte (the route the Change Tracker already used on claude.ai; dlblob.js needs the shim's RVZ_DOWNLOADS_P).
 // Not carried over, with reasons: the Matrix port's private-name scan (the release build is scanned for
 // names before packaging; the shims are fixed files checked here), and its connector cut (a release
 // bakes no connector). Its runtime harness is tools/claudeai/shim.test.mjs.
 // Every edit must match its anchor exactly the expected number of times or the port refuses: never
 // "mostly applies".
 //
-//   node tools/claudeai/port.mjs <matrix|blueprint|carbon|classification> <cowork.html> <out.html>
+//   node tools/claudeai/port.mjs <matrix|blueprint|carbon|classification|changetracker> <cowork.html> <out.html>
 //   node tools/claudeai/port.mjs --check            re-derive both committed claude.ai assets; exit 1 on any byte difference
 //   node tools/claudeai/port.mjs --selftest         every refusal must fire
 import fs from 'node:fs';
@@ -91,6 +95,10 @@ export const ASSETS = {
   classification: {
     dir: 'mcp-blueprints/revizto-classification/skills/project-intelligence-classification/assets',
     cowork: 'classification.html', claudeai: 'classification-claudeai.html',
+  },
+  changetracker: {
+    dir: 'mcp-blueprints/revizto-change-tracker/skills/project-intelligence-change-tracker/assets',
+    cowork: 'changetracker.html', claudeai: 'changetracker-claudeai.html',
   },
 };
 
@@ -479,11 +487,43 @@ function portClassification(src) {
   return src;
 }
 
+// R11: the Change Tracker's saving. CT_COWORK_DL is the Cowork build's anchor download (changetracker/build.py COWORK_DL);
+// CT_CLAUDE_DL is the earlier release's own claude.ai saving, byte for byte (its downloads capability, Blob retry and copy-box fallback).
+const CT_COWORK_DL = "function download(name,text,msg){\n  try{var b=new Blob([text],{type:\"text/csv;charset=utf-8\"}),u=URL.createObjectURL(b),a=document.createElement(\"a\");\n    a.href=u;a.download=name;document.body.appendChild(a);a.click();\n    setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1000);toast(\"Download started: \"+name);}\n  catch(e){copyBox(name,text);}\n}\n";
+const CT_CLAUDE_DL = "/* Artifact port: browser downloads are blocked in the viewer, so saving goes through the downloads capability, with a copy box as fallback. */\nvar DL=null;\nfunction getDL(){if(DL===null)DL=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use(\"downloads\")).catch(function(){return null;}):Promise.resolve(null);return DL;}\nfunction download(name,text,msg){\n  getDL().then(function(d){\n    if(!d){copyBox(name,text);return;}\n    d.save({filename:name,data:text}).then(function(){toast(msg);},function(e){\n      var code=String(e&&(e.code||e.name||e.message)||\"\");\n      if(/declin|cancel|dismiss|denied|not_granted|abort/i.test(code)){toast(\"Download cancelled\");return;}\n      d.save({filename:name,data:new Blob([text],{type:\"text/csv;charset=utf-8\"})}).then(function(){toast(msg);},function(){copyBox(name,text);});\n    });\n  });\n}\n";
+
+function portChangeTracker(src) {
+  const title = 'Revizto Project Intelligence Change Tracker';
+  const head = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n';
+  if (!src.startsWith(head + `<title>${title}</title>\n<style>\n`)) throw new PortError('the Change Tracker build does not start with the expected head');
+  if (/<input[^>]*type\s*=\s*["']?file/i.test(src)) throw new PortError('a file input survives (drag and drop only)');
+  if (/<link[^>]*rel\s*=\s*["']?stylesheet/i.test(src)) throw new PortError('an external stylesheet survives (claude.ai loads stylesheets only from Google Fonts)');
+  if (/@@INSTALL_CONNECTORS@@|\bCONNECTORS\s*=\s*\[|callMcpTool|\.cowork\b|use\("mcp"\)/.test(src)) {
+    throw new PortError('the Change Tracker build carries a connector or a bridge; it reads files only');
+  }
+  // T2: design-standard 1.7.0 puts the host-proof controls in the build; accept them as they are, never add a second
+  if (src.split('<style id="rvz-controls">').length !== 2 || !src.includes(controlsFor('changetracker'))) {
+    throw new PortError('the build must carry the host-proof controls (controls.css) verbatim, exactly once');
+  }
+  // 1. the host supplies the document skeleton: the title and the build's own CSS stay
+  src = src.slice(head.length);
+  src = rep(src, '</style>\n</head>\n<body>\n', '</style>\n\n');
+  const tail = '</body>\n</html>';
+  if (!src.trimEnd().endsWith(tail)) throw new PortError('the Change Tracker build does not end with </body></html>');
+  src = src.trimEnd().slice(0, -tail.length) + '\n';
+  // 2. saves go through the downloads capability: the earlier release's own route
+  src = rep(src, CT_COWORK_DL, CT_CLAUDE_DL);
+  if (src.includes('createObjectURL')) throw new PortError('an object-URL download survives');
+  return src;
+}
+
 export function port(product, src) {
   let out;
   if (product === 'matrix') out = portMatrix(src);
   else if (product === 'blueprint') out = portBlueprint(src);
   else if (product === 'carbon') out = portCarbon(src);
+  else if (product === 'changetracker') out = portChangeTracker(src);
   else if (product === 'classification') out = portClassification(src);
   else throw new PortError('unknown product ' + product);
   // post-conditions, both products
@@ -492,7 +532,10 @@ export function port(product, src) {
   if (/not running inside Cowork|open in Cowork|inside Cowork\.|find it in Cowork|on your own computer — that is what authorises|via the Add box/.test(out)) {
     throw new PortError('copy still sends the user to Cowork or to the Add box');
   }
-  if (!out.includes('use("mcp")') || out.split('window.RVZ_BRIDGE = {').length !== 2) throw new PortError('the shim is missing or duplicated');
+  if (product === 'changetracker') {
+    // R11: a page that reads files only carries no shim, no bridge and no mcp capability
+    if (/PORT SHIM|RVZ_BRIDGE|use\("mcp"\)/.test(out)) throw new PortError('a connector shim in a page that reads files only');
+  } else if (!out.includes('use("mcp")') || out.split('window.RVZ_BRIDGE = {').length !== 2) throw new PortError('the shim is missing or duplicated');
   if (/@@RVZ_/.test(out)) throw new PortError('a shim placeholder survives');
   if (out.split('<style id="rvz-controls">').length !== 2 || !out.includes(CONTROLS())) throw new PortError('the host-proof controls are missing or duplicated');
   if (product === 'carbon' && /loadSample\(|sample works in full/.test(out)) throw new PortError('carbon: the shim offers a sample, and Carbon ships no sample data');
@@ -613,6 +656,22 @@ export function selftest() {
   refuses('classification: connect-by-id moved', () => port('classification', f.replace('Add one by connector id', 'Add one by id')));
   refuses('classification: native alert', () => port('classification', f.replace('</script>\n</body>', 'alert("x");</script>\n</body>')));
   refuses('classification: unported bridge use', () => port('classification', f.replace('</script>\n</body>', 'top.cowork.callMcpTool;</script>\n</body>')));
+  // the Change Tracker: its branch's anchors, and each thing it must refuse
+  const t = fs.readFileSync(path.join(REPO, ASSETS.changetracker.dir, ASSETS.changetracker.cowork), 'utf8');
+  const tctl = controlsFor('changetracker');
+  try { port('changetracker', t); } catch (e) { bad.push('the shipped Change Tracker build ports: ' + e.message); }
+  refuses('changetracker: wrong head', () => port('changetracker', t.replace('<!DOCTYPE html>', '<!doctype html>')));
+  refuses('changetracker: title moved', () => port('changetracker', t.replace('<title>Revizto Project Intelligence Change Tracker</title>', '<title>Change Tracker</title>')));
+  refuses('changetracker: file input back', () => port('changetracker', t.replace('<p class="ct-dropmsg"', '<input type="file" id="f"><p class="ct-dropmsg"')));
+  refuses('changetracker: external stylesheet back', () => port('changetracker', t.replace('<style>\n', '<link rel="stylesheet" href="https://cdn.jsdelivr.net/x.css"><style>\n')));
+  refuses('changetracker: a connector table', () => port('changetracker', t.replace('</script>\n</body>', 'var CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];</script>\n</body>')));
+  refuses('changetracker: a bridge call', () => port('changetracker', t.replace('</script>\n</body>', 'window.cowork.callMcpTool("x");</script>\n</body>')));
+  refuses('changetracker: controls missing', () => port('changetracker', t.replace(tctl, '')));
+  refuses('changetracker: controls doubled', () => port('changetracker', t.replace(tctl, tctl + tctl)));
+  refuses('changetracker: controls edited', () => port('changetracker', t.replace(tctl, tctl.replace('appearance:none', 'appearance:auto'))));
+  refuses('changetracker: download anchor moved', () => port('changetracker', t.replace(CT_COWORK_DL, CT_COWORK_DL.replace('a.download=name;', 'a.download=String(name);'))));
+  refuses('changetracker: an object-URL download left over', () => port('changetracker', t.replace('</script>\n</body>', 'URL.createObjectURL(new Blob([]));</script>\n</body>')));
+  refuses('changetracker: native alert', () => port('changetracker', t.replace('</script>\n</body>', 'alert("x");</script>\n</body>')));
   // the skeleton check looks only outside scripts, however a script tag is spelt
   const SKEL = /^<!doctype|<html[\s>]|<\/?body>|<\/?head>/im;
   const cases = [
@@ -655,7 +714,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log('claude.ai builds are the port of the Cowork builds');
     process.exit(check().length ? 1 : 0);
   }
-  if (args.length !== 3) { console.error('usage: port.mjs <matrix|blueprint|carbon|classification> <cowork.html> <out.html> | --check | --selftest'); process.exit(2); }
+  if (args.length !== 3) { console.error('usage: port.mjs <matrix|blueprint|carbon|classification|changetracker> <cowork.html> <out.html> | --check | --selftest'); process.exit(2); }
   try {
     const out = port(args[0], fs.readFileSync(args[1], 'utf8'));
     fs.writeFileSync(args[2], out);

@@ -46,6 +46,16 @@
         "name": "Revizto"
       },
       "keywords": ["revizto", "bim", "classification", "masterformat", "uniclass", "custom-properties", "mcp", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-change-tracker",
+      "source": "./mcp-blueprints/revizto-change-tracker",
+      "description": "Change tracking for Revizto: compare two Revizto object-property exports, see what was added, removed or modified, and write the changes back to Revizto with a custom property import. Runs entirely offline; no connector.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "change-tracking", "custom-properties", "model-comparison", "aeco"]
     }
   ]
 }
