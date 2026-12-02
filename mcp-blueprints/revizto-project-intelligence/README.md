@@ -15,7 +15,7 @@ The Blueprint **opens read-only every session**. Read-only is a toggle you contr
 the write surface becomes available, so you can push reassignments, status changes and more into your
 Revizto project. Every write runs count-first targeting, a diff preview, and an explicit approval step.
 
-**Status:** `v2.0.1` (build `2026-12-02.1`). Version history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** `v2.0.1` (build `2026-12-02.2`). Version history in [CHANGELOG.md](CHANGELOG.md).
 
 > ### Upgrading? Re-run the install skill.
 >

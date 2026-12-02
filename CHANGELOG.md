@@ -12,6 +12,11 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   meet (some IDs are in an older form), and Claude refuses the whole response. Both now read around it: the projects
   list, any project the server cannot describe is counted and named rather than hiding the rest, and the cause is
   reported as the server's, not the customer's. Details in each item's CHANGELOG.
+- **Tests:** `tools/projects/list-projects.test.mjs` runs each shipped page's own project-list read against a scripted
+  server that refuses the way the Revizto MCP server does (a refused extra, a refused row, page-length and grand-total
+  `count`, the isolation limit, a refusal that names no row), checks the empty-state wording, and checks that every place
+  the page writes an empty state passes it the read's unreadable count and limit flag. Each check is re-run
+  on a copy of the page with its defect put back and must fail there. CI runs it for the Blueprint and the Matrix.
 
 ## 30 November 2026 — JSON Converter Blueprint 0.1.0
 

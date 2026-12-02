@@ -4866,14 +4866,26 @@ function fillLicences(){
 }
 const _coreLoadProjects    = CONN_CORE.loadProjects;
 const _coreSetShowArchived = CONN_CORE.setShowArchived;
+/* 1.0.2 (PR #7 review): every EMPTY state is written here and only here — the picker label and the Connect message
+   never disagree, and an incomplete read is never told as "no projects". Self-contained (no page globals): the
+   repository test extracts it and runs it. */
+function prjEmptyCopy(o){ o=o||{}; const n=x=>Number(x).toLocaleString();
+  const u=o.unreadable|0, a=o.archived|0, cap=!!o.capped, notes=[];
+  if(a) notes.push(`${n(a)} archived or frozen project${a===1?"":"s"} — tick Include archived to select one.`);
+  if(u) notes.push(`${n(u)} project${u===1?"":"s"} in this licence can’t be read — the Revizto MCP server’s data for ${u===1?"it":"them"} fails its own format check (a server fault, not your access).`);
+  if(cap) notes.push("Not every project in this licence could be checked: the Revizto MCP server’s data fails its own format check on many of them, so the rest were not checked (a server fault, not your access).");
+  const what=a?"No active projects":((u||cap)?"No readable projects":"No projects");
+  return { label: a?"No active projects — tick Include archived":(cap?"No readable projects found before the limit":(u?"No readable projects":"No projects in this licence")),
+    head: what+(cap?" found before the check limit":" in this licence"), notes: notes }; }
+function prjEmptyMsg(c){ return `<b>${esc(c.head)}.</b>`+(c.notes.length?" "+esc(c.notes.join(" ")):""); }
 function fillProjects(){
   const el=document.getElementById("selProj"), vis=projVisible(), arch=projArchivedCount();
   if(!PROJECTS_ALL.length){
-    el.innerHTML=PRJ_UNREADABLE?"<option value=''>No readable projects</option>":"<option value=''>No projects in this licence</option>"; el.disabled=true; return; }
+    el.innerHTML=`<option value=''>${esc(prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED}).label)}</option>`; el.disabled=true; return; }
   if(!vis.length){
-    el.innerHTML="<option value=''>No active projects — tick Include archived</option>"; el.disabled=true;
-    connMsg("warn",`That licence has ${PROJECTS_ALL.length} project${PROJECTS_ALL.length===1?"":"s"}, `+
-      `all archived or frozen. Tick <b>Include archived</b> to select one.`); return; }
+    const c=prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED,archived:arch});
+    el.innerHTML=`<option value=''>${esc(c.label)}</option>`; el.disabled=true;
+    connMsg("warn",prjEmptyMsg(c)); return; }
   el.innerHTML="<option value=''>Choose a project…</option>"+vis.slice()
     .sort((a,b)=>String(a.title).localeCompare(String(b.title)))
     .map(p=>{ const t=prjTag(p);
@@ -4889,7 +4901,8 @@ function renderProjectsLoaded(info){
   fillProjects();
   const vis=projVisible(), arch=projArchivedCount();
   const unr=PRJ_UNREADABLE, unrNote=unr?`${unr} project${unr===1?"":"s"} in this licence can’t be read — the Revizto MCP server’s data for ${unr===1?"it":"them"} fails its own format check (a server fault, not your access)`:"";
-  if(!PROJECTS_ALL.length){ connMsg("warn",unr?unrNote+".":"That licence returned no projects."); return; }
+  if(!PROJECTS_ALL.length){ const c=prjEmptyCopy({unreadable:unr,capped:PRJ_ISO_CAPPED});
+    connMsg("warn",c.notes.length?prjEmptyMsg(c):"That licence returned no projects."); return; }
   if(!vis.length) return;                   
   const wantPrj=S.conn.projectUuid;
   if(wantPrj&&vis.some(p=>p.uuid===wantPrj)){

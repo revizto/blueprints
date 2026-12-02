@@ -1981,7 +1981,7 @@ const CONFIG={connectors:[
     MCP server is its own connection: the Blueprint reads from exactly ONE at a time and you choose
     which in the MCP Server panel. Leaving this empty is valid - the Blueprint shows a connect CTA and
     a connection can be added at runtime from that panel. */
-],readOnly:false,tcsVersion:"2.0",buildStamp:"2026-12-02.1",version:"2.0.1"};
+],readOnly:false,tcsVersion:"2.0",buildStamp:"2026-12-02.2",version:"2.0.1"};
 /* (WS21 licence-first commentary removed 2026-07-29 — it asserted the opposite of the WS28 model above:
    "users pick a LICENCE, never a connector", every connection probed, serving connection auto-resolved.
    WS28 dedicates one connection explicitly. missing:[] still means recon-verified tool gaps. Consent is
@@ -2839,6 +2839,18 @@ const PRJ_PAGE_CAP=25;/* 25 x 100 = 2,500 projects per licence before we disclos
 const PRJ_ISOLATE_MAX=60;
 const PRJ_EXTRA_OFF=Object.create(null);/* connection prefix -> {extra:1} */
 let PRJ_UNREADABLE=0,PRJ_EXTRAS_OFF=[],PRJ_LOAD_FAIL=null,PRJ_ISO_CAPPED=false;/* disclosed, never silent */
+/* 2.0.1 (PR #7 review): every EMPTY state — panel, source line, picker label — is written here and only here, so the
+   three never disagree and the repository test can run it. Self-contained (no page globals): the test extracts it.
+   An incomplete read is never told as "no projects": when the isolation budget ran out (capped) the head says the search
+   stopped at the check limit, and the unreadable and capped notes go wherever the empty state is shown. */
+function prjEmptyCopy(o){o=o||{};const n=function(x){return Number(x).toLocaleString();};
+  const u=o.unreadable|0,a=o.archived|0,cap=!!o.capped,notes=[];
+  if(a)notes.push(n(a)+" archived or frozen project"+(a===1?"":"s")+" — include them from the project picker above.");
+  if(u)notes.push(n(u)+" project"+(u===1?"":"s")+" in this licence can’t be read — the Revizto MCP server’s data for "+(u===1?"it":"them")+" fails its own format check (a server fault, not your access).");
+  if(cap)notes.push("Not every project in this licence could be checked: the Revizto MCP server’s data fails its own format check on many of them, so the rest were not checked (a server fault, not your access).");
+  const what=a?"No active projects":((u||cap)?"No readable projects":"No projects");
+  return {label:a?("No active projects · "+n(a)+" archived"):(cap?"No readable projects found before the limit":(u?"No readable projects":"No projects in this licence")),
+    head:what+(cap?" found before the check limit":" in this licence"),notes:notes};}
 function prjExtrasReset(){Object.keys(PRJ_EXTRA_OFF).forEach(function(k){delete PRJ_EXTRA_OFF[k];});}
 async function listProjectsAll(pfx,licUuid,seq,opts){
   const want=(opts&&opts.include)||["revision","lastActive","has3d"];
@@ -3243,7 +3255,7 @@ async function _refreshOnce(){
     if(LIC_FF_NOTE){setSrc(LIC_FF_NOTE,"#B54708");}
     if(_rc&&_rc.projects){PRJ_LOAD_FAIL=null;PRJ_UNREADABLE=_rc.unreadable||0;PRJ_EXTRAS_OFF=(_rc.extrasOff||[]).slice();PRJ_ISO_CAPPED=!!_rc.isolationCapped;arr=_rc.projects;const _le=LICENSES.find(l=>l.uuid===lic)||{};const _lid=(_le._ids&&_le._ids[_rc.conn]!=null)?_le._ids[_rc.conn]:_le.id;/* numeric licence ids are instance-scoped — filter with the SERVING connection's id */if(_lid!=null)arr=arr.filter(p=>p&&p.license_id===_lid);}
     else if(_rc&&_rc.fail){_forbidden=true;_fk=_rc.fail;PRJ_LOAD_FAIL=_rc.fail;}
-    else if(!_rc){_forbidden=!!DISC_ERR;_fk=DISC_ERR;PRJ_LOAD_FAIL=DISC_ERR||null;}
+    else if(!_rc){_forbidden=!!DISC_ERR;_fk=DISC_ERR;PRJ_LOAD_FAIL=DISC_ERR||null;PRJ_UNREADABLE=0;PRJ_ISO_CAPPED=false;}
     if(my!==reqSeq)return;
     /* WS33: the licence we just loaded is now VERIFIED — by the strongest possible evidence, an actual
        successful (or failed) list_projects. Record it so the picker shows fact rather than "checking…",
@@ -3261,7 +3273,7 @@ async function _refreshOnce(){
     /* start (or continue) background licence verification — serial, one MCP slot, abandons on reqSeq */
     if(LICQ.length&&!LICQ_RUN){LICQ_SEQ=my;licVerifyLoop(my);}
     const prj=PRJ;
-    if(!PROJECTS.length||!prj){blankData();setNoProj(true);var _kk=_fk||DISC_ERR;const _nb=document.getElementById("noproj");if(_nb){_nb.innerHTML=(!_forbidden&&!_kk&&PRJ_UNREADABLE)?("<b>No readable projects in this licence.</b><br>"+fmt(PRJ_UNREADABLE)+" project"+(PRJ_UNREADABLE===1?"":"s")+" can’t be read — the Revizto MCP server’s data for "+(PRJ_UNREADABLE===1?"it":"them")+" fails its own format check. This is a server fault, not your access; switch licence above."):(_forbidden||_kk)?("<b>"+((_kk&&_kk.t)||"This licence isn’t accessible via the MCP Server.")+"</b><br>"+_esc((_kk&&_kk.d)||"The Revizto MCP could not read this licence from any of your connections. Nothing can be shown live; switch licence above.")):"<b>No projects in this licence.</b><br>Nothing to display — all project insights are cleared. Switch licence above to view a project.";}var _noconn=!!(_kk&&_kk.k==="noconn");setSrc(_noconn?"Revizto MCP not connected":((_forbidden||_kk)?"Licence not accessible via MCP":(PRJ_UNREADABLE?"No readable projects in this licence":"No projects in this licence")),_noconn?"#0097A7":((_forbidden||_kk)?"#B42318":"#0097A7"));renderHeader();renderPicker();renderTab(current);return;}
+    if(!PROJECTS.length||!prj){blankData();setNoProj(true);var _kk=_fk||DISC_ERR;const _ec=prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED,archived:projArchivedCount()});const _nb=document.getElementById("noproj");if(_nb){_nb.innerHTML=(!_forbidden&&!_kk&&(_ec.notes.length))?("<b>"+_esc(_ec.head)+".</b><br>"+_esc(_ec.notes.join(" "))+(projArchivedCount()?"":" Switch licence above.")):(_forbidden||_kk)?("<b>"+((_kk&&_kk.t)||"This licence isn’t accessible via the MCP Server.")+"</b><br>"+_esc((_kk&&_kk.d)||"The Revizto MCP could not read this licence from any of your connections. Nothing can be shown live; switch licence above.")):"<b>No projects in this licence.</b><br>Nothing to display — all project insights are cleared. Switch licence above to view a project.";}var _noconn=!!(_kk&&_kk.k==="noconn");setSrc(_noconn?"Revizto MCP not connected":((_forbidden||_kk)?"Licence not accessible via MCP":_ec.head),_noconn?"#0097A7":((_forbidden||_kk)?"#B42318":((PRJ_UNREADABLE||PRJ_ISO_CAPPED)?"#B54708":"#0097A7")));renderHeader();renderPicker();renderTab(current);return;}
     setNoProj(false);
     /* WS33 (QA): the `||arr[0]` fallback is GONE. When PRJ was a stale uuid from another licence (which
        happens when an all-archived licence leaves pickDefaultProject with nothing to return), this
@@ -4578,7 +4590,7 @@ function renderPicker(){const btn=document.getElementById("prjBtn");if(!btn)retu
      user hunting for a bug that isn't there. */
   const _arch=projArchivedCount();
   /* 2.0.1: a failed read is not an empty licence, and unreadable projects are not absent ones */
-  const _emptyLbl=PROJECTS.length?"Select project":(PRJ_LOAD_FAIL?"Projects couldn’t be read":(_arch?`No active projects · ${_arch} archived`:(PRJ_UNREADABLE?"No readable projects":"No projects in this licence")));
+  const _emptyLbl=PROJECTS.length?"Select project":(PRJ_LOAD_FAIL?"Projects couldn’t be read":prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED,archived:_arch}).label);
   const cur=PROJECTS.find(p=>p.uuid===PRJ)||{title:_emptyLbl};lbl.textContent=cur.title;btn.disabled=!PROJECTS.length&&!_arch;
   function paint(q){q=(q||"").toLowerCase();const items=PROJECTS.filter(p=>!q||(p.title||"").toLowerCase().includes(q));
     const rows=items.length?items.map(p=>{const t=prjTag(p);

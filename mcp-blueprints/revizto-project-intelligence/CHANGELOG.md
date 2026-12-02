@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.1 — 2026-12-02 (a fix for the Revizto MCP server's output-format check; build `2026-12-02.1`)
+## 2.0.1 — 2026-12-02 (a fix for the Revizto MCP server's output-format check; build `2026-12-02.2`)
 
 A fix release. On the Ireland (EU) region the Blueprint could show "No projects in this licence" and an empty
 Morning brief under the error "The Revizto MCP couldn't serve the request — Invalid structured output for tool
@@ -21,6 +21,10 @@ whole listing when one ID does not match. Nothing in your account, licence or co
 - **One unreadable project no longer hides the rest.** A project the server cannot describe (for example one owned
   by an older Revizto account) is set aside; the others list, and the project picker says how many could not be
   read and why. A licence whose only projects are unreadable says so instead of reading as empty.
+- **An incomplete read is never shown as an empty licence.** The Blueprint checks a limited number of projects one by
+  one. If that limit is reached before any readable project is found, the page, the picker and the status line say the
+  search stopped at the limit and that not every project could be checked; they no longer say "No projects in this
+  licence". A licence whose projects are all archived says so, with the unreadable count beside it.
 - **A failed read is shown as a failure.** When the projects cannot be read at all, the dashboard shows the cause in
   place of the views; it no longer paints "0 active of 0", "No projects in this licence" or zero members over an
   error banner. A server format fault no longer tells you to reload, because reloading returns the same refusal.

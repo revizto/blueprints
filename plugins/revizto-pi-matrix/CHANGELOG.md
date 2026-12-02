@@ -16,6 +16,10 @@ whole listing when one ID does not match. Nothing in your account, licence or co
 - **One unreadable project no longer hides the rest.** A project the server cannot describe (for example one owned by
   an older Revizto account) is set aside; the others list, and the connection panel says how many could not be read and
   why. A licence whose only projects are unreadable says so instead of reading as empty.
+- **An incomplete read is never shown as an empty licence.** The Matrix checks a limited number of projects one by one.
+  If that limit is reached before any readable project is found, the project list and the connection panel say the
+  search stopped at the limit and that not every project could be checked. When every listed project is archived, the
+  panel still gives the unreadable count and that note.
 - **The cause is named correctly.** This refusal used to be reported as the server being unable to serve the request,
   with advice to reload; it is now named as the server's format check, with the server's words quoted, and it no longer
   tells you to reload, because reloading returns the same refusal.
