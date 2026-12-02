@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.0.2 — a fix for the Revizto MCP server's output-format check (2 December 2026)
+
+A fix release. On the Ireland (EU) region, Connect Revizto could stop at "The Revizto MCP couldn't serve the request —
+Invalid structured output for tool 'list_projects' …", and the project list stayed empty. The cause is on the Revizto
+MCP server: its newer build declares that every ID in a project listing is a standard (hyphenated) UUID, but Revizto
+still stores some IDs in an older form — every model revision, and some older user accounts — and Claude refuses the
+whole listing when one ID does not match. Nothing in your account, licence or connector causes it.
+
+> **Action required.** Re-run the `project-intelligence-matrix` skill to install 1.0.2. The Terms are unchanged, so
+> you are not asked to accept them again. Your matrices, imports and settings are kept.
+
+- **Projects list again on every region.** When the server's own format check refuses the model-revision details, the
+  Matrix lists the projects without them (it never used them) and does not repeat the refused request.
+- **One unreadable project no longer hides the rest.** A project the server cannot describe (for example one owned by
+  an older Revizto account) is set aside; the others list, and the connection panel says how many could not be read and
+  why. A licence whose only projects are unreadable says so instead of reading as empty.
+- **An incomplete read is never shown as an empty licence.** The Matrix checks a limited number of projects one by one.
+  If that limit is reached before any readable project is found, the project list and the connection panel say the
+  search stopped at the limit and that not every project could be checked. When every listed project is archived, the
+  panel still gives the unreadable count and that note.
+- **The cause is named correctly.** This refusal used to be reported as the server being unable to serve the request,
+  with advice to reload; it is now named as the server's format check, with the server's words quoted, and it no longer
+  tells you to reload, because reloading returns the same refusal.
+- **Licences stay selectable.** A licence whose projects the server returned is treated as readable even when the format
+  check refuses part of the response.
+- **Error text reads cleanly.** Quotation marks in a server message showed as `&#39;`; they now read as quotes.
+
 ## 1.0.1 — the Repository Terms 2.0 and the Apache License 2.0; drag and drop is the only way to bring a file in
 
 - **Licence.** The Matrix is licensed under the Apache License, Version 2.0 (`LICENSE`), with `NOTICE`, and is

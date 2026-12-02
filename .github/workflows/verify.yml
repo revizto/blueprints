@@ -28,6 +28,8 @@ jobs:
         run: node tools/build.mjs --check
       - name: regression gates (syntax, contract, taxonomy, hygiene, manifest, claude.ai build)
         run: node tests/run.mjs
+      - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
+        run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-dashboard/assets/dashboard.html skills/project-intelligence-dashboard/assets/dashboard-claudeai.html
   matrix:
     runs-on: ubuntu-26.04
     defaults:
@@ -44,6 +46,8 @@ jobs:
         run: node ../../tools/claudeai/port.mjs --selftest && node ../../tools/claudeai/port.mjs --check && node ../../tools/claudeai/shim.test.mjs
       - name: the install skills take any connector name as data, never as code
         run: python3 ../../tools/claudeai/install-helper.test.py
+      - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
+        run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-matrix/assets/matrix.html skills/project-intelligence-matrix/assets/matrix-claudeai.html
       - name: asset, public-safe, read-only, version and licence gates
         run: node tools/verify.mjs
   converter:

@@ -286,7 +286,7 @@
 /* ===== Blueprint V2 — 10_base.css ==========================================================
    Consumer stylesheet #1: base, layout and the primitives every view shares. Loads AFTER the
    design-standard sheets (D1) and redeclares none of their tokens or selectors (D2). Every size,
-   colour, radius and gap is a ds token (D3: font-size var(--fs-*), radius --r-*/999px/50%/0,
+   colour, radius and gap is a ds token (D3: font-size var(--fs-*), radius --r-X, 999px, 50% or 0,
    breakpoints max-width 640 / 1024 only, no hex outside :root).
    Ported from the v1 sheet (2026-08-28.2) selector-for-selector: a class the scripts emit keeps
    a rule here even where the visual treatment changed (Forbidden #15). ========================= */
@@ -1872,7 +1872,7 @@ const CONFIG={connectors:[
     MCP server is its own connection: the Blueprint reads from exactly ONE at a time and you choose
     which in the MCP Server panel. Leaving this empty is valid - the Blueprint shows a connect CTA and
     a connection can be added at runtime from that panel. */
-],readOnly:false,tcsVersion:"2.0",buildStamp:"2026-11-24.3",version:"2.0.0"};
+],readOnly:false,tcsVersion:"2.0",buildStamp:"2026-12-02.2",version:"2.0.1"};
 /* (WS21 licence-first commentary removed 2026-07-29 — it asserted the opposite of the WS28 model above:
    "users pick a LICENCE, never a connector", every connection probed, serving connection auto-resolved.
    WS28 dedicates one connection explicitly. missing:[] still means recon-verified tool gaps. Consent is
@@ -2559,7 +2559,9 @@ async function call(name,args,opts){
      when stripping actually changed the arguments, so it can neither loop nor double a call it
      cannot fix, and it never runs for writes. */
   catch(e){
-    if(!isWrite){
+    /* 2.0.1: an output-schema refusal is about the RESPONSE; stripping a same-named argument would change what
+       was read and retry a call that cannot succeed */
+    if(!isWrite&&!isSchemaRejection(e.mcpMsg||e.message||"")){
       const _bad=unknownPropsIn(e.mcpMsg||e.message||"");
       if(_bad.length){const _clean=Object.assign({},base);
         _bad.forEach(function(p){delete _clean[p];});
@@ -2718,24 +2720,89 @@ const REB_PAGE=MCP_PAGE_MAX,REB_TIMEOUT=35000,WRITE_BATCH=200,WRITE_TIMEOUT=2400
    than quietly under-report. Every page goes through call(), so it inherits the shared rate-limit
    pacer and the cache-bust. */
 const PRJ_PAGE_CAP=25;/* 25 x 100 = 2,500 projects per licence before we disclose truncation */
+/* ===== 2.0.1: READING AROUND AN OUTPUT-SCHEMA REFUSAL (conn-standard 1.2.1 C16, ported) =====
+   P15 an EXTRA the server's own schema rejects (the pointer names an included field — today `revision`) is dropped for
+       this connection for the session and the page re-read; Re-check asks again, so a server fix needs no release.
+   P16 a refusal on a COMPACT field (today `owner`: a project owned by a legacy-ID user) cannot be avoided by asking for
+       less, so the page is re-read as tens and a failing ten as singles; a row that fails alone is COUNTED, never
+       dropped silently and never invented.
+   P17 at most PRJ_ISOLATE_MAX isolation calls per load; past that the read is disclosed as incomplete. */
+const PRJ_ISOLATE_MAX=60;
+const PRJ_EXTRA_OFF=Object.create(null);/* connection prefix -> {extra:1} */
+let PRJ_UNREADABLE=0,PRJ_EXTRAS_OFF=[],PRJ_LOAD_FAIL=null,PRJ_ISO_CAPPED=false;/* disclosed, never silent */
+/* 2.0.1 (PR #7 review): every EMPTY state — panel, source line, picker label — is written here and only here, so the
+   three never disagree and the repository test can run it. Self-contained (no page globals): the test extracts it.
+   An incomplete read is never told as "no projects": when the isolation budget ran out (capped) the head says the search
+   stopped at the check limit, and the unreadable and capped notes go wherever the empty state is shown. */
+function prjEmptyCopy(o){o=o||{};const n=function(x){return Number(x).toLocaleString();};
+  const u=o.unreadable|0,a=o.archived|0,cap=!!o.capped,notes=[];
+  if(a)notes.push(n(a)+" archived or frozen project"+(a===1?"":"s")+" — include them from the project picker above.");
+  if(u)notes.push(n(u)+" project"+(u===1?"":"s")+" in this licence can’t be read — the Revizto MCP server’s data for "+(u===1?"it":"them")+" fails its own format check (a server fault, not your access).");
+  if(cap)notes.push("Not every project in this licence could be checked: the Revizto MCP server’s data fails its own format check on many of them, so the rest were not checked (a server fault, not your access).");
+  const what=a?"No active projects":((u||cap)?"No readable projects":"No projects");
+  return {label:a?("No active projects · "+n(a)+" archived"):(cap?"No readable projects found before the limit":(u?"No readable projects":"No projects in this licence")),
+    head:what+(cap?" found before the check limit":" in this licence"),notes:notes};}
+function prjExtrasReset(){Object.keys(PRJ_EXTRA_OFF).forEach(function(k){delete PRJ_EXTRA_OFF[k];});}
 async function listProjectsAll(pfx,licUuid,seq,opts){
-  const inc=(opts&&opts.include)||["revision","lastActive","has3d"];
-  const out=[];let truncated=false,pages=0;
+  const want=(opts&&opts.include)||["revision","lastActive","has3d"];
+  const out=[],unreadableAt=[],dropped=[];let truncated=false,pages=0,isoCalls=0,isoCapped=false,total=null;
+  async function readPage(limit,page){
+    for(let guard=0;guard<=want.length;guard++){
+      const off=PRJ_EXTRA_OFF[pfx]||{};const inc=want.filter(function(x){return !off[x];});
+      try{
+        const r=await call(pfx+"list_projects",{licenseUuid:licUuid,limit:limit,page:page,include:inc});
+        if(r&&r.error)throw Object.assign(new Error(String(r.error)),{mcpMsg:String(r.error)});
+        return r;
+      }catch(e){
+        const m=(e&&(e.mcpMsg||e.message))||"";
+        if(!isSchemaRejection(m))throw e;
+        const hit=schemaRowFields(m).map(function(x){return x.field;}).filter(function(f){return inc.indexOf(f)>=0;});
+        if(!hit.length)throw e;/* P16: a compact field — the caller isolates */
+        PRJ_EXTRA_OFF[pfx]=PRJ_EXTRA_OFF[pfx]||Object.create(null);
+        hit.forEach(function(f){PRJ_EXTRA_OFF[pfx][f]=1;if(dropped.indexOf(f)<0)dropped.push(f);});
+        try{console.warn("[P15] list_projects: "+hit.join(", ")+" rejected by the server's own schema; re-read without it");}catch(_){}
+      }
+    }
+    throw Object.assign(new Error("list_projects: every requested extra was rejected and the page still failed"),{mcpMsg:"list_projects: every requested extra was rejected and the page still failed"});
+  }
+  function rowsOf(r){return Array.isArray(r&&r.entities)?r.entities:(Array.isArray(r)?r:[]);}
+  function isRowSchema(e){var m=(e&&(e.mcpMsg||e.message))||"";return isSchemaRejection(m)&&schemaRowFields(m).length>0;}
+  async function isolate(page){
+    const rows=[],per=10,sub=MCP_PAGE_MAX/per;
+    for(let j=0;j<sub;j++){const q=page*sub+j;
+      if(++isoCalls>PRJ_ISOLATE_MAX){isoCapped=true;return {rows:rows,short:false,capped:true};}
+      try{const r=await readPage(per,q);if(seq!=null&&seq!==reqSeq)return {abort:true};
+        const a=rowsOf(r);if(r&&typeof r.count==="number")total=r.count;rows.push.apply(rows,a);
+        if(a.length<per)return {rows:rows,short:true};
+      }catch(e){if(seq!=null&&seq!==reqSeq)return {abort:true};if(!isRowSchema(e))throw e;
+        for(let k=0;k<per;k++){const idx=q*per+k;
+          if(++isoCalls>PRJ_ISOLATE_MAX){isoCapped=true;return {rows:rows,short:false,capped:true};}
+          try{const r1=await readPage(1,idx);if(seq!=null&&seq!==reqSeq)return {abort:true};
+            const a1=rowsOf(r1);if(r1&&typeof r1.count==="number")total=r1.count;
+            if(!a1.length)return {rows:rows,short:true};rows.push.apply(rows,a1);
+          }catch(e1){if(seq!=null&&seq!==reqSeq)return {abort:true};if(!isRowSchema(e1))throw e1;
+            unreadableAt.push(idx);/* never end on `count`: on Ireland it is the PAGE LENGTH — the next empty single ends the list */}
+        }
+      }
+    }
+    return {rows:rows,short:false};}
   for(let page=0;page<PRJ_PAGE_CAP;page++){
-    const r=await call(pfx+"list_projects",{licenseUuid:licUuid,limit:MCP_PAGE_MAX,page,include:inc});
-    if(seq!=null&&seq!==reqSeq)return {abort:true};
-    if(r&&r.error)throw Object.assign(new Error(String(r.error)),{mcpMsg:String(r.error)});
-    const arr=Array.isArray(r&&r.entities)?r.entities:(Array.isArray(r)?r:[]);
+    let arr,short;
+    try{const r=await readPage(MCP_PAGE_MAX,page);
+      if(seq!=null&&seq!==reqSeq)return {abort:true};
+      arr=rowsOf(r);short=arr.length<MCP_PAGE_MAX;
+    }catch(e){if(seq!=null&&seq!==reqSeq)return {abort:true};if(!isRowSchema(e))throw e;
+      const iso=await isolate(page);if(iso.abort)return {abort:true};arr=iso.rows;short=iso.short;}
     pages++;out.push.apply(out,arr);
     /* SHORT PAGE is the only sound end-of-list signal — see the count-semantics note above */
-    if(arr.length<MCP_PAGE_MAX)return {arr:out,pages,truncated:false};
+    if(short)return {arr:out,pages,truncated:isoCapped,unreadable:unreadableAt.length,unreadableAt:unreadableAt.slice(),droppedExtras:dropped.slice(),extrasOff:Object.keys(PRJ_EXTRA_OFF[pfx]||{}),isolationCapped:isoCapped};
     /* WS33 (QA): a licence with EXACTLY cap x 100 projects ends on a full page, which is indistinguishable
        from "there is more" without asking. Reporting truncated=true there is the honest answer — we
        genuinely do not know — but it must not be reported as fact that rows were dropped. The UI wording
        says "showing the first N", which is true either way. */
     if(page===PRJ_PAGE_CAP-1)truncated=true;
   }
-  return {arr:out,pages,truncated};
+  return {arr:out,pages,truncated:truncated||isoCapped,unreadable:unreadableAt.length,unreadableAt:unreadableAt.slice(),droppedExtras:dropped.slice(),extrasOff:Object.keys(PRJ_EXTRA_OFF[pfx]||{}),isolationCapped:isoCapped};
 }
 /* ===== WS33: ACTIVE vs ARCHIVED projects =====
    list_projects returns `archived` and `frozen` as booleans in its COMPACT shape — no `include` needed,
@@ -3060,15 +3127,26 @@ async function _refreshOnce(){
       const _ff=await licFallForward(lic,my);if(my!==reqSeq)return;
       if(_ff&&_ff.projects){_rc=_ff;renderPicker();}
     }
+    /* 2.0.1: a server format fault is never a licence verdict, on any path — read it as a hold (C14/C15) */
+    if(_rc&&_rc.fail&&!_rc.hold&&_rc.fail.k==="schema")_rc={hold:true,fail:_rc.fail};
     if(_rc&&_rc.hold){/* WS24: transient failure on the pinned connection — never wipe good data, never re-home */
       setLoad(null);
-      if(DATA&&DATA.counts){setSrc("Couldn't refresh — showing last live data. Reload to retry.","#B54708");}
-      else{setSrc(((_rc.fail&&_rc.fail.t)||"Couldn't reach the Revizto MCP")+" — Reload to retry","#B42318");}
+      if(DATA&&DATA.counts){setSrc((_rc.fail&&_rc.fail.k==="schema")?"Couldn't refresh — the Revizto MCP server's data fails its own format check; showing last live data.":"Couldn't refresh — showing last live data. Reload to retry.","#B54708");}
+      else{
+        /* 2.0.1: with no live data to keep, the failure IS the page. Before, the brief painted "0 active of 0" and
+           the picker "No projects in this licence" under a red banner — a failed read dressed as an empty licence. */
+        PRJ_LOAD_FAIL=_rc.fail||{k:"error",t:"Couldn't reach the Revizto MCP",d:""};
+        const _fk2=PRJ_LOAD_FAIL,_sch=_fk2.k==="schema";
+        blankData();setNoProj(true);
+        const _nbh=document.getElementById("noproj");
+        if(_nbh)_nbh.innerHTML="<b>"+_esc(_fk2.t||"Couldn’t read this licence’s projects")+"</b><br>"+_esc(_fk2.d||"")+(_sch?"":" Reload to retry.");
+        setSrc((_fk2.t||"Couldn't reach the Revizto MCP")+(_sch?"":" — Reload to retry"),"#B42318");
+        renderPicker();}
       renderHeader();renderTab(current);return;}
     if(LIC_FF_NOTE){setSrc(LIC_FF_NOTE,"#B54708");}
-    if(_rc&&_rc.projects){arr=_rc.projects;const _le=LICENSES.find(l=>l.uuid===lic)||{};const _lid=(_le._ids&&_le._ids[_rc.conn]!=null)?_le._ids[_rc.conn]:_le.id;/* WS21.1: numeric licence ids are instance-scoped — filter with the SERVING connection's id */if(_lid!=null)arr=arr.filter(p=>p&&p.license_id===_lid);}
-    else if(_rc&&_rc.fail){_forbidden=true;_fk=_rc.fail;}
-    else if(!_rc){_forbidden=!!DISC_ERR;_fk=DISC_ERR;}
+    if(_rc&&_rc.projects){PRJ_LOAD_FAIL=null;PRJ_UNREADABLE=_rc.unreadable||0;PRJ_EXTRAS_OFF=(_rc.extrasOff||[]).slice();PRJ_ISO_CAPPED=!!_rc.isolationCapped;arr=_rc.projects;const _le=LICENSES.find(l=>l.uuid===lic)||{};const _lid=(_le._ids&&_le._ids[_rc.conn]!=null)?_le._ids[_rc.conn]:_le.id;/* numeric licence ids are instance-scoped — filter with the SERVING connection's id */if(_lid!=null)arr=arr.filter(p=>p&&p.license_id===_lid);}
+    else if(_rc&&_rc.fail){_forbidden=true;_fk=_rc.fail;PRJ_LOAD_FAIL=_rc.fail;}
+    else if(!_rc){_forbidden=!!DISC_ERR;_fk=DISC_ERR;PRJ_LOAD_FAIL=DISC_ERR||null;PRJ_UNREADABLE=0;PRJ_ISO_CAPPED=false;}
     if(my!==reqSeq)return;
     /* WS33: the licence we just loaded is now VERIFIED — by the strongest possible evidence, an actual
        successful (or failed) list_projects. Record it so the picker shows fact rather than "checking…",
@@ -3086,7 +3164,7 @@ async function _refreshOnce(){
     /* start (or continue) background licence verification — serial, one MCP slot, abandons on reqSeq */
     if(LICQ.length&&!LICQ_RUN){LICQ_SEQ=my;licVerifyLoop(my);}
     const prj=PRJ;
-    if(!PROJECTS.length||!prj){blankData();setNoProj(true);var _kk=_fk||DISC_ERR;const _nb=document.getElementById("noproj");if(_nb){_nb.innerHTML=(_forbidden||_kk)?("<b>"+((_kk&&_kk.t)||"This licence isn’t accessible via the MCP Server.")+"</b><br>"+_esc((_kk&&_kk.d)||"The Revizto MCP could not read this licence from any of your connections. Nothing can be shown live; switch licence above.")):"<b>No projects in this licence.</b><br>Nothing to display — all project insights are cleared. Switch licence above to view a project.";}var _noconn=!!(_kk&&_kk.k==="noconn");setSrc(_noconn?"Revizto MCP not connected":((_forbidden||_kk)?"Licence not accessible via MCP":"No projects in this licence"),_noconn?"#0097A7":((_forbidden||_kk)?"#B42318":"#0097A7"));renderHeader();renderPicker();renderTab(current);return;}
+    if(!PROJECTS.length||!prj){blankData();setNoProj(true);var _kk=_fk||DISC_ERR;const _ec=prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED,archived:projArchivedCount()});const _nb=document.getElementById("noproj");if(_nb){_nb.innerHTML=(!_forbidden&&!_kk&&(_ec.notes.length))?("<b>"+_esc(_ec.head)+".</b><br>"+_esc(_ec.notes.join(" "))+(projArchivedCount()?"":" Switch licence above.")):(_forbidden||_kk)?("<b>"+((_kk&&_kk.t)||"This licence isn’t accessible via the MCP Server.")+"</b><br>"+_esc((_kk&&_kk.d)||"The Revizto MCP could not read this licence from any of your connections. Nothing can be shown live; switch licence above.")):"<b>No projects in this licence.</b><br>Nothing to display — all project insights are cleared. Switch licence above to view a project.";}var _noconn=!!(_kk&&_kk.k==="noconn");setSrc(_noconn?"Revizto MCP not connected":((_forbidden||_kk)?"Licence not accessible via MCP":_ec.head),_noconn?"#0097A7":((_forbidden||_kk)?"#B42318":((PRJ_UNREADABLE||PRJ_ISO_CAPPED)?"#B54708":"#0097A7")));renderHeader();renderPicker();renderTab(current);return;}
     setNoProj(false);
     /* WS33 (QA): the `||arr[0]` fallback is GONE. When PRJ was a stale uuid from another licence (which
        happens when an all-archived licence leaves pickDefaultProject with nothing to return), this
@@ -3098,7 +3176,10 @@ async function _refreshOnce(){
       const _nb2=document.getElementById("noproj");
       if(_nb2)_nb2.innerHTML="<b>That project isn’t in this licence.</b><br>The previously selected project isn’t available on this licence — choose one from the project picker above.";
       setSrc("Select a project","#0097A7");renderHeader();renderPicker();renderTab(current);return;}
-    if(pj){DATA._projectId=pj.id||DATA._projectId;DATA.meta.name=pj.title||DATA.meta.name;DATA.meta.created=(pj.created||"").slice(0,10)||DATA.meta.created;DATA.meta.lastActive=pj.lastActive||DATA.meta.lastActive;DATA.meta.region=pj.region||DATA.meta.region;DATA.meta.has3d=(pj.has3d!==false);if(pj.revision){DATA.meta.revNum=pj.revision.number;DATA.meta.revBy=(pj.revision.author||{}).fullname||DATA.meta.revBy;DATA.meta.revDate=(pj.revision.created||"").slice(0,10);}}
+    if(pj){DATA._projectId=pj.id||DATA._projectId;DATA.meta.name=pj.title||DATA.meta.name;DATA.meta.created=(pj.created||"").slice(0,10)||DATA.meta.created;DATA.meta.lastActive=pj.lastActive||DATA.meta.lastActive;DATA.meta.region=pj.region||DATA.meta.region;DATA.meta.has3d=(pj.has3d!==false);if(pj.revision){DATA.meta.revNum=pj.revision.number;DATA.meta.revBy=(pj.revision.author||{}).fullname||"";DATA.meta.revDate=(pj.revision.created||"").slice(0,10);DATA.meta.revUnavail=false;}
+      /* 2.0.1: no revision on the row — never keep the PREVIOUS project's revision, never claim #0. When this server's
+         schema rejected the extra, say so; otherwise it is simply not loaded. */
+      else{const _ru=(PRJ_EXTRAS_OFF.indexOf("revision")>=0);DATA.meta.revUnavail=_ru;DATA.meta.revBy="";DATA.meta.revDate="";DATA.meta.revNum=(!_ru&&pj.revision===null)?0:null;}}
     DATA.sheetsNote="";if(!connHas("list_sheets")){DATA.sheets=null;DATA.sheetsNote="Sheets aren’t exposed by this region’s MCP build";}
     else{try{const sh=await call(RB+"list_sheets",{projectUuid:prj});if(my!==reqSeq)return;DATA.sheets=(sh.entities||sh).length;{const _sh=(sh.entities||sh);if(_sh[0]&&_sh[0].uuid)DATA._sheetUuid=_sh[0].uuid;}}catch(e){if(my!==reqSeq)return;DATA.sheets=null;DATA.sheetsNote=mcpFailKind(e).t;}}/* WS20: per-region MCP builds can lack tools — degrade HONESTLY (null + note, never a fabricated 0), don’t abort the whole refresh */
     try{let ct=await call(RB+"list_clash_tests",{projectUuid:prj});if(my!==reqSeq)return;const _cte=Array.isArray(ct)?ct:((ct.entities||ct.data)||[]);DATA.clashTests=_cte.length;DATA.clashRun=_cte.filter(t=>t&&t.lastRunAt&&!/^0001-/.test(String(t.lastRunAt))).length;}catch(e){if(my!==reqSeq)return;DATA.clashTests=0;DATA.clashRun=0;}
@@ -3208,7 +3289,7 @@ function setNoProj(on){NOPROJ=on;const w=document.querySelector(".wrap");if(w)w.
 function renderHeader(){const m=DATA.meta;
   /* static project facts → ⓘ popover on the project picker */
   const fi=document.getElementById("prjFactsI");
-  if(fi){if(m.name){fi.hidden=false;fi.setAttribute("data-proof-def",`${m.name} · created ${m.created} · last activity ${(m.lastActive||"").slice(0,10)} · model rev #${m.revNum}`);}else fi.hidden=true;}
+  if(fi){if(m.name){fi.hidden=false;fi.setAttribute("data-proof-def",`${m.name} · created ${m.created} · last activity ${(m.lastActive||"").slice(0,10)} · ${m.revUnavail?"model revision unavailable from this server":(m.revNum!=null?"model rev #"+fmt(m.revNum):"model revision not loaded")}`);}else fi.hidden=true;}
   /* dynamic load/sync state → compact line under the control bar */
   const st=document.getElementById("ctxState");
   if(st){if(m.name&&DATA.counts){const C=DATA.counts,s=DATA.sample;const cov=s?(s.complete?`full sample (${fmt(s.total)})`:`sample ${fmt(s.n)} of ${fmt(s.total)}`):"sampling…";
@@ -3531,11 +3612,14 @@ async function verifyLic(u,seq){
   }catch(e){
     if(seq!=null&&seq!==reqSeq)return null;
     const k=mcpFailKind(e);
+    /* 2.0.1 (C8): the server RETURNED this licence's projects and the client refused their format — readable */
+    if(k.k==="schema"){LICSTATE[u]={state:"ready",kind:null,at:Date.now(),schema:k};licRecordVerified(u,true,null);return LICSTATE[u];}
     LICSTATE[u]={state:"blocked",kind:k,at:Date.now()};licRecordVerified(u,false,k);
   }
   return LICSTATE[u];}
 /* explicit Re-check: the only thing that discards verified facts short of switching connection */
 function licResetVerification(){
+  prjExtrasReset();/* 2.0.1: Re-check asks the server for every extra again */
   Object.keys(LICSTATE||{}).forEach(function(u){LICSTATE[u]={state:"checking",kind:null,at:0};});
   LICQ=(LICENSES||[]).slice().sort(function(a,b){return licRank(b)-licRank(a);}).map(function(l){return l.uuid;});
   if(!LICQ_RUN&&window.cowork&&window.cowork.callMcpTool)licVerifyLoop(reqSeq);
@@ -3636,7 +3720,20 @@ function unknownPropsIn(m){m=String(m||"");
   var tail=m.slice(i),out=[],re=/["'`]([A-Za-z_$][\w$]*)["'`]/g,x;
   while((x=re.exec(tail))){if(out.indexOf(x[1])<0)out.push(x[1]);}
   return out;}
+/* ===== 2.0.1 (2 Dec 2026): OUTPUT-SCHEMA REFUSALS — conn-standard 1.2.1 C14, ported =====
+   The Ireland MCP build publishes an outputSchema for list_projects typing UUIDs as `format: uuid`, while Revizto
+   still emits legacy 32-hex UUIDs (every revision; older users). Claude's MCP client refuses the whole response:
+     Invalid structured output for tool 'list_projects': Property '/entities/0/revision/uuid': Value does not match
+     the required format: `uuid`.
+   It is a fact about the server's DATA — never our argument fault, never a licence verdict, never "Reload". */
+const SCHEMA_RE=/Invalid structured output/i;/* output-validation prose only: an input-validation sentence can also say "does not match the required format" */
+function isSchemaRejection(m){return SCHEMA_RE.test(String(m||""));}
+function schemaRowFields(m){var out=[],re=/Property\s+["'`]([^"'`]*)["'`]/g,x;m=String(m||"");
+  while((x=re.exec(m))){var y=/^\/entities\/(\d+)(?:\/([^\/]+))?/.exec(x[1]);if(y)out.push({row:+y[1],field:y[2]||""});}
+  return out;}
 function mcpFailKind(e){var m=String((e&&(e.mcpMsg||e.message))||"");
+  /* 2.0.1 K0 — FIRST: a structured-output refusal can quote "additionalProperties" about the RESPONSE */
+  if(isSchemaRejection(m))return{k:"schema",t:"The Revizto MCP server sent data that fails its own format check",d:"The server answered, but Claude refused the response because it doesn’t match the format the server itself declares — verbatim: “"+m.slice(0,220)+"”. This is a fault on the Revizto MCP server, not in your account, licence or connector, and reloading won’t change it. The Blueprint reads around it where it can and names anything it could not read."};
   /* WS34: this message has TWO causes and the build only ever named one — the admin-side one, which most
      users cannot action. Per Revizto's help centre (Connecting AI tools to Revizto MCP server, updated
      2026-07-27) the MCP server "can only access accounts using the authentication methods used during the
@@ -3734,7 +3831,7 @@ function setDedicated(prefix){
   /* per-connection selections - never carry a licence uuid across instances */
   LIC=(function(){try{return localStorage.getItem(LICKEY())||"";}catch(x){return "";}})();
   PRJ=(function(){try{return localStorage.getItem(PRJKEY())||"";}catch(x){return "";}})();
-  LICENSES=[];PROJECTS=[];PROJECTS_ALL=[];PRJ_TRUNCATED=false;STATUSES=[];TYPES=[];PMEMBERS=[];COMPARE=[];cmpDoneAt="";cmpLoad=null;
+  LICENSES=[];PROJECTS=[];PROJECTS_ALL=[];PRJ_TRUNCATED=false;PRJ_UNREADABLE=0;PRJ_EXTRAS_OFF=[];PRJ_LOAD_FAIL=null;PRJ_ISO_CAPPED=false;STATUSES=[];TYPES=[];PMEMBERS=[];COMPARE=[];cmpDoneAt="";cmpLoad=null;
   /* WS33: licence verification is per connection — a licence uuid and its readability mean nothing on a
      different regional instance, and LICQ_SEQ is bumped below so any in-flight worker abandons itself. */
   LICSTATE={};LICQ=[];
@@ -3974,12 +4071,12 @@ async function resolveConn(licUuid,seq){/* resolve + PIN the connection that ser
        detect that it had truncated, because list_projects.count is the page length, not the total. */
     try{const res=await listProjectsAll(p,licUuid,seq);
       if(res&&res.abort)return {abort:true};
-      return {ok:true,arr:res.arr,truncated:!!res.truncated,pages:res.pages};
+      return {ok:true,arr:res.arr,truncated:!!res.truncated,pages:res.pages,unreadable:res.unreadable||0,extrasOff:res.extrasOff||[],isolationCapped:!!res.isolationCapped};
     }catch(e){if(seq!=null&&seq!==reqSeq)return {abort:true};return {kind:mcpFailKind(e)};}}
   var lastKind=null;
   /* 1) try the PIN alone first */
   if(pin){var r=await probe(pin);if(r.abort)return null;
-    if(r.ok){setConn(pin);try{localStorage.setItem("rvz_conn4lic:"+licUuid,pin);}catch(e){}return {conn:pin,projects:r.arr,truncated:r.truncated};}
+    if(r.ok){setConn(pin);try{localStorage.setItem("rvz_conn4lic:"+licUuid,pin);}catch(e){}return {conn:pin,projects:r.arr,truncated:r.truncated,unreadable:r.unreadable,extrasOff:r.extrasOff,isolationCapped:r.isolationCapped};}
     lastKind=r.kind;
     if(!(r.kind&&CONN_FATAL[r.kind.k])){return {hold:true,fail:r.kind};}/* transient → HOLD the pin, preserve state, don't probe others */
     try{localStorage.removeItem("rvz_conn4lic:"+licUuid);}catch(x){}/* fatal → the pin is stale; re-resolve below */
@@ -3989,7 +4086,7 @@ async function resolveConn(licUuid,seq){/* resolve + PIN the connection that ser
   for(var i=0;i<cands.length;i++){var p=cands[i];
     if(typeof jobActive==="function"&&jobActive()&&p!==CONN)continue;/* WS21.1: connection PINNED while a job is active */
     var rr=await probe(p);if(rr.abort)return null;
-    if(rr.ok){setConn(p);try{localStorage.setItem("rvz_conn4lic:"+licUuid,p);}catch(e){}return {conn:p,projects:rr.arr,truncated:rr.truncated};}
+    if(rr.ok){setConn(p);try{localStorage.setItem("rvz_conn4lic:"+licUuid,p);}catch(e){}return {conn:p,projects:rr.arr,truncated:rr.truncated,unreadable:rr.unreadable,extrasOff:rr.extrasOff,isolationCapped:rr.isolationCapped};}
     lastKind=rr.kind;
   }
   return {fail:lastKind};}
@@ -4379,7 +4476,8 @@ function renderPicker(){const btn=document.getElementById("prjBtn");if(!btn)retu
      archived" — the second is a one-click fix and the first is not, so saying the wrong one sends the
      user hunting for a bug that isn't there. */
   const _arch=projArchivedCount();
-  const _emptyLbl=PROJECTS.length?"Select project":(_arch?`No active projects · ${_arch} archived`:"No projects in this licence");
+  /* 2.0.1: a failed read is not an empty licence, and unreadable projects are not absent ones */
+  const _emptyLbl=PROJECTS.length?"Select project":(PRJ_LOAD_FAIL?"Projects couldn’t be read":prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED,archived:_arch}).label);
   const cur=PROJECTS.find(p=>p.uuid===PRJ)||{title:_emptyLbl};lbl.textContent=cur.title;btn.disabled=!PROJECTS.length&&!_arch;
   function paint(q){q=(q||"").toLowerCase();const items=PROJECTS.filter(p=>!q||(p.title||"").toLowerCase().includes(q));
     const rows=items.length?items.map(p=>{const t=prjTag(p);
@@ -4390,8 +4488,9 @@ function renderPicker(){const btn=document.getElementById("prjBtn");if(!btn)retu
     const foot=_arch?`<div class="em" style="padding:var(--s2) var(--s3);border-top:1px solid var(--line);font-size:var(--fs-1)">`+
         `<label style="display:flex;align-items:center;gap:var(--s2);cursor:pointer;min-height:44px">`+
         `<input type="checkbox" id="prjArchTgl" ${SHOW_ARCHIVED?"checked":""}> Include ${_arch} archived / frozen project${_arch===1?"":"s"}</label></div>`:"";
-    const trunc=PRJ_TRUNCATED?`<div class="em" style="padding:var(--s2) var(--s3);font-size:var(--fs-1);color:var(--warn)">Showing the first ${fmt(PROJECTS_ALL.length)} projects — this licence has more than the Blueprint pages in one pass.</div>`:"";
-    list.innerHTML=rows+trunc+foot;
+    const unr=PRJ_UNREADABLE?`<div class="em" style="padding:var(--s2) var(--s3);font-size:var(--fs-1);color:var(--warn)">${fmt(PRJ_UNREADABLE)} project${PRJ_UNREADABLE===1?"":"s"} in this licence can’t be read — the Revizto MCP server’s data for ${PRJ_UNREADABLE===1?"it":"them"} fails its own format check (a server fault, not your access).</div>`:"";
+    const trunc=PRJ_ISO_CAPPED?`<div class="em" style="padding:var(--s2) var(--s3);font-size:var(--fs-1);color:var(--warn)">Not every project in this licence could be checked: the Revizto MCP server’s data fails its own format check on many of them, so ${fmt(PROJECTS_ALL.length)} are listed and the rest were not checked.</div>`:PRJ_TRUNCATED?`<div class="em" style="padding:var(--s2) var(--s3);font-size:var(--fs-1);color:var(--warn)">Showing the first ${fmt(PROJECTS_ALL.length)} projects — this licence has more than the Blueprint pages in one pass.</div>`:"";
+    list.innerHTML=rows+unr+trunc+foot;
     const tg=document.getElementById("prjArchTgl");
     if(tg)tg.onchange=()=>{setShowArchived(tg.checked);paint(search?search.value:"");};
     list.querySelectorAll("[data-u]").forEach(o=>{o.onclick=()=>choose(o.dataset.u);o.onkeydown=e=>{if(e.key==="Enter")choose(o.dataset.u);};});}
@@ -4846,6 +4945,7 @@ function renderHealth(){const m=DATA.meta;const C=DATA.counts;const tot=C?C.tota
   /* 5 — model data sharing (live: published revision number + idle) */
   {let state,summary,driving,tiles;
    if(rev===0){state="red";summary="No model revision published yet — there's nothing for the team to coordinate against.";driving="With no published revision there's no shared model baseline to coordinate against.";tiles=[["Revision","—","var(--error)"],["Published","—",""]];}
+   else if(rev==null&&m.revUnavail){state="amber";summary="Revision details aren’t available from this Revizto MCP server — its own format check rejects them — so the publish cadence can’t be confirmed here.";driving="The server could not supply revision data; this is not a finding about the project.";tiles=[["Revision","—",""]];}
    else if(rev==null){state="amber";summary="Revision status not loaded yet.";driving="Revision data hasn't loaded.";tiles=[["Revision","—",""]];}
    else{const noDate=(pubAge==null);const stale=noDate||pubAge>7;state=stale?"amber":"green";summary=`Revision #${fmt(rev)} published${m.revDate?` (${m.revDate})`:""}. ${noDate?"Publish date unavailable — can't confirm the sharing cadence.":(pubAge>7?fmt(pubAge)+" days since publish — beyond a weekly sharing cadence.":"Published within a weekly sharing cadence.")}`;driving=noDate?"The revision carries no publish date, so the sharing cadence can't be confirmed.":(pubAge>7?`${fmt(pubAge)} days since the last model publish — beyond a weekly sharing cadence.`:"The model was published within the last week.");tiles=[["Revision","#"+fmt(rev),""],["Days since publish",pubAge!=null?fmt(pubAge):"—",stale?amberInk:""],["Published",m.revDate||"—",""]];}
    checks.push({id:"model",state,title:"Model data sharing",summary,tiles,driving,scored:"Red if no revision published; amber if idle beyond a week; healthy within cadence."});}
@@ -5162,6 +5262,7 @@ function renderHero(){
     try{const L=(LICENSES||[]).find(x=>x.uuid===LIC);if(L&&L.name)parts.push(L.name);}catch(e){}
     try{const r=dispRegion();if(r)parts.push(r);}catch(e){}
     if(m.revNum!=null&&m.revNum!=="")parts.push("Model rev #"+m.revNum);
+    else if(m.revUnavail)parts.push("Model revision unavailable from this server");
     if(m.lastActive)parts.push("Last activity "+String(m.lastActive).slice(0,10));
     if(m.created)parts.push("Created "+String(m.created).slice(0,10));
     mt.textContent=m.name?parts.join(" · "):"";}

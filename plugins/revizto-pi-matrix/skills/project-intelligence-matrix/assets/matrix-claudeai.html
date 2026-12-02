@@ -1952,7 +1952,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 
 </script>
 <script>
-const BUILD={stamp:"1.0.1",version:"1.0.1",tcsVersion:"2.0"};
+const BUILD={stamp:"1.0.2",version:"1.0.2",tcsVersion:"2.0"};
 const APP_NAME="Revizto Project Intelligence Matrix";
 const HOST_REGION_NAMES={
   "ap-southeast-2":"ANZ / APAC (Sydney)", "ap-southeast-1":"Southeast Asia (Singapore)",
@@ -2254,7 +2254,7 @@ function PRJKEY(p) { return K("prj@") + (p || DEDCONN || "none"); }
 function licVerifyKey(u, p) { return K("licok@") + (p || DEDCONN || "none") + ":" + u; }
 function connForLicKey(u) { return K("conn4lic:") + u; }
 function TCS_KEYF(p) { return K("tcs@") + (p || DEDCONN || "default"); }
-const CONN_STD_VERSION = "1.1.2";
+const CONN_STD_VERSION = "1.1.2+1.2.1-schema";
 const MCP_MAX_CONC = 5;            
 const RL_WAIT_CEIL = 12000;        
 const RL_RECOVER_AFTER = 12;       
@@ -2533,6 +2533,9 @@ const FAIL_TEXT = {
   badbody: function () {
     return { k: "badbody", t: "That server returned a response this build couldn’t read", d: "The call succeeded but its body wasn’t valid JSON. This is a fault in this build or in that server’s response, not in your connector — the connection stays usable. Retry; if it persists, send Revizto the build stamp shown under About." };
   },
+  schema: function (m) {
+    return { k: "schema", t: "The Revizto MCP server sent data that fails its own format check", d: "The server answered, but Claude refused the response because it doesn’t match the format the server itself declares — verbatim: “" + esc(String(m || "").slice(0, 220)) + "”. This is a fault on the Revizto MCP server, not in your account, licence or connector, and reloading won’t change it. " + APP + " reads around it where it can and names anything it could not read." };
+  },
   error: function (m) {
     return { k: "error", t: "The Revizto MCP couldn’t serve the request", d: "The call failed" + (m ? " — “" + esc(String(m).slice(0, 160)) + "”" : "") + ". Reload to retry, or check the connector connection." };
   },
@@ -2552,13 +2555,25 @@ const FAIL_TEXT = {
     return { k: "noconsent", t: "Terms not yet accepted for this connection", d: "Nothing has been read. Acceptance is per connection, because each Revizto MCP server is a separate environment and possibly a different organisation account. Accept the Terms for this connection to contact it." };
   }
 };
-const FAIL_KINDS_CLASSIFIED = ["appauth", "rights", "xregion", "notfound", "gone", "clientargs", "drift",
+const FAIL_KINDS_CLASSIFIED = ["schema", "appauth", "rights", "xregion", "notfound", "gone", "clientargs", "drift",
   "noprop", "timeout", "ratelimit", "allowlist", "nobridge", "notool", "mopdisabled",
   "noextraction", "badbody", "error"];
 const FAIL_KINDS_SYNTHESISED = ["noconn", "nolic", "noconsent", "readonly"];
 const FAIL_KINDS = FAIL_KINDS_CLASSIFIED.concat(FAIL_KINDS_SYNTHESISED);
+const SCHEMA_RE = /Invalid structured output/i;
+function isSchemaRejection(m) { return SCHEMA_RE.test(String(m || "")); }
+function schemaPointers(m) {
+  var out = [], re = /Property\s+["'`]([^"'`]*)["'`]/g, x; m = String(m || "");
+  while ((x = re.exec(m))) { if (out.indexOf(x[1]) < 0) out.push(x[1]); }
+  return out;
+}
+function schemaRowFields(m) {
+  return schemaPointers(m).map(function (p) { var x = /^\/entities\/(\d+)(?:\/([^\/]+))?/.exec(p); return x ? { row: +x[1], field: x[2] || "" } : null; })
+    .filter(Boolean);
+}
 function mcpFailKind(e) {
   var m = String((e && (e.mcpMsg || e.message)) || "");
+  if (isSchemaRejection(m)) return FAIL_TEXT.schema(m);
    if (/not authorized to access this account/i.test(m)) return FAIL_TEXT.appauth(m);
    if (/(?:in)?sufficient rights|enough rights/i.test(m)) return FAIL_TEXT.rights(m);
    if (/direct api access is forbidden/i.test(m)) return FAIL_TEXT.xregion(m);
@@ -2637,6 +2652,7 @@ function stateFromKind(k) {
   if (x === "clientargs") return "restricted";
   if (x === "xregion" || x === "notfound") return "restricted";
   if (x === "mopdisabled" || x === "noextraction" || x === "badbody") return "restricted";
+  if (x === "schema") return "ready";
   if (x === "notool" || x === "noprop") return "restricted";
   if (x === "noconsent") return "unchecked";
   if (x === "readonly") return "unchecked";
@@ -2652,7 +2668,7 @@ function connTier(st) {
 }
 const DET_KINDS = { rights: 1, appauth: 1, xregion: 1, notfound: 1, allowlist: 1, gone: 1, drift: 1, mopdisabled: 1, notool: 1 };
 function isDeterministic(k) { return !!DET_KINDS[(k && k.k) || k]; }
-const _CAUSE_RANK = { clientargs: 110, appauth: 100, rights: 90, allowlist: 80, drift: 70, xregion: 60, notfound: 50, gone: 40, nobridge: 30, ratelimit: 20, timeout: 10, error: 0 };
+const _CAUSE_RANK = { schema: 5, clientargs: 110, appauth: 100, rights: 90, allowlist: 80, drift: 70, xregion: 60, notfound: 50, gone: 40, nobridge: 30, ratelimit: 20, timeout: 10, error: 0 };
 function _causeRank(e) { var k = classifyFailure(e).k; return (_CAUSE_RANK[k] != null ? _CAUSE_RANK[k] : 0); }
 const CALL_NO_RETRY = { rights: 1, appauth: 1, xregion: 1, notfound: 1, allowlist: 1, gone: 1, nobridge: 1, drift: 1, clientargs: 1 };
 const TCS_VERSION = (HOSTCFG.build && HOSTCFG.build.tcsVersion) || "1.0";
@@ -2843,6 +2859,7 @@ async function callOn(pfx, tool, args, opt) {
   try { return await once(base); }
   catch (e) {
     if (isWrite) throw e;
+    if (isSchemaRejection(e.mcpMsg || e.message || "")) throw e;
     const bad = unknownPropsIn(e.mcpMsg || e.message || "");
     if (!bad.length) throw e;
     const fatal = bad.filter(function (p) { return MEANING_ARGS.has(p); });
@@ -2994,6 +3011,11 @@ async function verifyLic(u, seq, pfx) {
   } catch (e) {
     if (seq != null && seq !== LICQ_SEQ) return null;
     var k = classifyFailure(e);
+    if (k.k === "schema") {
+      LICSTATE[u] = { state: "ready", kind: null, at: Date.now(), schema: k };
+      licRecordVerified(u, true, null, pfx);
+      return LICSTATE[u];
+    }
     if (isDeterministic(k)) {
       LICSTATE[u] = { state: "blocked", kind: k, at: Date.now() };
       licRecordVerified(u, false, k, pfx);
@@ -3069,7 +3091,9 @@ async function probeConn(pfx) {
         await callOn(pfx, "list_projects", { licenseUuid: lic.uuid, limit: 1, page: 0 }, { timeout: PROBE_TIMEOUT_MS });
         out.readable = true; out.readableLic = lic.name || ""; out.readableLicUuid = lic.uuid; break;
       } catch (e2) {
-        lastK = classifyFailure(e2); refused++;
+        lastK = classifyFailure(e2);
+        if (lastK.k === "schema") { out.readable = true; out.readableLic = lic.name || ""; out.readableLicUuid = lic.uuid; out.schemaIssue = true; lastK = null; break; }
+        refused++;
         out.probedLic = lic.name || "";
         out.refusedLics.push({ uuid: lic.uuid, name: lic.name || "", kind: lastK });
       }
@@ -3188,25 +3212,98 @@ async function discoverLicences(seq) {
   return { licences: LICENSES, err: DISC_ERR, meta: dmeta };
 }
 let PROJECTS_ALL = [], PRJ_TRUNCATED = false, PRJ_TOTAL = null;
+let PRJ_UNREADABLE = 0, PRJ_EXTRAS_OFF = [], PRJ_ISO_CAPPED = false;
 let SHOW_ARCHIVED = (lsGet(LS_SHOWARCH_KEY()) === "1");
+const PRJ_ISOLATE_MAX = 60;
+const PRJ_EXTRA_OFF = Object.create(null);
+function prjExtrasOff(pfx) { return Object.keys(PRJ_EXTRA_OFF[pfx] || {}); }
 async function listProjectsAll(pfx, licUuid, seq, opts) {
-  const inc = (opts && opts.include) || ["revision", "lastActive", "has3d"];
+  const want = (opts && opts.include) || ["revision", "lastActive", "has3d"];
   const out = []; let truncated = false, pages = 0, total = null, exact = false;
+  const unreadableAt = [], dropped = []; let isoCalls = 0, isoCapped = false;
+  async function readPage(limit, page) {
+    for (let guard = 0; guard <= want.length; guard++) {
+      const off = PRJ_EXTRA_OFF[pfx] || {};
+      const inc = want.filter(function (x) { return !off[x]; });
+      try {
+        const r = await callOn(pfx, "list_projects", { licenseUuid: licUuid, limit: limit, page: page, include: inc });
+        if (r && r.error) throw localErr("error", String(r.error));
+        return r;
+      } catch (e) {
+        const m = (e && (e.mcpMsg || e.message)) || "";
+        if ((e && e.connLocal) || !isSchemaRejection(m)) throw e;
+        const hit = schemaRowFields(m).map(function (x) { return x.field; }).filter(function (f) { return inc.indexOf(f) >= 0; });
+        if (!hit.length) throw e;
+        (PRJ_EXTRA_OFF[pfx] = PRJ_EXTRA_OFF[pfx] || Object.create(null));
+        hit.forEach(function (f) { PRJ_EXTRA_OFF[pfx][f] = 1; if (dropped.indexOf(f) < 0) dropped.push(f); });
+        try { console.warn("[conn/P15] list_projects: " + hit.join(", ") + " rejected by the server's own schema; re-read without it"); } catch (_) {}
+      }
+    }
+    throw localErr("error", "list_projects: every requested extra was rejected and the page still failed");
+  }
+  function rowsOf(r) { return Array.isArray(r && r.entities) ? r.entities : (Array.isArray(r) ? r : []); }
+  function isRowSchema(e) { return !!(e && !e.connLocal && isSchemaRejection(e.mcpMsg || e.message) && schemaRowFields(e.mcpMsg || e.message).length); }
+  async function isolate(page) {
+    const rows = []; const per = 10, sub = MCP_PAGE_MAX / per;
+    for (let j = 0; j < sub; j++) {
+      const q = page * sub + j;
+      if (++isoCalls > PRJ_ISOLATE_MAX) { isoCapped = true; return { rows: rows, short: false, capped: true }; }
+      try {
+        const r = await readPage(per, q);
+        if (seq != null && seq !== reqSeq) return { abort: true };
+        const a = rowsOf(r); if (r && typeof r.count === "number") total = r.count;
+        rows.push.apply(rows, a);
+        if (a.length < per) return { rows: rows, short: true };
+      } catch (e) {
+        if (seq != null && seq !== reqSeq) return { abort: true };
+        if (!isRowSchema(e)) throw e;
+        for (let k = 0; k < per; k++) {
+          const idx = q * per + k;
+          if (++isoCalls > PRJ_ISOLATE_MAX) { isoCapped = true; return { rows: rows, short: false, capped: true }; }
+          try {
+            const r1 = await readPage(1, idx);
+            if (seq != null && seq !== reqSeq) return { abort: true };
+            const a1 = rowsOf(r1); if (r1 && typeof r1.count === "number") total = r1.count;
+            if (!a1.length) return { rows: rows, short: true };
+            rows.push.apply(rows, a1);
+          } catch (e1) {
+            if (seq != null && seq !== reqSeq) return { abort: true };
+            if (!isRowSchema(e1)) throw e1;
+            unreadableAt.push(idx);
+          }
+        }
+      }
+    }
+    return { rows: rows, short: false };
+  }
   for (let page = 0; page < PRJ_PAGE_CAP; page++) {
-    const r = await callOn(pfx, "list_projects", { licenseUuid: licUuid, limit: MCP_PAGE_MAX, page: page, include: inc });
-    if (seq != null && seq !== reqSeq) return { abort: true };
-    if (r && r.error) throw localErr("error", String(r.error));
-    const arr = Array.isArray(r && r.entities) ? r.entities : (Array.isArray(r) ? r : []);
-    if (r && typeof r.count === "number") total = r.count;
+    let arr, short;
+    try {
+      const r = await readPage(MCP_PAGE_MAX, page);
+      if (seq != null && seq !== reqSeq) return { abort: true };
+      arr = rowsOf(r);
+      if (r && typeof r.count === "number") total = r.count;
+      short = arr.length < MCP_PAGE_MAX;
+    } catch (e) {
+      if (seq != null && seq !== reqSeq) return { abort: true };
+      if (!isRowSchema(e)) throw e;
+      const iso = await isolate(page);
+      if (iso.abort) return { abort: true };
+      arr = iso.rows; short = iso.short;
+    }
     pages++; out.push.apply(out, arr);
-    if (arr.length < MCP_PAGE_MAX) {
-      exact = (total != null && total >= out.length);
-      return { arr: out, pages: pages, truncated: exact ? (total > out.length) : false, total: total, exactTotal: exact };
+    if (short) {
+      const held = out.length + unreadableAt.length;
+      exact = (total != null && total >= held);
+      return { arr: out, pages: pages, truncated: isoCapped || (exact ? (total > held) : false), total: total, exactTotal: exact,
+        unreadable: unreadableAt.length, unreadableAt: unreadableAt.slice(), droppedExtras: dropped.slice(), extrasOff: prjExtrasOff(pfx), isolationCapped: isoCapped };
     }
     if (page === PRJ_PAGE_CAP - 1) truncated = true;
   }
-  exact = (total != null && total >= out.length);
-  return { arr: out, pages: pages, truncated: exact ? (total > out.length) : truncated, total: total, exactTotal: exact };
+  const held2 = out.length + unreadableAt.length;
+  exact = (total != null && total >= held2);
+  return { arr: out, pages: pages, truncated: isoCapped || (exact ? (total > held2) : truncated), total: total, exactTotal: exact,
+    unreadable: unreadableAt.length, unreadableAt: unreadableAt.slice(), droppedExtras: dropped.slice(), extrasOff: prjExtrasOff(pfx), isolationCapped: isoCapped };
 }
 function prjIsActive(p) { return !!p && p.archived !== true && p.frozen !== true; }
 function prjTag(p) { if (!p) return ""; if (p.archived === true) return "Archived"; if (p.frozen === true) return "Frozen"; return ""; }
@@ -3247,7 +3344,7 @@ function setLicence(uuid) {
   fireHook("onLicenceChange", LIC);
 }
 function resetBelowLicence() {
-  PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null;
+  PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null; PRJ_UNREADABLE = 0; PRJ_EXTRAS_OFF = []; PRJ_ISO_CAPPED = false;
   _projectsFor = ""; _projectsFailedFor = "";
   fireHook("resetDerived");
 }
@@ -3273,9 +3370,10 @@ async function loadProjects(licUuid) {
     if (res.abort) return null;
     if (seq !== reqSeq) return null;
     setProjects(res.arr || [], res.truncated, res.total);
+    PRJ_UNREADABLE = res.unreadable || 0; PRJ_EXTRAS_OFF = (res.extrasOff || []).slice(); PRJ_ISO_CAPPED = !!res.isolationCapped;
     var vis = projVisible();
     if (PRJ && !vis.some(function (p) { return p.uuid === PRJ; })) PRJ = "";
-    fireHook("onProjectsLoaded", { projects: PROJECTS_ALL, truncated: PRJ_TRUNCATED, total: PRJ_TOTAL, pages: res.pages, exactTotal: res.exactTotal });
+    fireHook("onProjectsLoaded", { projects: PROJECTS_ALL, truncated: PRJ_TRUNCATED, total: PRJ_TOTAL, pages: res.pages, exactTotal: res.exactTotal, unreadable: PRJ_UNREADABLE, extrasOff: PRJ_EXTRAS_OFF.slice(), isolationCapped: PRJ_ISO_CAPPED });
     return { projects: PROJECTS_ALL, truncated: PRJ_TRUNCATED, total: PRJ_TOTAL, pages: res.pages, exactTotal: res.exactTotal };
   } catch (e) {
     if (seq !== reqSeq) return null;
@@ -3298,7 +3396,7 @@ async function resolveConn(licUuid, seq) {
     try {
       var res = await listProjectsAll(p, licUuid, seq);
       if (res && res.abort) return { abort: true };
-      return { ok: true, arr: res.arr, truncated: !!res.truncated, pages: res.pages, total: res.total };
+      return { ok: true, arr: res.arr, truncated: !!res.truncated, pages: res.pages, total: res.total, unreadable: res.unreadable || 0, extrasOff: res.extrasOff || [], isolationCapped: !!res.isolationCapped };
     } catch (e) {
       if (seq != null && seq !== reqSeq) return { abort: true };
       return { kind: classifyFailure(e) };
@@ -3308,7 +3406,7 @@ async function resolveConn(licUuid, seq) {
   if (pin) {
     var r = await probe(pin);
     if (r.abort) return null;
-    if (r.ok) { lsSet(connForLicKey(licUuid), pin); return { conn: pin, projects: r.arr, truncated: r.truncated, total: r.total }; }
+    if (r.ok) { lsSet(connForLicKey(licUuid), pin); return { conn: pin, projects: r.arr, truncated: r.truncated, total: r.total, unreadable: r.unreadable, extrasOff: r.extrasOff, isolationCapped: r.isolationCapped }; }
     lastKind = r.kind;
     if (!(r.kind && CONN_FATAL[r.kind.k])) return { hold: true, fail: r.kind };
     lsDel(connForLicKey(licUuid));
@@ -3320,7 +3418,7 @@ async function resolveConn(licUuid, seq) {
     if (jobActive && jobActive() && p2 !== DEDCONN) continue;   
     var rr = await probe(p2);
     if (rr.abort) return null;
-    if (rr.ok) { lsSet(connForLicKey(licUuid), p2); return { conn: p2, projects: rr.arr, truncated: rr.truncated, total: rr.total }; }
+    if (rr.ok) { lsSet(connForLicKey(licUuid), p2); return { conn: p2, projects: rr.arr, truncated: rr.truncated, total: rr.total, unreadable: rr.unreadable, extrasOff: rr.extrasOff, isolationCapped: rr.isolationCapped }; }
     lastKind = rr.kind;
   }
   return { fail: lastKind };
@@ -3359,7 +3457,7 @@ function dedicate(pfx, opts) {
   fireHook("relockReadOnly", pfx);
   LIC = lsGet(LICKEY(pfx)) || "";
   PRJ = lsGet(PRJKEY(pfx)) || "";
-  PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null;
+  PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null; PRJ_UNREADABLE = 0; PRJ_EXTRAS_OFF = []; PRJ_ISO_CAPPED = false;
   _projectsFor = ""; _projectsFailedFor = "";
   LICQ_SEQ++; LICSTATE = {}; LICQ = []; LICENSES = [];
   reqSeq++;
@@ -3378,7 +3476,8 @@ function resetCache() {
   learnedStripReset();
   CONNENTS = {};
   LICSTATE = {}; LICQ = []; LICQ_SEQ++;
-  PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null;
+  Object.keys(PRJ_EXTRA_OFF).forEach(function (k) { delete PRJ_EXTRA_OFF[k]; });
+  PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null; PRJ_UNREADABLE = 0; PRJ_EXTRAS_OFF = []; PRJ_ISO_CAPPED = false;
   _projectsFor = ""; _projectsFailedFor = "";
   CONNPROBED = 0;
   reqSeq++;
@@ -3405,7 +3504,8 @@ var CONN_CORE = Object.freeze({
   contractHits: function () { return CONTRACT_HITS.slice(); },
   FAIL_TEXT: FAIL_TEXT, FAIL_KINDS: FAIL_KINDS, FAIL_KINDS_CLASSIFIED: FAIL_KINDS_CLASSIFIED,
   FAIL_KINDS_SYNTHESISED: FAIL_KINDS_SYNTHESISED, mcpFailKind: mcpFailKind, localFailKind: localFailKind,
-  classifyFailure: classifyFailure, localErr: localErr, noconnErr: noconnErr, nolic: nolic,
+  classifyFailure: classifyFailure, localErr: localErr, isSchemaRejection: isSchemaRejection,
+  schemaPointers: schemaPointers, schemaRowFields: schemaRowFields, noconnErr: noconnErr, nolic: nolic,
   stateFromKind: stateFromKind, CONN_SELECTABLE: CONN_SELECTABLE, CONN_STATE_LABEL: CONN_STATE_LABEL,
   connTier: connTier, DET_KINDS: DET_KINDS, isDeterministic: isDeterministic, CAUSE_RANK: _CAUSE_RANK,
   CALL_NO_RETRY: CALL_NO_RETRY, esc: esc,
@@ -3490,7 +3590,8 @@ function cesc(s) {
   });
 }
 function failHtml(d) {
-  return cesc(d).replace(/&lt;b&gt;/g, "<b>").replace(/&lt;\/b&gt;/g, "</b>");
+  var plain = String(d == null ? "" : d).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  return cesc(plain).replace(/&lt;b&gt;([^&<>]{1,80}?)&lt;\/b&gt;/g, "<b>$1</b>");
 }
 var REQUIRED_TOKENS = ["--ink", "--muted", "--line", "--surface", "--ok", "--warn", "--error", "--focus"];
 var OPTIONAL_TOKENS = ["--surface-2", "--brand-red", "--fs-1", "--radius"];
@@ -4808,7 +4909,7 @@ function reportConn(st){
   if(!k){ connMsg("info","Not checked yet."); return; }
   const deterministic = k.k!=="timeout" && k.k!=="ratelimit" && k.k!=="error";
   connMsg(st.state==="ready"?"ok":(deterministic?"err":"warn"),
-    `<b>${esc(k.t)}</b> — ${esc(k.d)}`+
+    `<b>${esc(k.t)}</b> — ${escD(k.d)}`+
     `<br><span style='font-size:var(--fs-1)'><b>${esc(connLabel(st.prefix))}</b> · ${esc(CONN_STATE_LABEL[st.state]||st.state)}`+
     ` · ${deterministic?"deterministic — recorded as state":"probe did not answer — not a verdict"}</span>`);
 }
@@ -4867,14 +4968,26 @@ function fillLicences(){
 }
 const _coreLoadProjects    = CONN_CORE.loadProjects;
 const _coreSetShowArchived = CONN_CORE.setShowArchived;
+/* 1.0.2 (PR #7 review): every EMPTY state is written here and only here — the picker label and the Connect message
+   never disagree, and an incomplete read is never told as "no projects". Self-contained (no page globals): the
+   repository test extracts it and runs it. */
+function prjEmptyCopy(o){ o=o||{}; const n=x=>Number(x).toLocaleString();
+  const u=o.unreadable|0, a=o.archived|0, cap=!!o.capped, notes=[];
+  if(a) notes.push(`${n(a)} archived or frozen project${a===1?"":"s"} — tick Include archived to select one.`);
+  if(u) notes.push(`${n(u)} project${u===1?"":"s"} in this licence can’t be read — the Revizto MCP server’s data for ${u===1?"it":"them"} fails its own format check (a server fault, not your access).`);
+  if(cap) notes.push("Not every project in this licence could be checked: the Revizto MCP server’s data fails its own format check on many of them, so the rest were not checked (a server fault, not your access).");
+  const what=a?"No active projects":((u||cap)?"No readable projects":"No projects");
+  return { label: a?"No active projects — tick Include archived":(cap?"No readable projects found before the limit":(u?"No readable projects":"No projects in this licence")),
+    head: what+(cap?" found before the check limit":" in this licence"), notes: notes }; }
+function prjEmptyMsg(c){ return `<b>${esc(c.head)}.</b>`+(c.notes.length?" "+esc(c.notes.join(" ")):""); }
 function fillProjects(){
   const el=document.getElementById("selProj"), vis=projVisible(), arch=projArchivedCount();
   if(!PROJECTS_ALL.length){
-    el.innerHTML="<option value=''>No projects in this licence</option>"; el.disabled=true; return; }
+    el.innerHTML=`<option value=''>${esc(prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED}).label)}</option>`; el.disabled=true; return; }
   if(!vis.length){
-    el.innerHTML="<option value=''>No active projects — tick Include archived</option>"; el.disabled=true;
-    connMsg("warn",`That licence has ${PROJECTS_ALL.length} project${PROJECTS_ALL.length===1?"":"s"}, `+
-      `all archived or frozen. Tick <b>Include archived</b> to select one.`); return; }
+    const c=prjEmptyCopy({unreadable:PRJ_UNREADABLE,capped:PRJ_ISO_CAPPED,archived:arch});
+    el.innerHTML=`<option value=''>${esc(c.label)}</option>`; el.disabled=true;
+    connMsg("warn",prjEmptyMsg(c)); return; }
   el.innerHTML="<option value=''>Choose a project…</option>"+vis.slice()
     .sort((a,b)=>String(a.title).localeCompare(String(b.title)))
     .map(p=>{ const t=prjTag(p);
@@ -4889,7 +5002,9 @@ function fillProjects(){
 function renderProjectsLoaded(info){
   fillProjects();
   const vis=projVisible(), arch=projArchivedCount();
-  if(!PROJECTS_ALL.length){ connMsg("warn","That licence returned no projects."); return; }
+  const unr=PRJ_UNREADABLE, unrNote=unr?`${unr} project${unr===1?"":"s"} in this licence can’t be read — the Revizto MCP server’s data for ${unr===1?"it":"them"} fails its own format check (a server fault, not your access)`:"";
+  if(!PROJECTS_ALL.length){ const c=prjEmptyCopy({unreadable:unr,capped:PRJ_ISO_CAPPED});
+    connMsg("warn",c.notes.length?prjEmptyMsg(c):"That licence returned no projects."); return; }
   if(!vis.length) return;                   
   const wantPrj=S.conn.projectUuid;
   if(wantPrj&&vis.some(p=>p.uuid===wantPrj)){
@@ -4900,12 +5015,13 @@ function renderProjectsLoaded(info){
   const pages=(info&&info.pages)||1;
   connMsg("ok",`${vis.length} active project${vis.length===1?"":"s"}`+
     (arch?` · ${arch} archived or frozen, hidden`:"")+
-    (PRJ_TRUNCATED?` · <b>showing the first ${PROJECTS_ALL.length.toLocaleString()}</b> — more may exist`:"")+
+    (PRJ_ISO_CAPPED?` · <b>not every project could be checked</b> — the server’s data fails its own format check on many of them; the rest were not checked`:PRJ_TRUNCATED?` · <b>showing the first ${PROJECTS_ALL.length.toLocaleString()}</b> — more may exist`:"")+
     (pages>1?` · ${pages} pages read`:"")+
+    (unr?` · ${unrNote}`:"")+
     `. Choose one, then Read clash data.`);
 }
 function renderProjectsFailed(k){
-  connMsg(k.k==="timeout"||k.k==="ratelimit"?"warn":"err",`<b>${esc(k.t)}</b> — ${esc(k.d)}`);
+  connMsg(k.k==="timeout"||k.k==="ratelimit"?"warn":"err",`<b>${esc(k.t)}</b> — ${escD(k.d)}`);
 }
 loadProjects = async function(licUuid){
   const lic=licUuid||document.getElementById("selLic").value; if(!lic) return null;
@@ -4926,6 +5042,7 @@ setShowArchived = function(v){
     document.getElementById("btnRead").disabled=!el.value;
   } else if(cur){ el.value=cur; }
 };
+function escD(d){ return esc(String(d==null?"":d).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&")); }
 function connMsg(cls,html){ const el=document.getElementById("connMsg"); el.className="connmsg "+cls; el.innerHTML=html; el.removeAttribute("data-read"); }
 var _modalReturn=null;   
 function modalFocusable(){
@@ -5472,7 +5589,7 @@ async function readLiveOnce(){
       `${t.truncated?" (truncated)":""}${esc(note)}. Read at ${S.live.readAt.toLocaleTimeString()}.`);
   }catch(e){ if(!live()) return stop();
     const k=mcpFailKind(e);
-    connMsg(k.k==="timeout"||k.k==="ratelimit"?"warn":"err",`<b>${esc(k.t)}</b> — ${esc(k.d)}`+
+    connMsg(k.k==="timeout"||k.k==="ratelimit"?"warn":"err",`<b>${esc(k.t)}</b> — ${escD(k.d)}`+
       (S.live&&S.conn.projectTitle?` Still showing the earlier read of <b>${esc(S.conn.projectTitle)}</b>.`:"")); }
 }
 function liveWhereTally(rows, unit, o){
@@ -7824,7 +7941,7 @@ function intelMulti(){ return INTEL.tests.length>1; }
 function intelWhere(g){ return INTEL.dim==="zone" ? (intelFirst(g.zones)||"(no zone)") : (intelFirst(g.levels)||"(no level)"); }
 function intelGridKeys(g){ return (g.grids||[]).map(x=>Array.isArray(x)?x.join(" / "):String(x)).filter(Boolean); }
 function intelErr(e, retry){ const k=(typeof mcpFailKind==="function")?mcpFailKind(e):{t:"Could not read",d:String(e&&e.message||e)};
-  return "<div class='connmsg err' role='status'><b>"+esc(k.t)+"</b> — "+esc(k.d)+" Nothing below is a finding."+
+  return "<div class='connmsg err' role='status'><b>"+esc(k.t)+"</b> — "+escD(k.d)+" Nothing below is a finding."+
     (retry?" <button type='button' class='btn' "+retry+">Retry</button>":"")+"</div>"; }
 function intelSay(msg){
   const d=document.getElementById("dossier"); if(!d) return;
@@ -12801,7 +12918,7 @@ async function healthRead(){
   }catch(e){
     const k=mcpFailKind(e), moved=hxPinMoved(pin);
     HX.msg=moved ? hxAbandoned(moved) : {k:(k.k==="timeout"||k.k==="ratelimit")?"warn":"err",
-            h:"<b>"+esc(k.t)+"</b> — "+esc(k.d)+" Nothing below was changed."};
+            h:"<b>"+esc(k.t)+"</b> — "+escD(k.d)+" Nothing below was changed."};
   }
   HX.busy=false; renderHealthSurface();
 }
@@ -13600,7 +13717,7 @@ function hxAccountCard(){
     h+="<div class='connmsg info'>Not checked. Use <b>Check account availability</b> above — one call.</div>";
   } else if(HX.accounts.error){
     const k=HX.accounts.error;
-    h+="<div class='connmsg err'><b>"+esc(k.t)+"</b> — "+esc(k.d)+"</div>";
+    h+="<div class='connmsg err'><b>"+esc(k.t)+"</b> — "+escD(k.d)+"</div>";
   } else {
     const rows=hxAccountRows(HX.accounts.rows);
     const bad=rows.filter(r=>r.available===false), ok=rows.filter(r=>r.available===true);
