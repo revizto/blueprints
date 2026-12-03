@@ -1,0 +1,4271 @@
+[
+ {
+  "id": "owner",
+  "name": "Project Owner / Client",
+  "group": "client",
+  "aliases": [
+   {
+    "name": "Client",
+    "where": "UK/NZ/AU"
+   },
+   {
+    "name": "Owner",
+    "where": "US"
+   },
+   {
+    "name": "Principal",
+    "where": "NZ (NZS 3910 contracts)"
+   },
+   {
+    "name": "Employer",
+    "where": "UK (JCT/NEC contracts)"
+   },
+   {
+    "name": "Appointing party",
+    "where": "Global (ISO 19650)"
+   },
+   {
+    "name": "Developer",
+    "where": "Global"
+   }
+  ],
+  "oneLine": "Commissions and funds the building, sets the brief and risk appetite, and owns the asset and its outcome.",
+  "employedBy": "Developer, investor, public agency or owner-occupier",
+  "leadsAt": "RIBA 0–1",
+  "withRevizto": "Report consumer",
+  "stages": [
+   "l",
+   "l",
+   "c",
+   "c",
+   "c",
+   "c",
+   "c",
+   "c"
+  ],
+  "stageNotes": {
+   "0": "Sets the business case and Client Requirements. Decides whether a building is the answer at all.",
+   "1": "Approves the Project Brief, budget and procurement strategy. Appoints the client team and design team.",
+   "2": "Reviews and approves the Architectural Concept at the stage gate.",
+   "3": "Signs off the Stage Report and spatially coordinated design. Takes key design and cost decisions.",
+   "4": "Enters the Building Contract on traditional routes. Under design and build, contract award often moves earlier, to Stage 2 or 3.",
+   "5": "Funds the works and pays certified claims. Decides on instructed changes with cost or programme impact.",
+   "6": "Accepts the building at practical completion. Receives handover information, warranties and statutory documents.",
+   "7": "Holds the asset and its legal duties. Day-to-day operation is usually delegated to facilities and asset teams."
+  },
+  "accountable": [
+   "Business case and Client Requirements",
+   "Project Brief and budget approval",
+   "Procurement strategy and appointments",
+   "Stage-gate sign-offs",
+   "Funding and payment of certified claims",
+   "Statutory owner duties for the completed building",
+   "Long-term asset value"
+  ],
+  "pressures": [
+   "Cost certainty against a fixed funding envelope",
+   "Programme slippage that delays revenue or occupation",
+   "Late scope change from end users or tenants",
+   "Visibility of real project status beyond curated reports",
+   "Risk carried into operation by poor handover"
+  ],
+  "deliverables": [
+   "Business case",
+   "Client Requirements",
+   "Approved Project Brief",
+   "Procurement strategy",
+   "Stage-gate decisions",
+   "Organisational and asset information requirements (with the information function)"
+  ],
+  "quals": [
+   {
+    "name": "Chartered membership (MRICS/FRICS)",
+    "body": "Royal Institution of Chartered Surveyors (RICS)",
+    "where": "Global",
+    "url": "https://www.rics.org"
+   },
+   {
+    "name": "Membership",
+    "body": "Urban Land Institute (ULI)",
+    "where": "Global",
+    "url": "https://uli.org"
+   },
+   {
+    "name": "Membership",
+    "body": "Property Council New Zealand",
+    "where": "NZ",
+    "url": "https://www.propertynz.co.nz"
+   },
+   {
+    "name": "Membership",
+    "body": "Property Institute of New Zealand (PINZ)",
+    "where": "NZ",
+    "url": "https://propertyinstitute.nz"
+   },
+   {
+    "name": "Membership",
+    "body": "Property Council of Australia",
+    "where": "AU",
+    "url": "https://www.propertycouncil.com.au"
+   },
+   {
+    "name": "Membership",
+    "body": "BOMA International",
+    "where": "US",
+    "url": "https://www.boma.org"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "reports",
+    "why": "Receives scheduled PDF or XLS reports by email, including as an external recipient, before steering groups."
+   },
+   {
+    "f": "dashboards",
+    "why": "Project and cross-project dashboards show issue status and trends without reading the model."
+   },
+   {
+    "f": "viewpoints",
+    "why": "Saved viewpoints let the PM or architect show design options spatially when the owner must decide."
+   },
+   {
+    "f": "powerbi",
+    "why": "Portfolio owners can bring issue and clash data into their own Power BI reporting."
+   },
+   {
+    "f": "mcp",
+    "why": "An MCP-capable AI tool can answer status questions from Revizto data, within the user's own rights."
+   }
+  ],
+  "workflow": {
+   "name": "Steering-group decision pack",
+   "steps": [
+    "PM sets a project dashboard for owner-level status",
+    "Scheduled report emails the pack before each meeting",
+    "Decisions needing the owner sit under a dedicated issue type or tag",
+    "Options presented from saved viewpoints in the meeting",
+    "Decision recorded on the issue, so the history stays with it"
+   ],
+   "features": [
+    "dashboards",
+    "reports",
+    "workflows",
+    "viewpoints",
+    "issues"
+   ]
+  },
+  "new518": [
+   {
+    "f": "nav2d",
+    "why": "Pins and markups visible on the sheet together make drawing-based decision reviews easier to follow in meetings."
+   }
+  ],
+  "worksWith": [
+   "ownrep",
+   "aim",
+   "qs",
+   "arch",
+   "fm",
+   "gc"
+  ],
+  "discovery": [
+   "Which decisions are waiting on the client, and how will the owner know they are waiting?",
+   "What does the current monthly report fail to tell the owner?",
+   "Who will own the building's information after handover, and in which system?"
+  ],
+  "watchOuts": [
+   "The owner rarely works in Revizto hands-on. Their view usually comes through the owner's project manager, BIM or information lead, or through scheduled reports.",
+   "Owners do not certify payments. The contract administrator or certifier does; the owner pays.",
+   "Revizto documents scheduled reports to external recipients. It does not document licence-free dashboard access, so plan owner visibility around reports."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Called the Principal under NZS 3910:2023. A Contract Administrator acts for the Principal; an Independent Certifier issues impartial decisions and certification."
+   },
+   {
+    "where": "NZ",
+    "text": "Where a building has specified systems, the BCA issues a compliance schedule with the CCC. The owner must then supply an annual Building Warrant of Fitness."
+   },
+   {
+    "where": "UK",
+    "text": "CDM 2015 places client duties on the owner from the outset. For higher-risk buildings, the Building Safety Act 2022 adds dutyholder and accountable-person obligations."
+   },
+   {
+    "where": "US",
+    "text": "Typically contracts on AIA forms. Under AIA A201 the architect usually reviews and certifies contractor payment applications."
+   }
+  ],
+  "sources": [
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "New NZS3910 Contract Adopted for Auckland District Court Remediation, Crown Infrastructure Delivery (Rau Paenga), June 2024",
+    "ref": "https://www.crowninfrastructuredelivery.govt.nz/news-and-media/new-nzs3910-contract-adopted-for-auckland-district-court-remediation"
+   },
+   {
+    "title": "Compliance schedules, Building Performance (MBIE)",
+    "ref": "https://www.building.govt.nz/projects-and-consents/sign-off-and-maintenance/completing-your-project/compliance-schedules"
+   },
+   {
+    "title": "ISO 19650-1:2018 Organization and digitization of information about buildings and civil engineering works, including BIM - Information management using BIM - Part 1: Concepts and principles, ISO",
+    "ref": "https://www.iso.org/standard/68078.html"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "Property Institute of New Zealand",
+    "ref": "https://propertyinstitute.nz"
+   }
+  ]
+ },
+ {
+  "id": "ownrep",
+  "name": "Client's Project Manager",
+  "group": "client",
+  "aliases": [
+   {
+    "name": "Client PM",
+    "where": "Global"
+   },
+   {
+    "name": "Owner's Representative",
+    "where": "US"
+   },
+   {
+    "name": "Project Director",
+    "where": "Global"
+   },
+   {
+    "name": "Consultant Project Manager",
+    "where": "NZ/AU"
+   },
+   {
+    "name": "Project Manager (NEC contract role)",
+    "where": "UK"
+   },
+   {
+    "name": "Superintendent (AS 4000)",
+    "where": "AU"
+   }
+  ],
+  "oneLine": "Runs the project for the owner: budget, programme, consultants and contract, from brief to handover.",
+  "employedBy": "PM consultancy, multi-disciplinary consultancy or in-house client team",
+  "leadsAt": "RIBA 1–6",
+  "withRevizto": "Weekly reviewer",
+  "stages": [
+   "c",
+   "l",
+   "l",
+   "l",
+   "l",
+   "l",
+   "l",
+   "a"
+  ],
+  "stageNotes": {
+   "0": "Often appointed late in Stage 0 to test options, budget and risk.",
+   "1": "Builds the Project Brief, programme and procurement strategy. Assembles the consultant team.",
+   "2": "Runs design reviews and the stage gate. Holds cost and programme against the brief.",
+   "3": "Drives stage sign-off and change control. Tracks design decisions and open coordination items.",
+   "4": "Runs tender and contract award on traditional routes. Under design and build, manages the contractor's design obligations instead.",
+   "5": "Administers the contract or works alongside whoever does. Manages variations, time claims and owner reporting.",
+   "6": "Coordinates practical completion, defects, handover information and close-out.",
+   "7": "Light touch: post-occupancy feedback and lessons learned for the owner's next project."
+  },
+  "accountable": [
+   "Project programme and budget",
+   "Consultant appointments and performance",
+   "Procurement and tender process",
+   "Change control and variation assessment",
+   "Owner reporting and decision tracking",
+   "Risk register",
+   "Practical completion and close-out"
+  ],
+  "pressures": [
+   "Keeping the owner informed without curated, late reports",
+   "Chasing overdue actions across many organisations",
+   "Assessing variation and time claims on evidence",
+   "Design decisions that stall waiting on the owner"
+  ],
+  "deliverables": [
+   "Project execution plan",
+   "Programme and cost reports",
+   "Tender report and recommendations",
+   "Change and variation register",
+   "Monthly owner report",
+   "Close-out report"
+  ],
+  "quals": [
+   {
+    "name": "Project Management Professional (PMP)",
+    "body": "Project Management Institute (PMI)",
+    "where": "Global",
+    "url": "https://www.pmi.org/certifications/project-management-pmp"
+   },
+   {
+    "name": "PRINCE2 certification",
+    "body": "PeopleCert (AXELOS)",
+    "where": "Global",
+    "url": "https://www.peoplecert.org"
+   },
+   {
+    "name": "Chartered Project Professional (ChPP)",
+    "body": "Association for Project Management (APM)",
+    "where": "UK",
+    "url": "https://www.apm.org.uk/chartered-standard/"
+   },
+   {
+    "name": "Membership",
+    "body": "PMI New Zealand Chapter (PMINZ)",
+    "where": "NZ",
+    "url": "https://pmi.org.nz"
+   },
+   {
+    "name": "Membership",
+    "body": "Building Institute Aotearoa",
+    "where": "NZ",
+    "url": "https://buildinginstitute.nz"
+   },
+   {
+    "name": "Membership and certification",
+    "body": "Australian Institute of Project Management (AIPM)",
+    "where": "AU",
+    "url": "https://www.aipm.com.au"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "dashboards",
+    "why": "Workspace dashboards show open and overdue issues by discipline or package before weekly meetings."
+   },
+   {
+    "f": "reports",
+    "why": "Scheduled PDF or XLS reports go to the owner and steering group, including external recipients."
+   },
+   {
+    "f": "automation",
+    "why": "Rules set deadlines, assignees or priority when issues are created or updated. Needs the Manage automations right."
+   },
+   {
+    "f": "workflows",
+    "why": "Custom issue types and statuses model decisions, RFIs or design queries the way the contract runs them."
+   },
+   {
+    "f": "compare",
+    "why": "Comparing sheet versions shows what changed when a variation claim cites a drawing revision."
+   },
+   {
+    "f": "access",
+    "why": "Project roles and access rights control who sees what as consultants and contractors join or leave."
+   }
+  ],
+  "workflow": {
+   "name": "Weekly status from issue data",
+   "steps": [
+    "Agree issue types, statuses and tags in the BEP",
+    "Automation sets deadlines and assignees on new issues",
+    "Project dashboard by discipline, status and overdue",
+    "Scheduled report goes to the owner before steering group",
+    "Compare sheets when a variation cites a drawing change"
+   ],
+   "features": [
+    "workflows",
+    "automation",
+    "dashboards",
+    "reports",
+    "compare"
+   ]
+  },
+  "new518": [
+   {
+    "f": "scaledcompare",
+    "why": "Overlay drawings issued at different scales when checking the extent of a claimed design change."
+   },
+   {
+    "f": "nav2d",
+    "why": "Filter issues directly on the sheet to review one package's open items in meetings."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "arch",
+   "qs",
+   "bim",
+   "gc",
+   "dm",
+   "aim"
+  ],
+  "discovery": [
+   "How long does the monthly owner report take to build, and where does its data come from?",
+   "How are design decisions that are waiting on the client tracked?",
+   "What evidence is used when a variation or time claim is assessed?"
+  ],
+  "watchOuts": [
+   "The client's project manager often never opens the desktop app. Workspace dashboards and scheduled reports are usually the right surface.",
+   "Contract roles differ by form and edition. Check whether this person is also the contract administrator before assuming.",
+   "Revizto documents email, Workspace and in-app notifications. It does not document push or mobile alerts, so don't rely on them for time-critical decisions."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Often appointed Contract Administrator under NZS 3910:2023, acting for the Principal. Certification sits with the Independent Certifier. Older 3910:2013 contracts use a single Engineer to the Contract."
+   },
+   {
+    "where": "NZ",
+    "text": "Payment claims and schedules follow the Construction Contracts Act 2002."
+   },
+   {
+    "where": "UK",
+    "text": "Under NEC4 ECC the Project Manager is a named contract role. JCT forms use a Contract Administrator, or an Employer's Agent on design and build."
+   },
+   {
+    "where": "AU",
+    "text": "Under AS 4000 the Superintendent administers the contract and certifies."
+   },
+   {
+    "where": "US",
+    "text": "Owner's Representative is an advisory role. Under AIA A201 the architect usually administers the contract."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Built Environment Career Streams: Consultant or Client Project Management",
+    "ref": "https://becareerstreams-nz.pages.dev/reports/becs-consultant-and-project-management.pdf"
+   },
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "New NZS3910 Contract Adopted for Auckland District Court Remediation, Crown Infrastructure Delivery (Rau Paenga), June 2024",
+    "ref": "https://www.crowninfrastructuredelivery.govt.nz/news-and-media/new-nzs3910-contract-adopted-for-auckland-district-court-remediation"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "APM chartered standard",
+    "ref": "https://www.apm.org.uk/chartered-standard/"
+   },
+   {
+    "title": "PMI PMP certification",
+    "ref": "https://www.pmi.org/certifications/project-management-pmp"
+   }
+  ]
+ },
+ {
+  "id": "aim",
+  "name": "Asset Information Manager",
+  "group": "client",
+  "aliases": [
+   {
+    "name": "Client Digital Lead",
+    "where": "Global"
+   },
+   {
+    "name": "Asset Information Lead",
+    "where": "UK/AU"
+   },
+   {
+    "name": "Information Manager (appointing party)",
+    "where": "Global (ISO 19650)"
+   },
+   {
+    "name": "Digital Twin Lead",
+    "where": "Global"
+   }
+  ],
+  "oneLine": "Defines what asset information the owner needs, checks it is delivered, and keeps it usable in operation.",
+  "employedBy": "Asset owner or operator, or a consultant acting for one",
+  "leadsAt": "RIBA 1 and 6–7",
+  "withRevizto": "Data reviewer",
+  "stages": [
+   "c",
+   "l",
+   "a",
+   "a",
+   "c",
+   "c",
+   "l",
+   "l"
+  ],
+  "stageNotes": {
+   "0": "Translates organisational information requirements (OIR) into what this asset needs.",
+   "1": "Writes the asset information requirements (AIR) and feeds them into the exchange information requirements (EIR) for appointments.",
+   "2": "Checks the BEP response and classification approach against the AIR.",
+   "3": "Spot-checks model data structure early, while fixing it is still cheap.",
+   "4": "Confirms which objects must carry which attributes, and the handover format such as COBie.",
+   "5": "Reviews progressive asset data drops as systems are installed and commissioned.",
+   "6": "Accepts or rejects the asset information model (AIM) at handover.",
+   "7": "Maintains the AIM under ISO 19650-3 as assets change, and links it to CAFM, CMMS or a digital twin."
+  },
+  "accountable": [
+   "Organisational and asset information requirements (OIR, AIR)",
+   "Information requirements in appointments (EIR)",
+   "Asset classification and data standards",
+   "Acceptance of handover data",
+   "Asset information model (AIM) quality",
+   "Integration with CAFM, CMMS and other owner systems"
+  ],
+  "pressures": [
+   "Handover data that arrives late, incomplete or in the wrong structure",
+   "Delivery teams that treat asset data as a close-out task",
+   "Many owner systems that each need the same data",
+   "Proving value to an owner who sees data as overhead"
+  ],
+  "deliverables": [
+   "Asset information requirements (AIR)",
+   "Data standard and classification",
+   "Exchange information requirements input",
+   "Data acceptance criteria and checks",
+   "Accepted asset information model (AIM)"
+  ],
+  "quals": [
+   {
+    "name": "IAM Certificate and IAM Diploma in Asset Management",
+    "body": "Institute of Asset Management (IAM)",
+    "where": "Global",
+    "url": "https://theiam.org/professional-development/qualifications/iam-diploma/"
+   },
+   {
+    "name": "ISO 19650 certification for individuals (BIP, TIM, PIM)",
+    "body": "BRE",
+    "where": "Global",
+    "url": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "name": "Professional Certification – Foundation",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://education.buildingsmart.org"
+   },
+   {
+    "name": "Membership, short courses and the Āpōpō Guide",
+    "body": "Āpōpō (infrastructure asset management professionals)",
+    "where": "NZ",
+    "url": "https://apopo.org.nz/about-us/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "csvprops",
+    "why": "Export object properties, fix custom property values against the AIR outside Revizto, then re-import in bulk. Source files unchanged. Beta."
+   },
+   {
+    "f": "api",
+    "why": "Model and object properties API can feed asset data into owner systems."
+   },
+   {
+    "f": "searchsets",
+    "why": "Search sets select objects by property, such as asset class, to spot-check data on one system at a time."
+   },
+   {
+    "f": "issues",
+    "why": "Data gaps raised as issues against the object, assigned to the party that must fix them at source."
+   },
+   {
+    "f": "qr",
+    "why": "QR codes for objects open them in the mobile apps, a light link between the physical asset and its record."
+   }
+  ],
+  "workflow": {
+   "name": "Asset data check before handover",
+   "steps": [
+    "Map AIR attributes to custom properties",
+    "Build search sets per asset class",
+    "Export properties to CSV and check against the AIR",
+    "Re-import agreed custom values; source files stay unchanged",
+    "Raise issues to the delivery team for gaps that must be fixed at source",
+    "Pull accepted properties into owner systems via the API"
+   ],
+   "features": [
+    "searchsets",
+    "csvprops",
+    "issues",
+    "api"
+   ]
+  },
+  "new518": [
+   {
+    "f": "csvprops",
+    "why": "Bulk round-trip of custom property values is the closest Revizto feature to an asset data check. In beta."
+   },
+   {
+    "f": "titleblock",
+    "why": "Sheet numbers, titles and revisions stay aligned with Revit title blocks, including ISO 19650 drawing identification."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "ownrep",
+   "im",
+   "bim",
+   "fm",
+   "mep",
+   "gc"
+  ],
+  "discovery": [
+   "Are the Asset Information Requirements (AIR) written down today, and who wrote them?",
+   "Which system is the master record for assets after handover?",
+   "Where did asset data fail on the last handover?"
+  ],
+  "watchOuts": [
+   "Revizto is not an asset information model, CAFM or CMMS. Use it as a review and checking surface during delivery.",
+   "Not the same role as the delivery-side Information Manager. The Asset Information Manager sits with the owner and continues beyond handover.",
+   "Custom Property CSV Export/Import is in beta, and during the beta it runs as a Revizto Scheduler task."
+  ],
+  "jurisdiction": [
+   {
+    "where": "UK",
+    "text": "ISO 19650-3 operational-phase information management is applied through the UK BIM Framework. For higher-risk buildings, the Building Safety Act 2022 golden thread raises the bar on asset information."
+   },
+   {
+    "where": "US",
+    "text": "COBie is part of the US National BIM Standard (NBIMS-US) and is a common handover format on US public projects."
+   },
+   {
+    "where": "NZ",
+    "text": "Infrastructure owners often draw on Āpōpō guidance, which combines ISO 55000 with local practice."
+   }
+  ],
+  "sources": [
+   {
+    "title": "ISO 19650-3:2020 ... Part 3: Operational phase of the assets, ISO",
+    "ref": "https://www.iso.org/standard/75109.html"
+   },
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "BRE ISO 19650 certification for individuals",
+    "ref": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "title": "IAM qualifications",
+    "ref": "https://theiam.org/professional-development/qualifications/iam-diploma/"
+   },
+   {
+    "title": "About Āpōpō",
+    "ref": "https://apopo.org.nz/about-us/"
+   }
+  ]
+ },
+ {
+  "id": "arch",
+  "name": "Architect",
+  "group": "design",
+  "aliases": [
+   {
+    "name": "Architect",
+    "where": "Global"
+   },
+   {
+    "name": "Lead Designer (when appointed to coordinate the design team)",
+    "where": "UK"
+   },
+   {
+    "name": "Architect of record",
+    "where": "US"
+   },
+   {
+    "name": "Architectural Technician / Technologist (documentation role in the same team)",
+    "where": "NZ/UK"
+   }
+  ],
+  "oneLine": "Leads the design and its documentation, balancing the client's brief with buildability, budget and regulation.",
+  "employedBy": "Architecture practice (client-appointed; may be novated to contractor)",
+  "leadsAt": "RIBA 2–4",
+  "withRevizto": "Reviewer and issue owner",
+  "stages": [
+   "a",
+   "c",
+   "l",
+   "l",
+   "l",
+   "c",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "0": "May advise the client on options, site and feasibility before any design appointment.",
+   "1": "Helps shape the Project Brief and design programme; design does not start until Stage 2.",
+   "2": "Develops the Architectural Concept for client approval, aligned to the Project Brief.",
+   "3": "Usually Lead Designer: drives spatial coordination with engineers; planning application typically at end of stage.",
+   "4": "Completes technical design and specification; reviews specialist subcontractor design. Under D&B often novated to the contractor.",
+   "5": "Responds to site queries, reviews submittals and observes construction where appointed to do so.",
+   "6": "Supports defects review, handover information and feedback on project performance."
+  },
+  "accountable": [
+   "Design intent and the Architectural Concept",
+   "Coordinating design team inputs when Lead Designer",
+   "Architectural drawings, schedules and specification",
+   "Regulatory compliance of the architectural design",
+   "Change control once the concept is approved",
+   "Responses to architectural site queries"
+  ],
+  "pressures": [
+   "Fee and programme squeezed while design keeps changing",
+   "Coordination gaps surface late, often on site",
+   "Professional liability for the documents they issue",
+   "Keeping the drawing set and model consistent across revisions"
+  ],
+  "deliverables": [
+   "Architectural Concept and Stage Reports",
+   "Spatially coordinated general arrangement drawings",
+   "Technical design drawings and details",
+   "Specification (prescriptive or descriptive)",
+   "Planning and building regulations application information"
+  ],
+  "quals": [
+   {
+    "name": "Registered Architect (title 'architect' is protected)",
+    "body": "New Zealand Registered Architects Board (NZRAB)",
+    "where": "NZ",
+    "url": "https://www.nzrab.nz/"
+   },
+   {
+    "name": "Registered Architect",
+    "body": "Architects Registration Board (ARB)",
+    "where": "UK",
+    "url": "https://arb.org.uk/"
+   },
+   {
+    "name": "State licensure (ARE exam, AXP experience)",
+    "body": "State licensing boards; NCARB administers ARE and AXP",
+    "where": "US",
+    "url": "https://www.ncarb.org/"
+   },
+   {
+    "name": "Registration (Architectural Practice Examination)",
+    "body": "State/territory architects boards; AACA administers the APE",
+    "where": "AU",
+    "url": "https://www.aaca.org.au/"
+   },
+   {
+    "name": "Professional membership",
+    "body": "Te Kāhui Whaihanga New Zealand Institute of Architects (NZIA)",
+    "where": "NZ",
+    "url": "https://www.nzia.co.nz/"
+   },
+   {
+    "name": "Master of Architecture (typical registration route)",
+    "body": "Accredited schools of architecture",
+    "where": "Global",
+    "url": "https://www.nzrab.nz/c/Initial-Registration"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "localpreview",
+    "why": "Push work-in-progress Revit views into Revizto privately to check them in context before publishing to the team."
+   },
+   {
+    "f": "splitview",
+    "why": "Read a plan or section beside the 3D model during design review, so 2D comments land in the right place."
+   },
+   {
+    "f": "issues",
+    "why": "Receive and respond to design queries pinned to the exact 2D or 3D location, with attachments."
+   },
+   {
+    "f": "switchback",
+    "why": "Jump from a Revizto issue to the same view in the authoring tool to fix it at source."
+   },
+   {
+    "f": "compare",
+    "why": "Check what changed between two sheet versions before reissue."
+   },
+   {
+    "f": "viewpoints",
+    "why": "Save views and flythroughs to walk the client through design decisions without opening the authoring tool."
+   }
+  ],
+  "workflow": {
+   "name": "Design review round (workflow, not a product feature)",
+   "steps": [
+    "Publish model and sheets from the authoring tool via plug-in",
+    "Review sheet and model together in splitview",
+    "Mark up and draft issues privately, then publish",
+    "Assign issues to the responsible discipline with a due date",
+    "Fix at source via switchback and republish",
+    "Compare the revised sheet against the previous version"
+   ],
+   "features": [
+    "plugins",
+    "splitview",
+    "draft",
+    "issues",
+    "switchback",
+    "compare"
+   ]
+  },
+  "new518": [
+   {
+    "f": "draft",
+    "why": "Prepare review markups and issues privately, then publish once checked."
+   },
+   {
+    "f": "titleblock",
+    "why": "Sheet numbers, titles and revisions stay aligned with Revit title blocks, including ISO 19650 drawing identification."
+   },
+   {
+    "f": "scaledcompare",
+    "why": "Overlay a 1:100 general arrangement on a 1:50 consultant sheet to spot mismatches."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "ownrep",
+   "eng",
+   "qs",
+   "dm",
+   "bim",
+   "im",
+   "bc",
+   "gc"
+  ],
+  "discovery": [
+   "Who runs design coordination meetings, and where do the actions end up?",
+   "How is the change between drawing revisions checked before each issue?",
+   "Under novation, how do design queries flow between the architect and the contractor's design manager?"
+  ],
+  "watchOuts": [
+   "The architect is not always the Lead Designer, and on design and build jobs may work for the contractor after novation.",
+   "Architects rarely run clash tests themselves; that usually sits with the BIM Manager or the contractor's VDC team.",
+   "'Architectural designer' is not the same as a registered architect: in New Zealand and the UK the title 'architect' is protected."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "The title 'architect' is protected under the Registered Architects Act 2005; registration is through NZRAB."
+   },
+   {
+    "where": "UK",
+    "text": "Title protected under the Architects Act 1997 (ARB). CDM 2015 Principal Designer duties may sit with the architect. The Building Safety Act 2022 adds dutyholder duties and Gateway 2 approval for higher-risk buildings."
+   },
+   {
+    "where": "US",
+    "text": "Licensure is by each state board, not the AIA. Design phases are usually SD, DD, CD and CA rather than RIBA stages."
+   },
+   {
+    "where": "AU",
+    "text": "Registration is by state and territory boards. The NSW Design and Building Practitioners Act 2020 requires design compliance declarations for class 2 buildings, and, since July 2023, certain new class 3 and 9c buildings."
+   }
+  ],
+  "sources": [
+   {
+    "title": "BE Career Streams (Built Environment Career Streams), Construction Growth Foundation / University of Canterbury Building Innovation Partnership / Building Institute Aotearoa",
+    "ref": "https://becareerstreams-nz.pages.dev"
+   },
+   {
+    "title": "Built Environment Career Streams (BECS), Building Institute Aotearoa and partner organisations",
+    "ref": "https://buildinginstitute.nz/resource/file/27"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "NZRAB: use of the title 'architect'",
+    "ref": "https://www.nzrab.nz/Editable/Assets/Publications/NZRAB_Fact_Sheet_Using_the_Title_Architect.pdf"
+   },
+   {
+    "title": "Building Safety Act 2022",
+    "ref": "https://www.legislation.gov.uk/ukpga/2022/30/contents"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "eng",
+  "name": "Engineer (Structural / Building Services)",
+  "group": "design",
+  "aliases": [
+   {
+    "name": "Structural Engineer",
+    "where": "Global"
+   },
+   {
+    "name": "Building Services Engineer",
+    "where": "UK/NZ/AU"
+   },
+   {
+    "name": "MEP Engineer",
+    "where": "US"
+   },
+   {
+    "name": "Engineer of record",
+    "where": "US/NZ"
+   },
+   {
+    "name": "Consulting Engineer",
+    "where": "Global"
+   }
+  ],
+  "oneLine": "Designs the structure or building services and signs off that the design is safe and compliant.",
+  "employedBy": "Engineering consultancy (client-appointed; may be novated to contractor)",
+  "leadsAt": "RIBA 4 (own systems)",
+  "withRevizto": "Coordination participant",
+  "stages": [
+   "n",
+   "a",
+   "c",
+   "c",
+   "l",
+   "c",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "1": "Advises on structural system, services strategy, site constraints and budget risks for the brief.",
+   "2": "Provides outline structural and services design to support the Architectural Concept.",
+   "3": "Coordinates spatially with the architect: zones, risers, plant rooms, transfer structures.",
+   "4": "Leads technical design and calculations for their own systems; reviews specialist subcontractor design. Architect usually stays Lead Designer.",
+   "5": "Answers site queries, reviews shop drawings and carries out construction monitoring at the agreed level.",
+   "6": "Supports commissioning (services), close-out statements and handover information."
+  },
+  "accountable": [
+   "Structural safety or services performance of the design",
+   "Calculations and design basis",
+   "Engineering drawings and specifications",
+   "Coordination of their system with other disciplines",
+   "Construction monitoring at the agreed level",
+   "Professional sign-off of design and construction review where required"
+  ],
+  "pressures": [
+   "Late architectural changes ripple through calculations",
+   "Clashes between structure and services found late",
+   "Personal liability for signed statements",
+   "Tight fees for construction monitoring"
+  ],
+  "deliverables": [
+   "Design basis and calculations",
+   "Structural or services drawings and schedules",
+   "Specifications and performance requirements",
+   "Construction monitoring and site observation reports",
+   "Commissioning input (services)"
+  ],
+  "quals": [
+   {
+    "name": "Chartered Professional Engineer (CPEng)",
+    "body": "Engineering New Zealand (Registration Authority under the CPEng Act 2002)",
+    "where": "NZ",
+    "url": "https://www.registrationauthority.org.nz/"
+   },
+   {
+    "name": "Professional membership",
+    "body": "Engineering New Zealand",
+    "where": "NZ",
+    "url": "https://www.engineeringnz.org/"
+   },
+   {
+    "name": "Chartered Engineer (CEng), via a licensed institution such as IStructE or CIBSE",
+    "body": "Engineering Council",
+    "where": "UK",
+    "url": "https://www.engc.org.uk/"
+   },
+   {
+    "name": "Professional Engineer (PE) licence",
+    "body": "State licensing boards; NCEES sets the exams",
+    "where": "US",
+    "url": "https://ncees.org/"
+   },
+   {
+    "name": "Chartered Professional Engineer; RPEQ registration in Queensland",
+    "body": "Engineers Australia; Board of Professional Engineers of Queensland",
+    "where": "AU",
+    "url": "https://www.engineersaustralia.org.au/"
+   },
+   {
+    "name": "Bachelor of Engineering (Hons), accredited",
+    "body": "Accredited engineering schools",
+    "where": "Global",
+    "url": "https://www.engineeringnz.org/engineer-tools/ethics-rules-standards/accredited-engineering-qualifications/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "clash",
+    "why": "Run structure-versus-services clash tests, group and approve results, and sync them to issues."
+   },
+   {
+    "f": "searchsets",
+    "why": "Select beams, ducts or penetrations by property so clash tests target the right elements."
+   },
+   {
+    "f": "sections",
+    "why": "Cut through plant rooms, ceiling voids and risers to check clearances that 2D sheets hide."
+   },
+   {
+    "f": "switchback",
+    "why": "Open the clashing element in the authoring tool to resolve it at source."
+   },
+   {
+    "f": "navisync",
+    "why": "If clash tests already run in Navisworks, bring the clash groups into Revizto as issues."
+   },
+   {
+    "f": "issues",
+    "why": "Track site queries and coordination actions against the location, with photos and history."
+   }
+  ],
+  "workflow": {
+   "name": "Structure and services clash cycle (workflow)",
+   "steps": [
+    "Publish discipline models via plug-in",
+    "Define search sets and run clash tests on desktop",
+    "Group and approve clashes, sync groups to issues",
+    "Assign each group to the discipline that moves",
+    "Resolve at source via switchback and republish",
+    "Rerun the scheduled test and close resolved groups"
+   ],
+   "features": [
+    "plugins",
+    "searchsets",
+    "clash",
+    "issues",
+    "switchback",
+    "scheduler"
+   ]
+  },
+  "new518": [
+   {
+    "f": "perf518",
+    "why": "Large federated structure and services models load faster; Revizto states four times faster than 5.17."
+   },
+   {
+    "f": "scaledcompare",
+    "why": "Overlay engineering sheets on architectural sheets drawn at a different scale to check grids and set-out."
+   }
+  ],
+  "worksWith": [
+   "arch",
+   "dm",
+   "bim",
+   "vdc",
+   "mep",
+   "qs",
+   "bc",
+   "gc"
+  ],
+  "discovery": [
+   "Who runs clash detection on this project: the engineer or the contractor?",
+   "How are structural penetrations agreed with the services team?",
+   "How are construction monitoring observations recorded, and where do they end up?"
+  ],
+  "watchOuts": [
+   "In New Zealand the design engineer does not issue the PS3; that comes from the contractor or installer.",
+   "Many consultant engineers attend coordination but do not run clash tests themselves.",
+   "Structural and building services engineers have very different concerns; don't treat 'engineer' as one role."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Producer statements: the engineer of record issues the PS1 (design) at consent and the PS4 (construction review) at completion. PS2 (design review) comes from an independent reviewer. PS3 (construction) comes from the contractor or installer."
+   },
+   {
+    "where": "NZ",
+    "text": "Producer statements are not mandatory under the Building Act, but BCAs routinely require them, and often expect the author to be CPEng."
+   },
+   {
+    "where": "UK",
+    "text": "Building Safety Act 2022 dutyholder regime applies to designers; higher-risk buildings need Gateway 2 approval before construction."
+   },
+   {
+    "where": "US",
+    "text": "Drawings are sealed by a licensed PE in the project's state. MEP engineers are often separate firms from the structural engineer."
+   },
+   {
+    "where": "AU",
+    "text": "Queensland requires RPEQ registration for professional engineering services. The NSW Design and Building Practitioners Act 2020 covers class 2 buildings and, since July 2023, certain new class 3 and 9c buildings."
+   }
+  ],
+  "sources": [
+   {
+    "title": "BE Career Streams (Built Environment Career Streams), Construction Growth Foundation / University of Canterbury Building Innovation Partnership / Building Institute Aotearoa",
+    "ref": "https://becareerstreams-nz.pages.dev"
+   },
+   {
+    "title": "Built Environment Career Streams (BECS), Building Institute Aotearoa and partner organisations",
+    "ref": "https://buildinginstitute.nz/resource/file/27"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "Producer statements, Building Performance (MBIE)",
+    "ref": "https://www.building.govt.nz/projects-and-consents/apply-for-building-consent/support-your-consent-application/producer-statements"
+   },
+   {
+    "title": "Engineering New Zealand: producer statements (PS1, PS2, PS4 used by engineers)",
+    "ref": "https://www.engineeringnz.org/engineer-tools/engineering-documents/producer-statements/"
+   },
+   {
+    "title": "ACE New Zealand (Association of Consulting and Engineering)",
+    "ref": "https://www.acenz.org.nz/"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "dm",
+  "name": "Design Manager (contractor-side)",
+  "group": "design",
+  "aliases": [
+   {
+    "name": "Design Manager",
+    "where": "UK/NZ/AU"
+   },
+   {
+    "name": "Design Coordinator (junior or package level)",
+    "where": "Global"
+   },
+   {
+    "name": "Design Manager on design-build contractors",
+    "where": "US"
+   }
+  ],
+  "oneLine": "Runs the design on behalf of the contractor so information arrives buildable, coordinated and on time.",
+  "employedBy": "Main contractor (design-and-build, ECI or two-stage tender)",
+  "leadsAt": "RIBA 5 (earlier under design and build)",
+  "withRevizto": "Daily power user",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "n",
+   "c",
+   "l",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "4": "Traditional: manages contractor-designed portions and specialist subcontractor design. D&B: leads technical design after novation. ECI/two-stage: often involved from Stage 2–3.",
+   "5": "Owns the design information flow on site: site queries, shop drawings, submittals and design change control.",
+   "6": "Collects as-built and handover information from designers and subcontractors; closes design-related defects."
+  },
+  "accountable": [
+   "Design programme and information release schedule",
+   "Managing novated consultants and subcontractor designers",
+   "Design responsibility matrix: who designs what",
+   "Buildability and cost input to the design",
+   "Site query (RFI) turnaround",
+   "Design change control against the Employer's or Principal's Requirements"
+  ],
+  "pressures": [
+   "Construction starts before design is complete",
+   "Late or uncoordinated information stalls packages",
+   "Novated designers with split loyalties",
+   "Scope gaps between consultant and subcontractor design",
+   "Design changes that hit cost and programme"
+  ],
+  "deliverables": [
+   "Design programme and information required schedule",
+   "Design responsibility matrix",
+   "Site query and submittal registers",
+   "Design change register",
+   "Coordinated information for each trade package"
+  ],
+  "quals": [
+   {
+    "name": "No dedicated licence; usually holds an architecture, engineering or construction degree",
+    "body": "Varies by background",
+    "where": "Global",
+    "url": "https://www.ciob.org/"
+   },
+   {
+    "name": "Chartered membership (MCIOB)",
+    "body": "Chartered Institute of Building (CIOB)",
+    "where": "Global",
+    "url": "https://www.ciob.org/"
+   },
+   {
+    "name": "Professional membership",
+    "body": "Building Institute Aotearoa",
+    "where": "NZ",
+    "url": "https://buildinginstitute.nz/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "workflows",
+    "why": "Set up issue types such as site query, design change and submittal, each with its own status workflow."
+   },
+   {
+    "f": "stamps",
+    "why": "Give site and design teams pre-categorised stamps so queries arrive consistently classified."
+   },
+   {
+    "f": "automation",
+    "why": "Set assignee, deadline or priority automatically when a query is raised or updated."
+   },
+   {
+    "f": "dashboards",
+    "why": "Track open and overdue design queries by package or discipline."
+   },
+   {
+    "f": "reports",
+    "why": "Send scheduled PDF or XLS reports to novated designers and the client, including external recipients."
+   },
+   {
+    "f": "cde",
+    "why": "View CDE documents in Revizto and link Procore RFIs where the project runs on those platforms."
+   }
+  ],
+  "workflow": {
+   "name": "Design query control from site to designer (workflow)",
+   "steps": [
+    "Define issue types and workflows for each query type",
+    "Site team raises queries with stamps against the location",
+    "Automation assigns the designer and sets the due date",
+    "Track overdue queries on a Workspace dashboard",
+    "Send a scheduled report to the design team weekly",
+    "Close when the revised sheet is published and compared"
+   ],
+   "features": [
+    "workflows",
+    "stamps",
+    "issues",
+    "automation",
+    "dashboards",
+    "reports",
+    "compare"
+   ]
+  },
+  "new518": [
+   {
+    "f": "titleblock",
+    "why": "Keeps sheet numbers and revisions in Revizto in line with Revit title blocks, so the set on site matches the register."
+   },
+   {
+    "f": "markupcopy",
+    "why": "Copy a markup across sheets or projects when the same query affects repeated floors or packages."
+   },
+   {
+    "f": "draft",
+    "why": "Prepare queries and markups privately, then publish once checked."
+   }
+  ],
+  "worksWith": [
+   "arch",
+   "eng",
+   "gc",
+   "cm",
+   "vdc",
+   "mep",
+   "trade",
+   "qs",
+   "bim",
+   "im"
+  ],
+  "discovery": [
+   "How are site queries tracked from raised to closed, and who chases overdue ones?",
+   "Which designers are novated to the contractor, and how is their information release managed?",
+   "How does the site team know the drawing in front of them is the current revision?"
+  ],
+  "watchOuts": [
+   "Not the consultant's design lead: the Design Manager works for the contractor.",
+   "On design and build jobs the Design Manager is often the heaviest day-to-day Revizto user, even when the BIM or VDC Manager administers the project.",
+   "Under traditional procurement their role starts late; don't assume involvement in early design."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Design and build commonly uses NZS 3916:2025. There is no NZS form for ECI: it is contracted bespoke or on adapted 3916 conditions. The principal's brief is the Principal's Requirements."
+   },
+   {
+    "where": "UK",
+    "text": "D&B usually under JCT Design and Build; scope set by Employer's Requirements, with novation of the design team common. Building Safety Act 2022 makes the principal designer and principal contractor dutyholders."
+   },
+   {
+    "where": "US",
+    "text": "Common on design-build projects; titles vary between firms."
+   }
+  ],
+  "sources": [
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "New standards to complement the conditions of contract range for construction, Standards New Zealand (6 November 2025)",
+    "ref": "https://www.standards.govt.nz/news-and-updates/new-standards-to-complement-the-conditions-of-contract-range-for-construction"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "qs",
+  "name": "Quantity Surveyor / Cost Manager",
+  "group": "design",
+  "aliases": [
+   {
+    "name": "Quantity Surveyor (QS)",
+    "where": "NZ/UK/AU"
+   },
+   {
+    "name": "Cost Manager",
+    "where": "UK/Global"
+   },
+   {
+    "name": "Cost Consultant",
+    "where": "UK"
+   },
+   {
+    "name": "Cost Estimator",
+    "where": "US"
+   },
+   {
+    "name": "Construction Economist",
+    "where": "NZ"
+   },
+   {
+    "name": "Commercial Manager (contractor-side)",
+    "where": "NZ/UK/AU"
+   }
+  ],
+  "oneLine": "Manages project cost from early estimate to final account, for the client or for the contractor.",
+  "employedBy": "Consultant QS firm (client) or contractor (contractor QS)",
+  "leadsAt": "RIBA 4 (tender) and 6 (final account)",
+  "withRevizto": "Reviewer and report user",
+  "stages": [
+   "c",
+   "c",
+   "c",
+   "c",
+   "l",
+   "c",
+   "l",
+   "a"
+  ],
+  "stageNotes": {
+   "0": "Gives order-of-cost advice to test whether the project is viable.",
+   "1": "Sets the budget and cost plan strategy alongside the brief.",
+   "2": "Prepares a concept estimate and tests design options against budget.",
+   "3": "Updates the elemental cost plan; runs cost exercises and value engineering.",
+   "4": "Pre-tender estimate, tender documents and tender analysis to reach a contract sum.",
+   "5": "Assesses payment claims and variations; reports forecast final cost.",
+   "6": "Agrees the final account so the building contract can close.",
+   "7": "Can support lifecycle costing, capital planning and reinstatement valuations if separately appointed."
+  },
+  "accountable": [
+   "Cost plan and forecast final cost",
+   "Measurement of work from drawings and models",
+   "Tender documents and tender evaluation",
+   "Valuing variations and assessing payment claims",
+   "Cost reporting to the client or contractor",
+   "Final account"
+  ],
+  "pressures": [
+   "Design changes that are not flagged as changes",
+   "Pricing from information that is out of date",
+   "Defending variation values with evidence",
+   "Market escalation between estimate and construction"
+  ],
+  "deliverables": [
+   "Feasibility and stage estimates",
+   "Elemental cost plan",
+   "Bills of quantities or schedules of rates",
+   "Tender report",
+   "Cost reports and variation register",
+   "Final account"
+  ],
+  "quals": [
+   {
+    "name": "Professional membership",
+    "body": "New Zealand Institute of Quantity Surveyors (NZIQS)",
+    "where": "NZ",
+    "url": "https://www.nziqs.co.nz/"
+   },
+   {
+    "name": "MRICS / FRICS",
+    "body": "Royal Institution of Chartered Surveyors (RICS)",
+    "where": "Global",
+    "url": "https://www.rics.org/"
+   },
+   {
+    "name": "Certified Quantity Surveyor",
+    "body": "Australian Institute of Quantity Surveyors (AIQS)",
+    "where": "AU",
+    "url": "https://www.aiqs.com.au/"
+   },
+   {
+    "name": "Certified Cost Professional (CCP)",
+    "body": "AACE International",
+    "where": "US",
+    "url": "https://web.aacei.org/"
+   },
+   {
+    "name": "Bachelor of Construction (QS major) or NZ Diploma in Construction (QS)",
+    "body": "NZIQS-accredited providers",
+    "where": "NZ",
+    "url": "https://www.nziqs.co.nz/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "compare",
+    "why": "Compare sheet versions to see what changed and whether it carries cost."
+   },
+   {
+    "f": "measure",
+    "why": "Take lengths and areas on sheets or the model to check a quantity or value a variation."
+   },
+   {
+    "f": "issues",
+    "why": "Log scope gaps or unpriced changes against their location so designers must respond."
+   },
+   {
+    "f": "reports",
+    "why": "Export issue data as XLS to feed the variation register or cost report."
+   },
+   {
+    "f": "powerbi",
+    "why": "Pull issue and Issue Diffs tables into Power BI for commercial reporting."
+   },
+   {
+    "f": "api",
+    "why": "Feed model object properties into the QS's own estimating tools."
+   }
+  ],
+  "workflow": {
+   "name": "Revision cost-impact check (workflow)",
+   "steps": [
+    "Compare the new sheet version with the last priced one",
+    "Measure changed areas or lengths on the sheet",
+    "Raise an issue for each change with a cost-impact tag",
+    "Ask the designer to confirm scope in the issue",
+    "Export the issues to XLS for the variation register"
+   ],
+   "features": [
+    "compare",
+    "measure",
+    "issues",
+    "reports"
+   ]
+  },
+  "new518": [
+   {
+    "f": "scaledcompare",
+    "why": "Overlay drawings issued at different scales to spot scope change before pricing."
+   },
+   {
+    "f": "csvprops",
+    "why": "Export object properties to CSV, add cost codes or package values, and re-import them as custom properties. Beta."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "ownrep",
+   "arch",
+   "eng",
+   "dm",
+   "gc",
+   "cm",
+   "trade",
+   "fm"
+  ],
+  "discovery": [
+   "How is the change between drawing revisions identified before pricing?",
+   "Where does the evidence for a variation's value live today?",
+   "Are quantities taken from the model, from drawings, or both?"
+  ],
+  "watchOuts": [
+   "Revizto has no dedicated quantity take-off or estimating module. It documents model-based quantities from object properties and measurements on sheets; estimating happens in the QS's own tools, which can take data through the API.",
+   "Consultant QS and contractor QS sit on opposite sides of the same claim.",
+   "The QS assesses claims. Under NZS 3910:2023 the Independent Certifier issues the Payment Schedule; check the contract form and edition."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Payment claims run under the Construction Contracts Act 2002. Under NZS 3910:2023 the Independent Certifier receives payment claims and issues Payment Schedules as the Principal's agent, and makes impartial Decisions on valuations, Variations and extensions of time; the Contract Administrator acts for the Principal day to day. The QS typically assesses claims. Older 3910:2013 contracts use a single Engineer to the Contract."
+   },
+   {
+    "where": "NZ",
+    "text": "NZIQS publishes measurement guidance for NZ practice."
+   },
+   {
+    "where": "UK",
+    "text": "Measurement under RICS NRM; the title is often Cost Manager or Cost Consultant."
+   },
+   {
+    "where": "US",
+    "text": "Cost management is usually done by cost estimators within contractors or construction managers; the QS title is uncommon."
+   }
+  ],
+  "sources": [
+   {
+    "title": "BE Career Streams (Built Environment Career Streams), Construction Growth Foundation / University of Canterbury Building Innovation Partnership / Building Institute Aotearoa",
+    "ref": "https://becareerstreams-nz.pages.dev"
+   },
+   {
+    "title": "Built Environment Career Streams (BECS), Building Institute Aotearoa and partner organisations",
+    "ref": "https://buildinginstitute.nz/resource/file/27"
+   },
+   {
+    "title": "What is a QS?, New Zealand Institute of Quantity Surveyors (NZIQS)",
+    "ref": "https://nziqsmembers.memnet.com.au/What-is-a-QS"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "NZS3910:2023 – Engineer to the contract no more (NZ law firm briefing)",
+    "ref": "https://duncancotterill.com/insights/nzs39102023-independents-day-engineer-to-the-contract-no-more"
+   },
+   {
+    "title": "Hesketh Henry: NZS 3910:2023 summary sheet",
+    "ref": "https://www.heskethhenry.co.nz/assets/uploads/2024/04/NZS3910-2023-Hesketh-Henry-Summary-sheet.pdf"
+   }
+  ]
+ },
+ {
+  "id": "bim",
+  "name": "BIM Manager",
+  "group": "digital",
+  "aliases": [
+   {
+    "name": "BIM Lead",
+    "where": "Global"
+   },
+   {
+    "name": "Design BIM Manager",
+    "where": "Global"
+   },
+   {
+    "name": "BIM Coordinator (more junior rung)",
+    "where": "Global"
+   },
+   {
+    "name": "Digital Design Manager",
+    "where": "UK"
+   }
+  ],
+  "oneLine": "Sets the modelling standards for a delivery team and runs design-stage model coordination across disciplines.",
+  "employedBy": "Lead designer, engineering consultant or specialist BIM consultancy",
+  "leadsAt": "RIBA 2–4",
+  "withRevizto": "Daily power user",
+  "stages": [
+   "n",
+   "c",
+   "l",
+   "l",
+   "l",
+   "c",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "1": "Responds to the client's EIR with a pre-appointment BEP: BIM uses, software, model breakdown, coordination approach.",
+   "2": "Finalises the BEP, sets up shared coordinates and model breakdown, starts regular model sharing into the federated environment.",
+   "3": "Leads spatial coordination: clash matrix, search sets, clash tests, coordination meetings and milestone reporting against the BEP.",
+   "4": "Drives coordination to the LOD agreed for tender; checks drawings are cut from coordinated models. Under D&B the contractor's VDC team often takes over.",
+   "5": "Supports the contractor's team: model handover to trades, design responses to coordination issues, model updates for change.",
+   "6": "Contributes design-model content to the handover information set the Information Manager assembles."
+  },
+  "accountable": [
+   "BIM Execution Plan (delivery-team response to the EIR) and keeping it current",
+   "Modelling standards: shared coordinates, model breakdown, LOD/LOI per the project matrix",
+   "Model quality checks before models are shared",
+   "Clash matrix, tolerances and design-stage coordination process",
+   "Running coordination meetings and tracking issues to closure",
+   "Coordination milestone reporting to the lead designer and PM"
+  ],
+  "pressures": [
+   "Disciplines sharing late or inconsistent models",
+   "Noisy clash results that erode the team's trust in the process",
+   "Fee and programme pressure to cut coordination short before tender",
+   "Software and version mismatches across consultants",
+   "Being treated as the 'software person' rather than a delivery role"
+  ],
+  "deliverables": [
+   "Pre- and post-appointment BEP",
+   "LOD/LOI matrix",
+   "Clash matrix and coordination procedure",
+   "Federated coordination model at each milestone",
+   "Coordination issue register and milestone reports",
+   "Model audit feedback to discipline leads"
+  ],
+  "quals": [
+   {
+    "name": "Graduate Certificate in Building Information Modelling (BIM), NZQF Level 7",
+    "body": "Ara Institute of Canterbury",
+    "where": "NZ",
+    "url": "https://ara.ac.nz/products/programme/ch4070-stru-graduate-certificate-in-building-information-modelling-bim"
+   },
+   {
+    "name": "buildingSMART Professional Certification (Foundation; Practitioner where the local chapter offers it)",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://education.buildingsmart.org/program/"
+   },
+   {
+    "name": "ISO 19650 individual certification (BIM Informed Professional, Task Information Management or Project Information Management Practitioner)",
+    "body": "BRE",
+    "where": "UK (recognised internationally)",
+    "url": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "name": "Foundation degree in architecture, engineering, QS or construction management (typical entry route)",
+    "body": "Built Environment Career Streams (BECS) guidance",
+    "where": "NZ",
+    "url": "https://buildinginstitute.nz/resource/file/27"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "clash",
+    "why": "Runs and groups design-stage clash tests and syncs groups to the issue tracker."
+   },
+   {
+    "f": "searchsets",
+    "why": "Shared, property-based search sets are the input to every clash test and discipline colour scheme the BIM Manager sets up."
+   },
+   {
+    "f": "stamps",
+    "why": "Stamp templates give consistent, pre-categorised coordination issues across disciplines and meetings."
+   },
+   {
+    "f": "scheduler",
+    "why": "Schedules publishing and clash runs so coordination works off current models without manual refreshes."
+   },
+   {
+    "f": "switchback",
+    "why": "Sends the issue view back to the authoring tool so the discipline fixes it at source."
+   },
+   {
+    "f": "dashboards",
+    "why": "Workspace dashboards and charts report issue status and trends to the lead designer and PM."
+   }
+  ],
+  "workflow": {
+   "name": "Workflow: weekly design coordination cycle",
+   "steps": [
+    "Disciplines publish models; scheduler refreshes the project",
+    "Run clash tests from shared search sets, grouped by level and grid",
+    "Sync clash groups to the issue tracker with stamps and assignees",
+    "Review grouped issues in the coordination meeting; agree fixes",
+    "Disciplines fix at source via switchback; republish",
+    "Report open and closed issues by discipline from Workspace dashboards"
+   ],
+   "features": [
+    "scheduler",
+    "searchsets",
+    "clash",
+    "stamps",
+    "issues",
+    "switchback",
+    "dashboards"
+   ]
+  },
+  "new518": [
+   {
+    "f": "titleblock",
+    "why": "Sheet numbers, titles and revisions follow the Revit title block, including ISO 19650 drawing identifiers, so sheet registers stay aligned."
+   },
+   {
+    "f": "draft",
+    "why": "Prepare coordination issues privately before the meeting, then publish only what is ready."
+   },
+   {
+    "f": "csvprops",
+    "why": "Bulk-fix custom property values in CSV to drive search sets and filters without touching source models. Beta."
+   }
+  ],
+  "worksWith": [
+   "arch",
+   "eng",
+   "mep",
+   "im",
+   "vdc",
+   "dm",
+   "gc",
+   "vibe"
+  ],
+  "discovery": [
+   "How are search sets built and shared, and who owns them when people change?",
+   "What does a coordination milestone report look like for the lead designer, and how long does it take to produce?",
+   "Where do coordination issues go after the meeting, and how is the fix confirmed in the model?"
+  ],
+  "watchOuts": [
+   "Not the Information Manager. The BIM Manager produces and coordinates models for a delivery team; the information management function sets and assures information requirements, the CDE and naming. One person may hold both on smaller jobs.",
+   "Not the VDC Manager. Consultant BIM Managers coordinate design intent; contractor VDC Managers use models for constructability, sequencing and trade coordination.",
+   "At senior level the role is mostly stakeholder management. Process and reporting matter more than software tips."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "The NZ BIM Handbook (BIMinNZ) aligns with ISO 19650. There is no legislated BIM mandate; MBIE guidance expects government agencies to adopt BIM in line with the Handbook, and agencies set requirements on their own projects."
+   },
+   {
+    "where": "UK",
+    "text": "ISO 19650 is applied through the UK BIM Framework, including the UK National Annex for naming and suitability codes."
+   },
+   {
+    "where": "US",
+    "text": "No national BIM mandate. Owners set requirements; the National BIM Standard-United States (NBIMS-US) is the main reference."
+   },
+   {
+    "where": "AU",
+    "text": "State frameworks set client requirements, e.g. the Victorian Digital Asset Strategy and Transport for NSW Digital Engineering Framework."
+   }
+  ],
+  "sources": [
+   {
+    "title": "The New Zealand BIM Handbook 2023, BIMinNZ",
+    "ref": "https://www.biminnz.co.nz/nz-bim-handbook"
+   },
+   {
+    "title": "BEP Addendum - Digital Coordination Framework, Revizto SA",
+    "ref": "https://help.revizto.com/hc/en-us/article_attachments/17021307319567"
+   },
+   {
+    "title": "Built Environment Career Streams: BIM Management",
+    "ref": "https://becareerstreams-nz.pages.dev/reports/becs-bim-management.pdf"
+   },
+   {
+    "title": "Built Environment Career Streams, Building Institute Aotearoa and partner organisations",
+    "ref": "https://buildinginstitute.nz/resource/file/27"
+   },
+   {
+    "title": "ISO 19650-1:2018 Organisation and digitisation of information about buildings and civil engineering works, including BIM — Part 1: Concepts and principles",
+    "ref": "https://www.iso.org/standard/68078.html"
+   },
+   {
+    "title": "UK BIM Framework",
+    "ref": "https://www.ukbimframework.org/"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "Ara Graduate Certificate in BIM",
+    "ref": "https://ara.ac.nz/products/programme/ch4070-stru-graduate-certificate-in-building-information-modelling-bim"
+   },
+   {
+    "title": "BRE ISO 19650 certification for individuals",
+    "ref": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "title": "buildingSMART Professional Certification",
+    "ref": "https://education.buildingsmart.org/program/"
+   }
+  ]
+ },
+ {
+  "id": "im",
+  "name": "Information Manager",
+  "group": "digital",
+  "aliases": [
+   {
+    "name": "Project Information Manager",
+    "where": "UK"
+   },
+   {
+    "name": "Task Information Manager (task-team level)",
+    "where": "UK"
+   },
+   {
+    "name": "Information management function (ISO 19650 term)",
+    "where": "Global"
+   },
+   {
+    "name": "Client Digital Lead",
+    "where": "Global"
+   },
+   {
+    "name": "BIM Manager (often combined)",
+    "where": "NZ/AU"
+   }
+  ],
+  "oneLine": "Runs the ISO 19650 information-management function: requirements, CDE, naming, exchanges and acceptance, for appointing or lead appointed party.",
+  "employedBy": "Client (appointing party) or its adviser; lead consultant or main contractor (lead appointed party)",
+  "leadsAt": "RIBA 0–1 and 6",
+  "withRevizto": "Reviewer and governor",
+  "stages": [
+   "l",
+   "l",
+   "c",
+   "c",
+   "c",
+   "c",
+   "l",
+   "a"
+  ],
+  "stageNotes": {
+   "0": "Appointing-party side: sets organisational and asset information requirements (OIR, AIR), project information standard and protocol, and establishes the CDE (ISO 19650-2 §5.1).",
+   "1": "Writes the EIR for tender, assesses tenderers' pre-appointment BEPs and capability, and sets information delivery milestones.",
+   "2": "Lead-appointed-party side: mobilises the CDE, tests naming and workflow, aggregates TIDPs into the MIDP.",
+   "3": "Assures information exchanges: naming, metadata, suitability and revision codes, and CDE state transitions before acceptance.",
+   "4": "Controls tender and stage-gate exchanges; checks deliverables against the MIDP and EIR acceptance criteria.",
+   "5": "Manages contractor and trade information exchanges, change control and progressive as-built information.",
+   "6": "Leads close-out: compiles and checks the information model handed over, and its transfer into the asset information model (AIM).",
+   "7": "Advises on maintaining the AIM under ISO 19650-3 and feeding lessons into the client's OIR and AIR."
+  },
+  "accountable": [
+   "Information requirements cascade: OIR, AIR, PIR, EIR",
+   "Project information standard and protocol (naming, metadata, classification, suitability codes)",
+   "CDE set-up, access and workflow states (WIP, Shared, Published, Archived)",
+   "MIDP built from task teams' TIDPs and kept live",
+   "Review and acceptance of information exchanges at each milestone",
+   "Close-out information and transfer to the AIM"
+  ],
+  "pressures": [
+   "EIRs written without upstream OIR/AIR, so requirements lack rationale",
+   "An MIDP drafted at kickoff that nobody maintains",
+   "Information appearing in collaboration tools before it reaches the CDE",
+   "Naming and metadata non-compliance found too late to fix cheaply",
+   "Handover data that cannot be loaded into the client's asset systems"
+  ],
+  "deliverables": [
+   "EIR (and the appointing party's information standard and protocol)",
+   "CDE configuration and access matrix",
+   "MIDP (aggregated from TIDPs)",
+   "Information exchange review and acceptance records",
+   "Close-out information model and AIM transfer"
+  ],
+  "quals": [
+   {
+    "name": "ISO 19650 individual certification (BIM Informed Professional, Task Information Management or Project Information Management Practitioner)",
+    "body": "BRE",
+    "where": "UK (recognised internationally)",
+    "url": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "name": "buildingSMART Professional Certification (Foundation; Practitioner where the local chapter offers it)",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://education.buildingsmart.org/program/"
+   },
+   {
+    "name": "Practitioner guidance and resources for ISO 19650 (reference, not a qualification)",
+    "body": "UK BIM Framework",
+    "where": "UK",
+    "url": "https://www.ukbimframework.org/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "cde",
+    "why": "Connects Revizto to the CDE of record (Asite, Autodesk Construction Cloud, Box, Procore, SharePoint) so the team can view and cache controlled documents and import sheets from them."
+   },
+   {
+    "f": "titleblock",
+    "why": "Sheet information follows Revit title blocks, including ISO 19650 drawing identification, supporting naming checks."
+   },
+   {
+    "f": "access",
+    "why": "Project roles made of access rights and SSO let the IM enforce the agreed access matrix."
+   },
+   {
+    "f": "workflows",
+    "why": "Custom issue statuses and types can mirror the project's review and acceptance steps for information exchanges."
+   },
+   {
+    "f": "reports",
+    "why": "Scheduled PDF or XLS reports, including to external recipients, evidence review status at each milestone."
+   },
+   {
+    "f": "powerbi",
+    "why": "Brings issue and project tables into Power BI for cross-project information KPIs."
+   }
+  ],
+  "workflow": {
+   "name": "Workflow: information exchange review at a milestone",
+   "steps": [
+    "Task team moves containers to Shared in the CDE",
+    "IM checks naming, metadata and suitability codes",
+    "Accepted models published to Revizto; related CDE documents viewable in Revizto",
+    "Non-compliances raised as stamped issues with a custom review status",
+    "Scheduled report goes to the appointing party",
+    "Accepted information moves to Published in the CDE"
+   ],
+   "features": [
+    "cde",
+    "stamps",
+    "workflows",
+    "issues",
+    "reports"
+   ]
+  },
+  "new518": [
+   {
+    "f": "titleblock",
+    "why": "ISO 19650 drawing identifiers from Revit title blocks carry into Revizto sheet data, reducing naming mismatches between CDE and collaboration environment."
+   },
+   {
+    "f": "csvprops",
+    "why": "Export properties to CSV to audit metadata, correct custom property values in bulk and re-import. Source files are unchanged. Beta."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "ownrep",
+   "aim",
+   "bim",
+   "vdc",
+   "de",
+   "dm",
+   "fm",
+   "vibe",
+   "isv"
+  ],
+  "discovery": [
+   "Who holds the information management function for the appointing party, and who for the lead appointed party?",
+   "Which system is the CDE of record, and what may enter Revizto before it is Shared there?",
+   "How are naming and metadata checked at each exchange, and what happens to non-compliant containers?"
+  ],
+  "watchOuts": [
+   "It is a function, not a job title. ISO 19650 assigns information management to the appointing party and each appointed party; it may be held by a PM, BIM Manager or adviser.",
+   "Not the BIM Manager. The Information Manager governs requirements, the CDE, naming and acceptance; the BIM Manager produces and coordinates models to meet them.",
+   "Revizto is not the CDE. Treat it as the collaboration environment connected to the CDE of record, never a replacement."
+  ],
+  "jurisdiction": [
+   {
+    "where": "UK",
+    "text": "ISO 19650 adopted as BS EN ISO 19650; the UK National Annex sets naming fields and suitability codes. The Building Safety Act 2022 'golden thread' raises information duties on higher-risk buildings in England."
+   },
+   {
+    "where": "AU",
+    "text": "VHBA (Victoria) combines EIR and PIR in one PIR document, and its 'Project Team' excludes the appointing party, unlike AS ISO 19650."
+   },
+   {
+    "where": "NZ",
+    "text": "The NZ BIM Handbook aligns with ISO 19650. There is no legislated BIM mandate; MBIE guidance expects government agencies to adopt BIM in line with the Handbook. KiwiRail publishes a Digital Engineering Framework for its own projects."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Digital Engineering Framework v5.0, KiwiRail (approved 15 March 2024)",
+    "ref": "https://www.kiwirail.co.nz/assets/Reports-and-PDFs/Digital-infrastructure/Digital-Engineering-Framework-v5.pdf"
+   },
+   {
+    "title": "ISO 19650-1:2018 Organization and digitization of information about buildings and civil engineering works, including BIM - Information management using BIM - Part 1: Concepts and principles, ISO",
+    "ref": "https://www.iso.org/standard/68078.html"
+   },
+   {
+    "title": "VHBA Digital Engineering Framework - Project Information Requirements v1.0, Victorian Health Building Authority (September 2024)",
+    "ref": "https://www.vhba.vic.gov.au/sites/default/files/2024-10/VHBA%20Project%20Information%20Requirements.pdf"
+   },
+   {
+    "title": "UK BIM Framework",
+    "ref": "https://www.ukbimframework.org/"
+   },
+   {
+    "title": "BRE ISO 19650 certification for individuals",
+    "ref": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "title": "buildingSMART Professional Certification",
+    "ref": "https://education.buildingsmart.org/program/"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "vdc",
+  "name": "VDC Manager",
+  "group": "digital",
+  "aliases": [
+   {
+    "name": "VDC Manager / VDC Engineer",
+    "where": "US"
+   },
+   {
+    "name": "Digital Construction Manager",
+    "where": "UK"
+   },
+   {
+    "name": "Contractor BIM Manager",
+    "where": "NZ/AU"
+   },
+   {
+    "name": "Digital Delivery Manager (contractor)",
+    "where": "Global"
+   }
+  ],
+  "oneLine": "Contractor-side lead for using models to plan and build: constructability, trade coordination, sequencing and field information.",
+  "employedBy": "Main contractor or construction manager; larger specialist trade contractors",
+  "leadsAt": "RIBA 5",
+  "withRevizto": "Daily power user",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "n",
+   "a",
+   "l",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "4": "Traditional: supports tender with model-based constructability review and risk. Under ECI or D&B, active from Stage 3 and leading coordination at Stage 4.",
+   "5": "Leads trade coordination with subcontractor models, constructability and sequencing reviews, and pushes coordinated information to site teams.",
+   "6": "Contributes as-built models and site-captured issue history to the handover information set."
+  },
+  "accountable": [
+   "Contractor's BEP response and digital execution on site",
+   "Trade coordination process with subcontractor and fabrication models",
+   "Model-based constructability and sequencing reviews",
+   "Getting current coordinated information to site teams and devices",
+   "Coordination sign-off before fabrication and installation",
+   "As-built model and record information from the contractor side"
+  ],
+  "pressures": [
+   "Design models not built to the LOD trades need",
+   "Installation dates driving coordination faster than models mature",
+   "Subcontractors with uneven digital capability",
+   "Site teams reverting to paper when devices or data lag",
+   "Proving digital spend through less rework and fewer RFIs"
+  ],
+  "deliverables": [
+   "Contractor BEP / digital execution plan",
+   "Trade coordination clash matrix and sign-off records",
+   "Constructability and sequencing review outputs",
+   "Field-ready viewpoints, sheets and issue sets",
+   "As-built model contributions"
+  ],
+  "quals": [
+   {
+    "name": "CM-BIM certificate (BIM management)",
+    "body": "Associated General Contractors of America (AGC)",
+    "where": "US",
+    "url": "https://www.agc.org/cm-bim"
+   },
+   {
+    "name": "Virtual Design and Construction professional certificate",
+    "body": "Stanford University, Center for Integrated Facility Engineering (CIFE)",
+    "where": "Global (US-based, online)",
+    "url": "https://cife.stanford.edu/education/professional-vdc-education"
+   },
+   {
+    "name": "buildingSMART Professional Certification (Foundation; Practitioner where the local chapter offers it)",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://education.buildingsmart.org/program/"
+   },
+   {
+    "name": "ISO 19650 individual certification (BIM Informed Professional, Task Information Management or Project Information Management Practitioner)",
+    "body": "BRE",
+    "where": "UK (recognised internationally)",
+    "url": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "clash",
+    "why": "Runs trade coordination clash tests, groups results and approves groups into issues."
+   },
+   {
+    "f": "navisync",
+    "why": "Where trades coordinate in Navisworks, clash groups sync into Revizto issues with status mapping."
+   },
+   {
+    "f": "splitview",
+    "why": "Sheet and model side by side with location indicator helps site teams read coordinated intent."
+   },
+   {
+    "f": "fielddownload",
+    "why": "Download projects to Revizto Site for areas without a connection."
+   },
+   {
+    "f": "ar",
+    "why": "Overlays the model on site through the camera as a visual check."
+   },
+   {
+    "f": "pointcloud",
+    "why": "Import scans into the federation to review existing and built conditions."
+   }
+  ],
+  "workflow": {
+   "name": "Workflow: pre-installation trade coordination",
+   "steps": [
+    "Trades publish fabrication models by zone",
+    "Run trade clash tests grouped by level and grid",
+    "Sync groups to stamped issues assigned to each trade",
+    "Resolve in coordination meeting; trades republish",
+    "Sign off zone; share viewpoints and sheets to site",
+    "Site teams raise field issues on Revizto Site"
+   ],
+   "features": [
+    "plugins",
+    "clash",
+    "stamps",
+    "issues",
+    "viewpoints",
+    "sheets"
+   ]
+  },
+  "new518": [
+   {
+    "f": "perf518",
+    "why": "Revizto states complex models load four times faster than 5.17, which matters for large federated construction models."
+   },
+   {
+    "f": "scaledcompare",
+    "why": "Align and compare shop drawings against design sheets at different scales."
+   },
+   {
+    "f": "markupcopy",
+    "why": "Copy markups between sheets and projects to reuse standard site instructions."
+   }
+  ],
+  "worksWith": [
+   "gc",
+   "cm",
+   "trade",
+   "mep",
+   "bim",
+   "im",
+   "dm",
+   "vibe"
+  ],
+  "discovery": [
+   "How do trade models reach the coordination environment, and how often?",
+   "How does coordinated information reach the site team on install day?",
+   "What evidence shows the business that coordination reduced rework or RFIs?"
+  ],
+  "watchOuts": [
+   "Not the consultant BIM Manager. VDC sits with the contractor and is judged on build outcomes: programme, rework and RFIs, not design coordination alone.",
+   "4D sequencing is a core VDC activity, but Revizto's documented features include no 4D sequencing or programme-linking feature. Plan 4D in a dedicated tool.",
+   "Not the Information Manager. VDC uses the information; the information management function governs its requirements, CDE and acceptance. On contractor-led jobs both may sit in one team."
+  ],
+  "jurisdiction": [
+   {
+    "where": "US",
+    "text": "'VDC' is the common contractor title in North America. AGC's CM-BIM is a recognised US credential."
+   },
+   {
+    "where": "UK",
+    "text": "Contractor roles usually titled Digital Construction or Digital Delivery Manager, working within the UK BIM Framework and ISO 19650."
+   },
+   {
+    "where": "NZ",
+    "text": "Often titled BIM Manager within the contractor; coordinates under NZ BIM Handbook-aligned BEPs."
+   }
+  ],
+  "sources": [
+   {
+    "title": "BEP Addendum - Digital Coordination Framework, Revizto SA",
+    "ref": "https://help.revizto.com/hc/en-us/article_attachments/17021307319567"
+   },
+   {
+    "title": "The New Zealand BIM Handbook 2023, BIMinNZ",
+    "ref": "https://www.biminnz.co.nz/nz-bim-handbook"
+   },
+   {
+    "title": "AGC CM-BIM",
+    "ref": "https://www.agc.org/cm-bim"
+   },
+   {
+    "title": "Stanford CIFE professional VDC education",
+    "ref": "https://cife.stanford.edu/education/professional-vdc-education"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "de",
+  "name": "Digital Engineer",
+  "group": "digital",
+  "aliases": [
+   {
+    "name": "Digital Engineering Manager",
+    "where": "AU"
+   },
+   {
+    "name": "DE Lead / DE Coordinator",
+    "where": "AU/NZ"
+   },
+   {
+    "name": "BIM Manager (infrastructure)",
+    "where": "Global"
+   },
+   {
+    "name": "Digital Delivery Lead",
+    "where": "UK"
+   }
+  ],
+  "oneLine": "Runs digital engineering on infrastructure programmes: requirements, spatial and asset data standards, federation and as-built data for the owner.",
+  "employedBy": "Infrastructure owner's DE team, engineering consultant or alliance/contractor",
+  "leadsAt": "RIBA 3–4 equivalent; handover",
+  "withRevizto": "Daily power user",
+  "stages": [
+   "a",
+   "c",
+   "c",
+   "l",
+   "l",
+   "c",
+   "l",
+   "a"
+  ],
+  "stageNotes": {
+   "0": "Client-side DE team advises on organisational and asset information requirements. Infrastructure clients use their own gateways; RIBA mapping is approximate.",
+   "1": "Contributes PIR/EIR content, spatial accuracy and utility quality levels, and responds with a DE execution plan (DEXP/BEP).",
+   "2": "Sets datum, naming and asset metadata rules; federates existing conditions such as survey, point clouds and utilities.",
+   "3": "Leads federation and coordination along the alignment, clash rules for corridor assets, and model validation at stage gates.",
+   "4": "Assures design models and metadata against the asset information requirements before tender or for-construction issue.",
+   "5": "Manages progressive as-built data drops, often monthly, and construction-phase federation.",
+   "6": "Leads transfer of as-built models and asset data into the owner's asset information model and systems.",
+   "7": "Advises on keeping asset data current and on lessons for the next programme's requirements."
+  },
+  "accountable": [
+   "DE execution plan (DEXP/BEP) for the programme or package",
+   "Datum, spatial accuracy and naming rules applied across all suppliers",
+   "Asset metadata populated to the owner's asset information requirements",
+   "Federation strategy and stage-gate model validation",
+   "Existing-conditions and utility data with stated quality levels",
+   "As-built data and transfer into the AIM"
+  ],
+  "pressures": [
+   "Many packages and suppliers across a long programme",
+   "Metadata loss between authoring tools, IFC and the owner's systems",
+   "Survey and utility data of mixed accuracy and age",
+   "Very large linear models that are hard to navigate",
+   "Proving the value of data to engineering-led clients"
+  ],
+  "deliverables": [
+   "DEXP / BEP",
+   "Federation strategy and model register",
+   "Model validation and stage-gate reports",
+   "Asset data schedules aligned to the AIR",
+   "As-built federated model and asset information exchange"
+  ],
+  "quals": [
+   {
+    "name": "ISO 19650 individual certification (BIM Informed Professional, Task Information Management or Project Information Management Practitioner)",
+    "body": "BRE",
+    "where": "UK (recognised internationally)",
+    "url": "https://bregroup.com/services/standards/information-management/iso-19650-individuals/"
+   },
+   {
+    "name": "buildingSMART Professional Certification (Foundation; Practitioner where the local chapter offers it)",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://education.buildingsmart.org/program/"
+   },
+   {
+    "name": "Chartered Professional Engineer (CPEng), where held; not required for the DE role",
+    "body": "Engineering New Zealand",
+    "where": "NZ",
+    "url": "https://www.engineeringnz.org/"
+   },
+   {
+    "name": "Chartered Professional Engineer (CPEng), where held",
+    "body": "Engineers Australia",
+    "where": "AU",
+    "url": "https://www.engineersaustralia.org.au/"
+   },
+   {
+    "name": "Chartered Engineer (CEng), where held",
+    "body": "Engineering Council",
+    "where": "UK",
+    "url": "https://www.engc.org.uk/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "linear",
+    "why": "Navigate and section along alignments in 3D and tag issues and clashes with alignment locations."
+   },
+   {
+    "f": "plugins",
+    "why": "Publishes from Civil 3D and Bentley OpenRoads and OpenRail, common infrastructure authoring tools."
+   },
+   {
+    "f": "import",
+    "why": "Direct import of IFC (2x3 to 4.3) and 12d (.12dxml) for mixed-tool supplier teams."
+   },
+   {
+    "f": "pointcloud",
+    "why": "Brings scans and reality capture into the federation for existing-conditions review."
+   },
+   {
+    "f": "stamps",
+    "why": "Owner-defined stamp templates keep issue categories consistent across suppliers and packages."
+   },
+   {
+    "f": "api",
+    "why": "Issues, clashes and object properties with coordinates for owner data pipelines."
+   }
+  ],
+  "workflow": {
+   "name": "Workflow: stage-gate model validation on an alignment",
+   "steps": [
+    "Supplier models land in the CDE as Shared",
+    "DE team checks datum, naming and metadata",
+    "Validated models published to Revizto and federated",
+    "Review along the alignment with Linear Navigation",
+    "Non-compliances raised as stamped issues with alignment location",
+    "Accepted models move to Published in the CDE"
+   ],
+   "features": [
+    "cde",
+    "plugins",
+    "linear",
+    "stamps",
+    "issues"
+   ]
+  },
+  "new518": [
+   {
+    "f": "csvprops",
+    "why": "Export object properties to CSV, fill owner custom properties such as asset codes in bulk and re-import without changing source files. Beta."
+   },
+   {
+    "f": "perf518",
+    "why": "Revizto states complex models load four times faster than 5.17, relevant for long, heavy alignment federations."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "aim",
+   "eng",
+   "im",
+   "vdc",
+   "gc",
+   "fm",
+   "vibe",
+   "isv"
+  ],
+  "discovery": [
+   "Which digital engineering framework or client standard governs the programme, and which version?",
+   "How is asset metadata checked from the authoring tool through to the owner's asset system?",
+   "How do reviewers find a location on the alignment when discussing an issue?"
+  ],
+  "watchOuts": [
+   "Infrastructure digital engineering is wider than coordination: datum, survey accuracy, utility quality levels and asset data are core. It is not a clash role.",
+   "Overlaps the Information Manager. Many digital engineering teams hold the information management function; the difference is the engineering and asset-data focus on linear assets.",
+   "Revizto is the collaboration environment, not the CDE. ISO 19650 frameworks expect information to be shared and accepted through the CDE first."
+  ],
+  "jurisdiction": [
+   {
+    "where": "AU",
+    "text": "Transport for NSW's Digital Engineering Framework names a project TfNSW DE Manager as the first point of contact. VHBA and the Victorian Digital Asset Strategy set Victorian requirements."
+   },
+   {
+    "where": "NZ",
+    "text": "KiwiRail publishes a Digital Engineering Framework, aligned to ISO 19650, for its projects. Confirm the current edition and its requirements with the client."
+   },
+   {
+    "where": "UK",
+    "text": "Infrastructure owners apply ISO 19650 through the UK BIM Framework; role titles vary by client."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Digital infrastructure (Digital Engineering), KiwiRail",
+    "ref": "https://www.kiwirail.co.nz/access-and-requirements/digital-engineering/"
+   },
+   {
+    "title": "Digital Engineering Framework, Victorian Health Building Authority",
+    "ref": "https://www.vhba.vic.gov.au/resources/digital-engineering-framework"
+   },
+   {
+    "title": "TfNSW Digital Engineering Framework v4.0",
+    "ref": "https://www.transport.nsw.gov.au/system/files/media/documents/2022/Digital-Engineering-Framework-v4.0.pdf"
+   },
+   {
+    "title": "TfNSW Digital Engineering Standard Part 1 v4.1",
+    "ref": "https://www.transport.nsw.gov.au/system/files/media/documents/2022/Digital-Engineering-Standard-Part-1-concepts-and-principles-v4.1.pdf"
+   },
+   {
+    "title": "ISO 19650-1:2018 Organisation and digitisation of information about buildings and civil engineering works, including BIM — Part 1: Concepts and principles",
+    "ref": "https://www.iso.org/standard/68078.html"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "gc",
+  "name": "Main Contractor / General Contractor",
+  "group": "build",
+  "aliases": [
+   {
+    "name": "Main Contractor",
+    "where": "NZ"
+   },
+   {
+    "name": "Main Contractor",
+    "where": "UK"
+   },
+   {
+    "name": "Head Contractor",
+    "where": "AU"
+   },
+   {
+    "name": "Head Contractor",
+    "where": "NZ"
+   },
+   {
+    "name": "General Contractor (GC)",
+    "where": "US"
+   },
+   {
+    "name": "Principal Contractor (statutory CDM 2015 duty-holder)",
+    "where": "UK"
+   }
+  ],
+  "oneLine": "The firm contracted to build the project. Runs the site, the programme, the subcontractors and the commercial position.",
+  "employedBy": "Construction company, contracted to the client",
+  "leadsAt": "RIBA 5–6 (from 4 under design and build)",
+  "withRevizto": "Coordination owner",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "n",
+   "c",
+   "l",
+   "l",
+   "n"
+  ],
+  "stageNotes": {
+   "4": "Traditional: tenders, signs the Building Contract, then coordinates specialist subcontractor design. Design and build or ECI: appointed earlier and may lead Stage 4.",
+   "5": "Leads construction: programme, site logistics, subcontractor coordination, site queries (RFIs), quality inspection and commissioning.",
+   "6": "Leads handover and defects rectification, compiles handover information, and closes out the Building Contract with the contract administrator."
+  },
+  "accountable": [
+   "Delivering the works to contract scope, time and cost",
+   "Construction programme and sequencing across all trades",
+   "Procuring and managing subcontractors and their packages",
+   "Site health and safety management and subcontractor H&S coordination",
+   "Quality management, hold points and inspection records",
+   "Variations, claims and progress payment applications",
+   "Handover information and defects close-out"
+  ],
+  "pressures": [
+   "Programme slip from late or unresolved design information",
+   "Margin risk from variations and building to superseded drawings",
+   "Coordinating many subcontractors working in the same space",
+   "Rework found late, at install or at handover",
+   "Evidencing quality and completion to the client and the certifier"
+  ],
+  "deliverables": [
+   "Construction programme",
+   "Site-specific safety plan",
+   "Subcontract packages and trade coordination",
+   "Site queries / RFIs and responses log",
+   "Quality records and inspection evidence",
+   "Handover information and defects list"
+  ],
+  "quals": [
+   {
+    "name": "New Zealand Diploma in Construction (Level 6), Construction Management strand (NZQA qualification 2420)",
+    "body": "NZQA",
+    "where": "NZ",
+    "url": "https://www.nzqa.govt.nz/assets/Providers-and-partners/Registration-and-accreditation/Consistency-of-graduate-outcomes/Consistency-review-reports/INTERIM-2420-NZ-Diploma-in-Construction-L6-with-strands-consistency-review-report.pdf"
+   },
+   {
+    "name": "Professional membership (pathway to Chartered Building Professional)",
+    "body": "Building Institute Aotearoa (The New Zealand Institute of Building)",
+    "where": "NZ",
+    "url": "https://buildinginstitute.nz"
+   },
+   {
+    "name": "Chartered Member (MCIOB)",
+    "body": "Chartered Institute of Building (CIOB)",
+    "where": "Global",
+    "url": "https://www.ciob.org/membership/mciob"
+   },
+   {
+    "name": "Membership (MAIB/FAIB)",
+    "body": "Australian Institute of Building (AIB)",
+    "where": "AU",
+    "url": "https://www.aib.org.au"
+   },
+   {
+    "name": "Certified Construction Manager (CCM)",
+    "body": "Construction Management Association of America (CMAA)",
+    "where": "US",
+    "url": "https://cmaanet.org/certification/ccm"
+   },
+   {
+    "name": "Site Safe Site Safety Card (formerly Site Safe Passport). Not a legal requirement, but many principal contractors and employers require it for site access",
+    "body": "Site Safe",
+    "where": "NZ",
+    "url": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "issues",
+    "why": "One tracked register for site queries, coordination items and defects, pinned to 3D or 2D locations with site photos, filterable by tag and location."
+   },
+   {
+    "f": "clash",
+    "why": "Contractor-run clash testing on desktop to clear trade coordination before installation; clash groups sync into the issue tracker."
+   },
+   {
+    "f": "compare",
+    "why": "Compare sheet versions on desktop or tablet before releasing a package, to see what changed between revisions."
+   },
+   {
+    "f": "dashboards",
+    "why": "Workspace dashboards chart issue status by trade or zone for weekly progress and subcontractor meetings."
+   },
+   {
+    "f": "reports",
+    "why": "Scheduled PDF or XLS reports to the client team and subcontractors, including external recipients."
+   },
+   {
+    "f": "cde",
+    "why": "Link Procore RFIs and view documents from the project CDE in Revizto, so Revizto supports the contractor's document system rather than replacing it."
+   }
+  ],
+  "workflow": {
+   "name": "Weekly subcontractor coordination meeting (workflow)",
+   "steps": [
+    "Filter open issues by trade and zone",
+    "Walk each item in the federated model or on the sheet",
+    "Assign owner, due date and status in the meeting",
+    "Raise site queries to the design team where design input is needed",
+    "Issue the dashboard report to attendees after the meeting"
+   ],
+   "features": [
+    "issues",
+    "viewpoints",
+    "splitview",
+    "dashboards",
+    "reports"
+   ]
+  },
+  "new518": [
+   {
+    "f": "draft",
+    "why": "Prepare review comments privately before the meeting, then publish only agreed items as tracked issues."
+   },
+   {
+    "f": "scaledcompare",
+    "why": "Overlay drawings at different scales, such as a subcontractor shop drawing against the design sheet."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "ownrep",
+   "dm",
+   "qs",
+   "cm",
+   "mep",
+   "trade",
+   "vdc",
+   "bim",
+   "arch",
+   "eng",
+   "bc"
+  ],
+  "discovery": [
+   "Where does the site query and RFI log live, and who keeps it current?",
+   "How is it checked that subcontractors are working to the current drawing revision?",
+   "What is reported to the client each month, and how long does it take to compile?"
+  ],
+  "watchOuts": [
+   "The main contractor is an organisation, not one user. Decisions about tools usually sit with a Project Director or Digital/VDC lead; daily users are site and coordination staff.",
+   "Revizto is not the contractor's document control system or CDE. It works alongside Procore, Autodesk Construction Cloud, Asite or SharePoint, not in place of them.",
+   "Under traditional procurement the main contractor is not on the project before Stage 4, so design-stage workflows rarely involve them."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "HSWA 2015: the head contractor is a PCBU and typically takes the principal contractor role in practice (SSSP, inductions, subcontractor H&S coordination), though NZ has no identical statutory role."
+   },
+   {
+    "where": "NZ",
+    "text": "Common contract forms: NZS 3910:2023 (traditional) and NZS 3916:2025 (design and construct). NZS 3910:2023 replaced the Engineer to the Contract with a Contract Administrator and an Independent Certifier. Payment claims run under the Construction Contracts Act 2002."
+   },
+   {
+    "where": "UK",
+    "text": "CDM 2015: on projects with more than one contractor, the client must appoint a Principal Contractor to plan, manage, monitor and coordinate construction-phase health and safety."
+   },
+   {
+    "where": "US",
+    "text": "'General Contractor' is the usual term. Contractor licensing is set by each state. 'Construction Manager' can also mean a CM-at-risk or agency CM firm, a different contract model."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Built Environment Career Streams: Construction Management",
+    "ref": "https://becareerstreams-nz.pages.dev/reports/becs-construction-management.pdf"
+   },
+   {
+    "title": "Built Environment Career Streams (BECS)",
+    "ref": "https://buildinginstitute.nz/resource/file/27"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "Working with other businesses (also called overlapping duties), WorkSafe New Zealand position statement",
+    "ref": "https://www.worksafe.govt.nz/laws-and-regulations/operational-policy-framework/worksafe-positions/overlapping-duties-position/"
+   },
+   {
+    "title": "New standards to complement the conditions of contract range for construction, Standards New Zealand (6 November 2025)",
+    "ref": "https://www.standards.govt.nz/news-and-updates/new-standards-to-complement-the-conditions-of-contract-range-for-construction"
+   },
+   {
+    "title": "BEP Addendum - Digital Coordination Framework, Revizto SA",
+    "ref": "https://help.revizto.com/hc/en-us/article_attachments/17021307319567"
+   },
+   {
+    "title": "Site Safe: Site Safety Card (checked 2026-10-19)",
+    "ref": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   },
+   {
+    "title": "HSE: Principal contractors under CDM 2015",
+    "ref": "https://www.hse.gov.uk/construction/cdm/2015/principal-contractors.htm"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "Revizto Help Centre: Managing CDE integrations",
+    "ref": "https://help.revizto.com/hc/en-us/articles/4415779193871-Managing-CDE-integrations"
+   },
+   {
+    "title": "Revizto Help Centre: Chart and dashboard based reports",
+    "ref": "https://help.revizto.com/hc/en-us/articles/4410235485199-Managing-chart-and-dashboard-based-reports"
+   },
+   {
+    "title": "Revizto 5.18 release blog",
+    "ref": "https://revizto.com/resources/blog/draft-first-decide-later-revizto-5-18"
+   }
+  ]
+ },
+ {
+  "id": "cm",
+  "name": "Construction Manager / Site Manager",
+  "group": "build",
+  "aliases": [
+   {
+    "name": "Site Manager",
+    "where": "NZ"
+   },
+   {
+    "name": "Site Manager",
+    "where": "UK"
+   },
+   {
+    "name": "Site Manager",
+    "where": "AU"
+   },
+   {
+    "name": "Superintendent",
+    "where": "US"
+   },
+   {
+    "name": "Foreman (more junior, trade-level coordination)",
+    "where": "NZ"
+   },
+   {
+    "name": "Construction Manager",
+    "where": "UK"
+   }
+  ],
+  "oneLine": "Runs the site day to day: trades, safety, quality, sequencing and progress against programme.",
+  "employedBy": "Main contractor (or a specialist contractor)",
+  "leadsAt": "RIBA 5",
+  "withRevizto": "Field user",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "n",
+   "c",
+   "l",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "4": "Joins once the contract is let or in pre-construction: buildability input, site logistics and the construction sequence.",
+   "5": "Leads site operations: inductions, toolbox talks, daily coordination, inspections, hold points and the site diary.",
+   "6": "Runs defects rectification and site close-out while the project manager closes the contract."
+  },
+  "accountable": [
+   "Daily site operations and trade sequencing",
+   "Site health and safety: inductions, permits to work, site inspections",
+   "Quality checks, hold points and inspection readiness",
+   "Making sure trades work to the current drawing revision",
+   "Progress tracking against the construction programme",
+   "Site diary and daily records",
+   "Defects lists and rectification"
+  ],
+  "pressures": [
+   "Trades building to superseded information",
+   "Interface clashes found at install between trades",
+   "Unanswered site queries holding up work fronts",
+   "Keeping records current while running the site",
+   "No or poor connectivity in basements and plant rooms"
+  ],
+  "deliverables": [
+   "Daily coordination and lookahead plan",
+   "Site diary and progress records",
+   "Site observations and non-conformances",
+   "Inspection and hold point records",
+   "Defects list"
+  ],
+  "quals": [
+   {
+    "name": "New Zealand Diploma in Construction (Level 6), Construction Management strand (NZQA qualification 2420)",
+    "body": "NZQA",
+    "where": "NZ",
+    "url": "https://www.nzqa.govt.nz/assets/Providers-and-partners/Registration-and-accreditation/Consistency-of-graduate-outcomes/Consistency-review-reports/INTERIM-2420-NZ-Diploma-in-Construction-L6-with-strands-consistency-review-report.pdf"
+   },
+   {
+    "name": "Licensed Building Practitioner (LBP), Site licence class; restricted building work applies to residential buildings",
+    "body": "Building Practitioners Board (MBIE)",
+    "where": "NZ",
+    "url": "https://www.lbp.govt.nz/become-an-lbp/licensing-classes/"
+   },
+   {
+    "name": "Site Safe Site Safety Card (formerly Site Safe Passport). Not a legal requirement, but many principal contractors and employers require it for site access",
+    "body": "Site Safe",
+    "where": "NZ",
+    "url": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   },
+   {
+    "name": "ConstructSafe Foundation Health & Safety Assessment (supervisor and specialist assessments also available)",
+    "body": "CHASNZ",
+    "where": "NZ",
+    "url": "https://chasnz.org/constructsafe"
+   },
+   {
+    "name": "Site Management Safety Training Scheme (SMSTS), five-year certificate",
+    "body": "CITB",
+    "where": "UK",
+    "url": "https://www.citb.co.uk"
+   },
+   {
+    "name": "OSHA Outreach 10-hour or 30-hour Construction card (a completion card, not a certification; some states and employers require it)",
+    "body": "US Department of Labor, OSHA",
+    "where": "US",
+    "url": "https://www.osha.gov/training/outreach"
+   },
+   {
+    "name": "General Construction Induction Card (White Card)",
+    "body": "State WHS regulators, e.g. SafeWork NSW",
+    "where": "AU",
+    "url": "https://www.safework.nsw.gov.au/licences-and-registrations/white-cards"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "issues",
+    "why": "Log observations, non-conformances and defects on site against model or sheet locations, with photos, in any Revizto app including Revizto Site."
+   },
+   {
+    "f": "sheets",
+    "why": "Open current sheets and markups on site in the mobile apps to brief trades from the published set."
+   },
+   {
+    "f": "fielddownload",
+    "why": "Download projects to Revizto Site to keep working in areas with no connection."
+   },
+   {
+    "f": "splitview",
+    "why": "Sheet and 3D model side by side, with a location indicator, to orient on site."
+   },
+   {
+    "f": "stamps",
+    "why": "Raise consistent, pre-categorised defects from stamp templates."
+   },
+   {
+    "f": "qr",
+    "why": "QR codes on rooms or objects open the linked issue or object in the mobile apps."
+   }
+  ],
+  "workflow": {
+   "name": "Site walk and defect capture (workflow)",
+   "steps": [
+    "Download the project to the device before the walk",
+    "Raise issues or stamps at each location with photos",
+    "Assign to the responsible subcontractor with a due date",
+    "Subcontractor fixes and attaches completion evidence",
+    "Site manager verifies on site and closes"
+   ],
+   "features": [
+    "fielddownload",
+    "issues",
+    "stamps",
+    "sheets"
+   ]
+  },
+  "new518": [
+   {
+    "f": "markupcopy",
+    "why": "Copy a markup between sheets, for example the same note across repeated floor plates."
+   },
+   {
+    "f": "nav2d",
+    "why": "Redesigned 2D navigation: issues filtered on the sheet, with pins and markups visible together."
+   }
+  ],
+  "worksWith": [
+   "gc",
+   "trade",
+   "mep",
+   "qs",
+   "bc",
+   "eng",
+   "arch",
+   "vdc"
+  ],
+  "discovery": [
+   "How are site walks recorded, and how long until the record reaches the subcontractor?",
+   "How is a trade confirmed to be on the current revision before they start?",
+   "Where is connectivity lost on site, and what do people do then?"
+  ],
+  "watchOuts": [
+   "Not the same person as the contractor's project manager. The site manager is the field user; the PM or Project Director usually approves spend.",
+   "Revizto doesn't document push notifications, voice-to-text or GPS-based sheet selection, so don't plan site processes around them.",
+   "Revizto AR is a visual aid in Revizto Site, not a precise set-out or inspection tool."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "On residential restricted building work, an LBP must carry out or supervise the work and provide a Record of Work. The LBP Site licence covers coordination, oversight and management of building work; it does not let the holder supervise restricted building work or issue a Record of Work."
+   },
+   {
+    "where": "NZ",
+    "text": "Site Safe's Site Safety Card replaced the Site Safe Passport. No law mandates it, but many principal contractors and employers require it for site access."
+   },
+   {
+    "where": "UK",
+    "text": "CDM 2015 construction-phase duties sit with the Principal Contractor, usually carried out on site by the site manager. SMSTS is the common site-manager safety course."
+   },
+   {
+    "where": "US",
+    "text": "'Superintendent' is the usual title for the site lead. OSHA 30 is common for supervisors but is a completion card, not a certification."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Built Environment Career Streams: Construction Management",
+    "ref": "https://becareerstreams-nz.pages.dev/reports/becs-construction-management.pdf"
+   },
+   {
+    "title": "Built Environment Career Streams (BECS)",
+    "ref": "https://buildinginstitute.nz/resource/file/27"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "Working with other businesses (also called overlapping duties), WorkSafe New Zealand position statement",
+    "ref": "https://www.worksafe.govt.nz/laws-and-regulations/operational-policy-framework/worksafe-positions/overlapping-duties-position/"
+   },
+   {
+    "title": "Building Act 2004 (2004 No 72), New Zealand Legislation, Parliamentary Counsel Office",
+    "ref": "https://www.legislation.govt.nz/act/public/2004/72/en/latest"
+   },
+   {
+    "title": "BEP Addendum - Digital Coordination Framework, Revizto SA",
+    "ref": "https://help.revizto.com/hc/en-us/article_attachments/17021307319567"
+   },
+   {
+    "title": "Site Safe: Site Safety Card (checked 2026-10-19)",
+    "ref": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   },
+   {
+    "title": "HSE: Principal contractors under CDM 2015",
+    "ref": "https://www.hse.gov.uk/construction/cdm/2015/principal-contractors.htm"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "Revizto Help Centre: Revizto mobile apps",
+    "ref": "https://help.revizto.com/hc/en-us/articles/13338537854479-Revizto-mobile-apps"
+   },
+   {
+    "title": "Revizto Help Centre: Revizto AR with Revizto Site",
+    "ref": "https://help.revizto.com/hc/en-us/articles/11035718281999-Revizto-AR-with-Revizto-Site"
+   },
+   {
+    "title": "Revizto Help Centre: Generating QR codes",
+    "ref": "https://help.revizto.com/hc/en-us/articles/10450205127311-Generating-QR-codes"
+   },
+   {
+    "title": "Revizto 5.18 release blog",
+    "ref": "https://revizto.com/resources/blog/draft-first-decide-later-revizto-5-18"
+   }
+  ]
+ },
+ {
+  "id": "mep",
+  "name": "MEP / Trade Coordinator",
+  "group": "build",
+  "aliases": [
+   {
+    "name": "Services Coordinator",
+    "where": "NZ"
+   },
+   {
+    "name": "Building Services Coordinator",
+    "where": "UK"
+   },
+   {
+    "name": "Services Coordinator",
+    "where": "AU"
+   },
+   {
+    "name": "MEP Coordinator / Detailer",
+    "where": "US"
+   },
+   {
+    "name": "VDC Coordinator (MEP)",
+    "where": "US"
+   }
+  ],
+  "oneLine": "Coordinates mechanical, electrical, plumbing and fire models between trades until they are clash-free and ready for fabrication.",
+  "employedBy": "MEP subcontractor or main contractor; sometimes an MEP consultant",
+  "leadsAt": "RIBA 4–5",
+  "withRevizto": "Daily power user",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "n",
+   "l",
+   "l",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "4": "Leads trade model coordination of specialist subcontractor design. Under ECI or design-assist, starts at Stage 3.",
+   "5": "Keeps coordination ahead of installation: fabrication-ready models, resolving site queries, and updating models for change.",
+   "6": "Contributes as-built model updates and asset information for handover."
+  },
+  "accountable": [
+   "Trade model coordination across mechanical, electrical, plumbing and fire services",
+   "Clash tests, clash grouping and resolution tracking",
+   "Coordinated, fabrication-ready trade models (LOD 350 is typical for coordination)",
+   "Clearance and access zones for installation and maintenance",
+   "Penetration and builder's work coordination with structure",
+   "Coordination meeting actions and close-out",
+   "Model updates for change and as-built"
+  ],
+  "pressures": [
+   "Late or changing design information feeding the trade models",
+   "Noisy clash results that hide the clashes that matter",
+   "Fabrication deadlines that need sign-off before coordination is finished",
+   "Trades not acting on issues that only describe the problem",
+   "Version control across many trade models"
+  ],
+  "deliverables": [
+   "Coordinated trade models",
+   "Clash test set and clash matrix",
+   "Coordination issues with measured resolutions",
+   "Penetration and builder's work set",
+   "Fabrication and shop drawing models",
+   "Coordination status reports"
+  ],
+  "quals": [
+   {
+    "name": "Autodesk Certified Professional in Revit for Mechanical Design",
+    "body": "Autodesk",
+    "where": "Global",
+    "url": "https://www.autodesk.com/certification/all-certifications/revit-mechanical-design-professional"
+   },
+   {
+    "name": "Professional Certification (openBIM)",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://www.buildingsmart.org"
+   },
+   {
+    "name": "Membership (building services engineering)",
+    "body": "CIBSE",
+    "where": "UK",
+    "url": "https://www.cibse.org"
+   },
+   {
+    "name": "Membership (HVAC&R)",
+    "body": "ASHRAE",
+    "where": "US",
+    "url": "https://www.ashrae.org"
+   },
+   {
+    "name": "Site Safe Site Safety Card (formerly Site Safe Passport). Not a legal requirement, but many principal contractors and employers require it for site access",
+    "body": "Site Safe",
+    "where": "NZ",
+    "url": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "clash",
+    "why": "Run, group and approve clash tests by system, synced to the issue tracker."
+   },
+   {
+    "f": "searchsets",
+    "why": "Property-based search sets by system classification drive meaningful clash tests and views. Navisworks search sets can be imported."
+   },
+   {
+    "f": "scheduler",
+    "why": "Schedule publishing and clash runs so results are current for each coordination meeting."
+   },
+   {
+    "f": "switchback",
+    "why": "Send the issue view back to Revit or other authoring tools to fix at source."
+   },
+   {
+    "f": "plugins",
+    "why": "Publish trade models from Revit, Navisworks, AutoCAD or Fabrication CADmep into one federated model."
+   },
+   {
+    "f": "measure",
+    "why": "Measure clearances and add the required move to the issue, so the trade can act without re-measuring."
+   }
+  ],
+  "workflow": {
+   "name": "Clash-to-resolution cycle (workflow)",
+   "steps": [
+    "Publish updated trade models on schedule",
+    "Run clash tests by system and zone",
+    "Group, triage and approve clash groups into issues",
+    "Measure and state the resolution in each issue",
+    "Trade fixes in the authoring tool via Switchback",
+    "Re-run and close resolved groups"
+   ],
+   "features": [
+    "plugins",
+    "scheduler",
+    "clash",
+    "searchsets",
+    "measure",
+    "switchback"
+   ]
+  },
+  "new518": [
+   {
+    "f": "csvprops",
+    "why": "Bulk-update custom properties, such as coordination status per element, outside Revizto and re-import them without changing source files. Beta."
+   },
+   {
+    "f": "perf518",
+    "why": "Revizto states complex models load four times faster than in 5.17, which matters for large federated MEP models."
+   }
+  ],
+  "worksWith": [
+   "gc",
+   "trade",
+   "vdc",
+   "bim",
+   "eng",
+   "dm",
+   "cm",
+   "im"
+  ],
+  "discovery": [
+   "How are clash tests set up: by category or by system?",
+   "How long between finding a clash and the trade fixing it in their model?",
+   "When does a zone count as coordinated enough to release for fabrication?"
+  ],
+  "watchOuts": [
+   "Not the same as the consultant BIM Manager. This role sits on the contractor side and is measured on fabrication and install dates.",
+   "Clash automation runs on desktop only, so plan clash work there rather than on a tablet or in Revizto Site.",
+   "Revizto supports a Navisworks workflow too, so an existing Navisworks process does not have to be replaced."
+  ],
+  "jurisdiction": [
+   {
+    "where": "UK",
+    "text": "ISO 19650 and the UK BIM Framework set information requirements. The coordinator usually works for an appointed party (the trade) under the lead appointed party."
+   },
+   {
+    "where": "US",
+    "text": "MEP coordination is often run by the GC's VDC team, with trade detailers producing fabrication models (BIMForum LOD Specification is the common reference)."
+   }
+  ],
+  "sources": [
+   {
+    "title": "BEP Addendum - Digital Coordination Framework, Revizto SA",
+    "ref": "https://help.revizto.com/hc/en-us/article_attachments/17021307319567"
+   },
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "Revizto: Collaborative clash automation",
+    "ref": "https://revizto.com/product/collaborative-clash-automation"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "Revizto Help Centre: Managing search sets",
+    "ref": "https://help.revizto.com/hc/en-us/articles/4408527077007-Managing-search-sets"
+   },
+   {
+    "title": "Revizto Help Centre: Revizto scheduler",
+    "ref": "https://help.revizto.com/hc/en-us/articles/10932191616143-Revizto-scheduler"
+   },
+   {
+    "title": "Revizto Help Centre: Switchback",
+    "ref": "https://help.revizto.com/hc/en-us/articles/4402131772559-Switchback-for-design-review"
+   },
+   {
+    "title": "Revizto 5.18 release blog",
+    "ref": "https://revizto.com/resources/blog/draft-first-decide-later-revizto-5-18"
+   }
+  ]
+ },
+ {
+  "id": "trade",
+  "name": "Trade Partner / Subcontractor",
+  "group": "build",
+  "aliases": [
+   {
+    "name": "Subcontractor",
+    "where": "NZ"
+   },
+   {
+    "name": "Specialist Subcontractor",
+    "where": "UK"
+   },
+   {
+    "name": "Subcontractor",
+    "where": "AU"
+   },
+   {
+    "name": "Trade Contractor",
+    "where": "US"
+   },
+   {
+    "name": "Trade Partner",
+    "where": "NZ"
+   }
+  ],
+  "oneLine": "Specialist firm that designs, supplies or installs one package of work under the main contractor.",
+  "employedBy": "Specialist trade firm, subcontracted to the main contractor",
+  "leadsAt": "RIBA 5",
+  "withRevizto": "Field user, issue responder",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "n",
+   "c",
+   "l",
+   "c",
+   "n"
+  ],
+  "stageNotes": {
+   "4": "Specialist design, shop drawings and coordination for performance-specified packages such as MEP or façade. Under ECI or design-assist, may start at Stage 3.",
+   "5": "Leads installation of its package: set-out, install, self-checks, hold points and responding to assigned issues.",
+   "6": "Rectifies defects, commissions its systems, and provides warranties, producer statements (NZ) and O&M information."
+  },
+  "accountable": [
+   "Installing the package to drawings, specification and programme",
+   "Coordinating interfaces with adjacent trades",
+   "Specialist design and shop drawings where the package is performance-specified",
+   "Own workers' health and safety and compliance with site rules",
+   "Quality self-checks and calling hold points",
+   "Responding to and closing assigned issues and defects",
+   "Licensed-trade sign-off and handover documents"
+  ],
+  "pressures": [
+   "Getting spatial context for a problem before arriving on site",
+   "Working to superseded information",
+   "Disputes over who caused a clash or defect",
+   "Evidencing completed work for payment claims",
+   "Thin margins: rework comes straight off the bottom line"
+  ],
+  "deliverables": [
+   "Shop drawings and trade models",
+   "Installed and commissioned works",
+   "Completion and inspection evidence",
+   "Producer statements (NZ, e.g. PS3) and licensed-trade certificates",
+   "O&M information and warranties"
+  ],
+  "quals": [
+   {
+    "name": "Licensed Building Practitioner (LBP), trade classes such as Carpentry, Roofing, Foundations",
+    "body": "Building Practitioners Board (MBIE)",
+    "where": "NZ",
+    "url": "https://www.lbp.govt.nz/become-an-lbp/licensing-classes/"
+   },
+   {
+    "name": "Registered and licensed Electrician",
+    "body": "Electrical Workers Registration Board (EWRB)",
+    "where": "NZ",
+    "url": "https://www.ewrb.govt.nz"
+   },
+   {
+    "name": "Registered or Certifying Plumber, Gasfitter or Drainlayer",
+    "body": "Plumbers, Gasfitters and Drainlayers Board (PGDB)",
+    "where": "NZ",
+    "url": "https://www.pgdb.co.nz"
+   },
+   {
+    "name": "Site Safe Site Safety Card (formerly Site Safe Passport). Not a legal requirement, but many principal contractors and employers require it for site access",
+    "body": "Site Safe",
+    "where": "NZ",
+    "url": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   },
+   {
+    "name": "ConstructSafe Foundation Health & Safety Assessment (supervisor and specialist assessments also available)",
+    "body": "CHASNZ",
+    "where": "NZ",
+    "url": "https://chasnz.org/constructsafe"
+   },
+   {
+    "name": "CSCS card (card type depends on qualification; PQP card for CIOB members)",
+    "body": "CSCS",
+    "where": "UK",
+    "url": "https://www.cscs.uk.com"
+   },
+   {
+    "name": "General Construction Induction Card (White Card)",
+    "body": "State WHS regulators, e.g. SafeWork NSW",
+    "where": "AU",
+    "url": "https://www.safework.nsw.gov.au/licences-and-registrations/white-cards"
+   },
+   {
+    "name": "OSHA Outreach 10-hour or 30-hour Construction card (a completion card, not a certification; some states and employers require it)",
+    "body": "US Department of Labor, OSHA",
+    "where": "US",
+    "url": "https://www.osha.gov/training/outreach"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "issues",
+    "why": "Receive assigned issues with location, photos and markups; respond and attach completion photos from any Revizto app, including Revizto Site."
+   },
+   {
+    "f": "viewpoints",
+    "why": "Open a shared viewpoint to see the problem in 3D before going to site."
+   },
+   {
+    "f": "sheets",
+    "why": "View current sheets and markups for the package on a phone or tablet."
+   },
+   {
+    "f": "ar",
+    "why": "Overlay the model on site through the phone camera to visualise what goes where."
+   },
+   {
+    "f": "fielddownload",
+    "why": "Work offline in Revizto Site in plant rooms and basements."
+   }
+  ],
+  "workflow": {
+   "name": "Respond to an assigned issue (workflow)",
+   "steps": [
+    "Receive the issue by email notification",
+    "Open the location, viewpoint and markups",
+    "Fix on site or in the trade model",
+    "Attach completion photos and change the status",
+    "Main contractor verifies and closes"
+   ],
+   "features": [
+    "notifications",
+    "issues",
+    "viewpoints",
+    "sheets"
+   ]
+  },
+  "new518": [
+   {
+    "f": "draft",
+    "why": "Draft issues privately, then publish only what is ready to the main contractor."
+   },
+   {
+    "f": "titleblock",
+    "why": "Sheet numbers and revisions match the Revit title block, so trades can see they have the right revision."
+   }
+  ],
+  "worksWith": [
+   "gc",
+   "cm",
+   "mep",
+   "vdc",
+   "eng",
+   "bc"
+  ],
+  "discovery": [
+   "How does the main contractor send coordination issues and defects to the trade?",
+   "How is a completed and inspected work area proven when a payment claim is disputed?",
+   "Who in the trade firm models or details, and who is only on the tools?"
+  ],
+  "watchOuts": [
+   "Many trade users are invited into a project by the main contractor rather than holding their own licences. Large MEP trades are the exception.",
+   "Most trade users work on phones. Clash automation and compare sheets are not in Revizto Site, and Revizto documents Draft Mode for desktop and tablet only.",
+   "'Trade partner' covers firms from a two-person crew to a national MEP contractor. Establish size and modelling capability early."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Restricted building work on residential buildings must be done or supervised by an LBP. Electrical work is regulated by the EWRB; plumbing, gasfitting and drainlaying by the PGDB."
+   },
+   {
+    "where": "NZ",
+    "text": "Site Safe's Site Safety Card (formerly Passport) is not legally mandatory, but many principal contractors require it. Installers often provide PS3 construction producer statements, which BCAs routinely request."
+   },
+   {
+    "where": "UK",
+    "text": "CSCS cards are widely required for site access by UK contractors. Under CDM 2015, each contractor plans and manages its own work and cooperates with the Principal Contractor."
+   },
+   {
+    "where": "AU",
+    "text": "A General Construction Induction (White Card) is required for construction work. Trade licensing varies by state."
+   },
+   {
+    "where": "US",
+    "text": "Trade licensing (electrical, plumbing, mechanical) is set by states and sometimes cities. OSHA 10 or 30 cards are common but are not certifications."
+   }
+  ],
+  "sources": [
+   {
+    "title": "RIBA Plan of Work, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/work/insights-and-resources/riba-plan-of-work/"
+   },
+   {
+    "title": "Working with other businesses (also called overlapping duties), WorkSafe New Zealand position statement",
+    "ref": "https://www.worksafe.govt.nz/laws-and-regulations/operational-policy-framework/worksafe-positions/overlapping-duties-position/"
+   },
+   {
+    "title": "Building Act 2004 (2004 No 72), New Zealand Legislation, Parliamentary Counsel Office",
+    "ref": "https://www.legislation.govt.nz/act/public/2004/72/en/latest"
+   },
+   {
+    "title": "BEP Addendum - Digital Coordination Framework, Revizto SA",
+    "ref": "https://help.revizto.com/hc/en-us/article_attachments/17021307319567"
+   },
+   {
+    "title": "Site Safe: Site Safety Card (checked 2026-10-19)",
+    "ref": "https://www.sitesafe.org.nz/training/site-safety-card/"
+   },
+   {
+    "title": "PGDB",
+    "ref": "https://www.pgdb.co.nz"
+   },
+   {
+    "title": "EWRB",
+    "ref": "https://www.ewrb.govt.nz"
+   },
+   {
+    "title": "LBP scheme",
+    "ref": "https://www.lbp.govt.nz"
+   },
+   {
+    "title": "HSE: Principal contractors under CDM 2015",
+    "ref": "https://www.hse.gov.uk/construction/cdm/2015/principal-contractors.htm"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "Revizto Help Centre: Revizto mobile apps",
+    "ref": "https://help.revizto.com/hc/en-us/articles/13338537854479-Revizto-mobile-apps"
+   },
+   {
+    "title": "Revizto Help Centre: Revizto AR with Revizto Site",
+    "ref": "https://help.revizto.com/hc/en-us/articles/11035718281999-Revizto-AR-with-Revizto-Site"
+   },
+   {
+    "title": "Revizto 5.18 release blog",
+    "ref": "https://revizto.com/resources/blog/draft-first-decide-later-revizto-5-18"
+   }
+  ]
+ },
+ {
+  "id": "bc",
+  "name": "Building Control Officer / Building Surveyor",
+  "group": "operate",
+  "aliases": [
+   {
+    "name": "Building Control Officer (BCO)",
+    "where": "NZ"
+   },
+   {
+    "name": "Registered Building Inspector",
+    "where": "UK (England and Wales)"
+   },
+   {
+    "name": "Building Surveyor / Building Certifier",
+    "where": "AU"
+   },
+   {
+    "name": "Building Official / Plans Examiner / Building Inspector",
+    "where": "US"
+   }
+  ],
+  "oneLine": "The regulator. Checks building work against the building code: assesses applications, inspects work and certifies completion.",
+  "employedBy": "Council or local authority, national regulator, or private certifier",
+  "leadsAt": "Regulates at RIBA 4–6 (consent, inspection, sign-off)",
+  "withRevizto": "Rarely hands-on",
+  "stages": [
+   "n",
+   "n",
+   "n",
+   "a",
+   "a",
+   "a",
+   "a",
+   "n"
+  ],
+  "stageNotes": {
+   "3": "Pre-application meetings on complex or non-standard designs, such as fire strategy or alternative solutions.",
+   "4": "Assesses the building application against the code. Issues information requests, then grants approval with conditions and inspections.",
+   "5": "Carries out statutory inspections at agreed hold points. Can stop or require correction of non-compliant work.",
+   "6": "Reviews completion evidence and issues the completion certificate. Under design and build, staged approvals often run through Stages 4–6."
+  },
+  "accountable": [
+   "Independent assessment of compliance with the building code",
+   "Building approvals and their conditions",
+   "Statutory inspections",
+   "Completion certification",
+   "Enforcement of non-compliant work",
+   "Decision records that stand up to legal challenge"
+  ],
+  "pressures": [
+   "Statutory decision timeframes",
+   "Incomplete or inconsistent applications",
+   "Personal and organisational liability",
+   "Workload and staff shortages",
+   "Code changes and alternative solutions needing judgement"
+  ],
+  "deliverables": [
+   "Information requests",
+   "Building approval with conditions",
+   "Inspection records and notices",
+   "Completion certificate",
+   "Enforcement notices where needed"
+  ],
+  "quals": [
+   {
+    "name": "Technical qualification required under regulation 18 (e.g. NZ Diploma in Building Surveying, Level 6), plus BCA competency assessment",
+    "body": "MBIE (BCA accreditation regulations)",
+    "where": "NZ",
+    "url": "https://www.building.govt.nz/building-officials/bca-accreditation/detailed-regulatory-guidance/18-appropriate-technical-qualifications"
+   },
+   {
+    "name": "Membership",
+    "body": "Building Officials Institute of New Zealand (BOINZ)",
+    "where": "NZ",
+    "url": "https://www.boinz.org.nz"
+   },
+   {
+    "name": "Registered Building Inspector (classes 1–4)",
+    "body": "Building Safety Regulator",
+    "where": "UK",
+    "url": "https://www.gov.uk/guidance/registered-building-inspectors"
+   },
+   {
+    "name": "RBI competency assessment (one of the approved schemes)",
+    "body": "Chartered Association of Building Engineers (CABE)",
+    "where": "UK",
+    "url": "https://cbuilde.com"
+   },
+   {
+    "name": "National Accreditation Scheme",
+    "body": "Australian Institute of Building Surveyors (AIBS)",
+    "where": "AU",
+    "url": "https://www.aibs.com.au"
+   },
+   {
+    "name": "Certifications for building officials, inspectors and plans examiners",
+    "body": "International Code Council (ICC)",
+    "where": "US",
+    "url": "https://www.iccsafe.org/professional-development/certifications-and-testing/credentialing/"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "issues",
+    "why": "Project teams can log approval conditions and inspection hold points as issues. The officer sees the outputs, not the tool."
+   },
+   {
+    "f": "workflows",
+    "why": "A custom issue type with its own statuses can mirror the approval and inspection sequence the team must clear."
+   },
+   {
+    "f": "reports",
+    "why": "PDF with issues gives the team a clean record of responses and evidence to submit."
+   },
+   {
+    "f": "compare",
+    "why": "Designers compare sheet versions to confirm a re-submission addresses the officer's earlier information request."
+   },
+   {
+    "f": "viewpoints",
+    "why": "Saved viewpoints and sections help explain complex fire separations or egress routes in pre-application meetings."
+   }
+  ],
+  "workflow": {
+   "name": "Approval conditions and hold points (project-team workflow)",
+   "steps": [
+    "Create an issue type for approval conditions and inspection hold points",
+    "Tag each item by level, zone or room",
+    "Attach the evidence: photos, producer statements, test results",
+    "Export a PDF report with issues for the submission",
+    "Close each item when the regulator accepts it"
+   ],
+   "features": [
+    "workflows",
+    "issues",
+    "reports"
+   ]
+  },
+  "new518": [
+   {
+    "f": "scaledcompare",
+    "why": "Designers can overlay re-issued drawings at a different scale when checking changes against the approved set."
+   }
+  ],
+  "worksWith": [
+   "arch",
+   "eng",
+   "dm",
+   "gc",
+   "cm",
+   "owner",
+   "fm"
+  ],
+  "discovery": [
+   "(For project teams) How are consent conditions and inspection hold points tracked?",
+   "(For project teams) Where do the regulator's information requests land, and who answers them?",
+   "(For regulators) What makes a submission easy to assess first time?"
+  ],
+  "watchOuts": [
+   "Regulators run their own consenting and inspection systems and rarely work in a project's tools.",
+   "No source supports Revizto records satisfying regulatory evidence requirements. Don't rely on them for that without the regulator's agreement.",
+   "Planning (land use and resource consent) is a different profession and process from building control."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Building consent authorities (BCAs) are accredited by IANZ (appointed by MBIE) and registered by MBIE. They grant consents, inspect, and issue the Code Compliance Certificate (CCC)."
+   },
+   {
+    "where": "NZ",
+    "text": "The BCA has 20 working days to decide a consent and to issue a CCC, with the clock paused for information requests. It can issue a Notice to Fix under s164."
+   },
+   {
+    "where": "NZ",
+    "text": "The BCA issues the compliance schedule with the CCC. Resource consent under the RMA (being replaced by new planning legislation) is a separate planning process."
+   },
+   {
+    "where": "UK",
+    "text": "Since April 2024, building inspectors in England must register with the Building Safety Regulator, and in Wales with the Welsh Ministers. Higher inspector classes need an approved competency assessment."
+   },
+   {
+    "where": "AU",
+    "text": "Building surveyor registration is state-based. AIBS accreditation is recognised as a registration pathway in some states, including Victoria and Western Australia."
+   },
+   {
+    "where": "US",
+    "text": "Building officials enforce the codes their local jurisdiction adopts, often ICC I-Codes. Licensing rules vary by state."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Built Environment Career Streams: Building Compliance and Control",
+    "ref": "https://becareerstreams-nz.pages.dev/reports/becs-bldg-compliance.pdf"
+   },
+   {
+    "title": "Roles and responsibilities of BCAs and TAs, Building Performance (MBIE)",
+    "ref": "https://www.building.govt.nz/getting-started/how-the-building-system-protects-you/roles-and-responsibilities-of-councils"
+   },
+   {
+    "title": "MBIE: Regulation 18 technical qualifications",
+    "ref": "https://www.building.govt.nz/building-officials/bca-accreditation/detailed-regulatory-guidance/18-appropriate-technical-qualifications"
+   },
+   {
+    "title": "GOV.UK: Registered building inspectors",
+    "ref": "https://www.gov.uk/guidance/registered-building-inspectors"
+   },
+   {
+    "title": "Victorian BPC: building surveyor registration",
+    "ref": "https://www.bpc.vic.gov.au/building-surveyors/registration-and-renewals/surveyor-registrations"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "fm",
+  "name": "Facilities Manager",
+  "group": "operate",
+  "aliases": [
+   {
+    "name": "Facility Manager",
+    "where": "US"
+   },
+   {
+    "name": "Building Manager",
+    "where": "NZ/AU"
+   },
+   {
+    "name": "Workplace / Facilities Manager",
+    "where": "UK"
+   },
+   {
+    "name": "Estates Manager",
+    "where": "UK"
+   }
+  ],
+  "oneLine": "Keeps the building running day to day: maintenance, contractors, statutory checks, safety and occupant service.",
+  "employedBy": "Owner-occupier, property manager or FM service provider",
+  "leadsAt": "RIBA 7",
+  "withRevizto": "Field user, post-handover",
+  "stages": [
+   "a",
+   "a",
+   "n",
+   "a",
+   "a",
+   "a",
+   "c",
+   "l"
+  ],
+  "stageNotes": {
+   "0": "Feeds back what worked and failed in existing buildings.",
+   "1": "Sets maintenance, access and operating needs in the brief. A Soft Landings or Plan for Use champion helps here.",
+   "3": "Reviews plant locations, access and replacement routes.",
+   "4": "Checks maintainability and the handover information the specification asks for.",
+   "5": "Witnesses commissioning near the end of the stage, ideally with the people who will operate the systems.",
+   "6": "Takes over the building: O&M information, training, warranties and defects tracking.",
+   "7": "Runs planned and reactive maintenance, statutory checks and contractor management for the life of the building."
+  },
+  "accountable": [
+   "Planned and reactive maintenance",
+   "Statutory compliance of building systems",
+   "Contractor management and permits to work",
+   "Health and safety in the operating building",
+   "Occupant service and space",
+   "Operating budget"
+  ],
+  "pressures": [
+   "Poor or late handover information",
+   "Locating concealed services and plant",
+   "Proving statutory compliance at audit",
+   "Reactive work crowding out planned maintenance",
+   "Tight operating budgets"
+  ],
+  "deliverables": [
+   "Planned maintenance programme",
+   "Statutory compliance register",
+   "Contractor work orders and records",
+   "Defects tracking through the defects period",
+   "Operations reports to the owner"
+  ],
+  "quals": [
+   {
+    "name": "Certified Facility Manager (CFM)",
+    "body": "IFMA",
+    "where": "Global",
+    "url": "https://www.ifma.org/credentials/certified-facility-manager-cfm/"
+   },
+   {
+    "name": "Membership grades and qualifications (Award to Extended Diploma)",
+    "body": "Institute of Workplace and Facilities Management (IWFM)",
+    "where": "UK",
+    "url": "https://www.iwfm.org.uk/membership"
+   },
+   {
+    "name": "Membership",
+    "body": "Facilities Management Association of New Zealand (FMANZ)",
+    "where": "NZ",
+    "url": "https://fmanz.org"
+   },
+   {
+    "name": "Membership and professional development",
+    "body": "Facility Management Association of Australia (FMA)",
+    "where": "AU",
+    "url": "https://www.fma.com.au"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "issues",
+    "why": "Defects and maintenance items logged against a 3D or sheet location with photos, on any Revizto app."
+   },
+   {
+    "f": "qr",
+    "why": "QR stickers on plant open the object or issue in the mobile apps."
+   },
+   {
+    "f": "fielddownload",
+    "why": "Download a project to Revizto Site for plant rooms without signal."
+   },
+   {
+    "f": "sections",
+    "why": "Section plane on Site, or section box on desktop and tablet, to find services hidden in ceilings and risers."
+   },
+   {
+    "f": "ar",
+    "why": "Revizto Site AR overlays the model on the space. A visual aid, not a precise inspection tool."
+   },
+   {
+    "f": "api",
+    "why": "An integration can read issue and object data into a CMMS or CAFM, avoiding double entry."
+   }
+  ],
+  "workflow": {
+   "name": "Defects period tracking after handover",
+   "steps": [
+    "Owner keeps the as-built Revizto project and its issue history",
+    "FM logs defects on Revizto Site with photo and location",
+    "Contractor assigned; automation sets the deadline",
+    "Contractor fixes and attaches completion evidence",
+    "FM verifies on site and closes the issue",
+    "Report of open and closed defects at the end of the period"
+   ],
+   "features": [
+    "issues",
+    "automation",
+    "reports"
+   ]
+  },
+  "new518": [
+   {
+    "f": "csvprops",
+    "why": "Bulk-update custom properties, such as maintenance zone or contract, so search sets and filters reflect how FM works. Beta."
+   }
+  ],
+  "worksWith": [
+   "owner",
+   "aim",
+   "mep",
+   "gc",
+   "trade",
+   "bc"
+  ],
+  "discovery": [
+   "What was received at handover on the last building, and what was actually used?",
+   "How are concealed services found before invasive work?",
+   "Which system is the maintenance master record, and should data be pushed into it?"
+  ],
+  "watchOuts": [
+   "Revizto is not a CMMS or CAFM. It complements them during handover and the defects period.",
+   "Facilities teams can only use Revizto after handover if the owner keeps the project and licences. Confirm that early.",
+   "Asset information strategy belongs to the Asset Information Manager, not the Facilities Manager."
+  ],
+  "jurisdiction": [
+   {
+    "where": "NZ",
+    "text": "Specified systems are listed on the compliance schedule. IQPs inspect them; the owner or their agent signs the annual BWoF and displays it in the building."
+   },
+   {
+    "where": "UK",
+    "text": "Under the Regulatory Reform (Fire Safety) Order 2005, a responsible person must manage fire safety. FM often carries this on the owner's behalf."
+   },
+   {
+    "where": "AU",
+    "text": "Essential safety measures reporting is state-based, for example annual fire safety statements in NSW."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Built Environment Career Streams: Building Operations and Management",
+    "ref": "https://becareerstreams-nz.pages.dev/reports/becs-bldg-operations-and-management.pdf"
+   },
+   {
+    "title": "Managing your BWoF (for buildings with specified systems), Building Performance (MBIE)",
+    "ref": "https://www.building.govt.nz/managing-buildings/managing-your-bwof"
+   },
+   {
+    "title": "RIBA Plan of Work 2020 Overview, Royal Institute of British Architects",
+    "ref": "https://www.riba.org/media/syneeeto/2020ribaplanofworkoverviewpdf.pdf"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   },
+   {
+    "title": "IFMA CFM",
+    "ref": "https://www.ifma.org/credentials/certified-facility-manager-cfm/"
+   },
+   {
+    "title": "IWFM membership",
+    "ref": "https://www.iwfm.org.uk/membership"
+   }
+  ]
+ },
+ {
+  "id": "vibe",
+  "name": "AECO Vibe-coder / Developer",
+  "group": "ecosystem",
+  "aliases": [
+   {
+    "name": "Design Technologist / Computational Designer",
+    "where": "Global"
+   },
+   {
+    "name": "BIM or VDC Manager who codes",
+    "where": "Global"
+   },
+   {
+    "name": "Digital Practice / Innovation Lead",
+    "where": "UK/AU/NZ"
+   },
+   {
+    "name": "Citizen developer (IT governance term)",
+    "where": "Global"
+   }
+  ],
+  "oneLine": "A practitioner inside an AECO firm, not a trained developer, who uses AI coding tools and the MCP server to build their own scripts, dashboards and small apps on project data.",
+  "employedBy": "Customer firm: architect, engineer, contractor or owner, usually inside the BIM/VDC, digital practice or innovation team",
+  "leadsAt": "No stage; builds tools teams use at RIBA 3–5",
+  "withRevizto": "Builds on Revizto data (MCP and API)",
+  "stages": [
+   "n",
+   "n",
+   "a",
+   "c",
+   "c",
+   "c",
+   "a",
+   "a"
+  ],
+  "stageNotes": {
+   "2": "Prototypes tools early: model-checking scripts, property templates and simple dashboards the team will need once coordination starts.",
+   "3": "Builds and runs tools on live coordination data: issue and clash summaries, overdue lists, meeting briefs drafted by an AI tool through the MCP server.",
+   "4": "Automates checks against the level of information need (property completeness, naming) and reporting for milestone reviews.",
+   "5": "Builds field and progress views for the contractor team and connects issue data to the firm's own reporting.",
+   "6": "Scripts extraction and checks of handover data before it moves to the owner's systems.",
+   "7": "Advises the owner or FM team on reusing project tools and data in operation; rarely retained after handover."
+  },
+  "accountable": [
+   "Small internal tools that save the team time: scripts, dashboards, briefs, add-ins",
+   "Getting the right project data out of Revizto and other platforms without manual exports",
+   "Checking that AI-generated code and answers are right before the team relies on them",
+   "Keeping tools inside the firm's IT, security and data-handling rules",
+   "Documenting tools so they survive the person who built them"
+  ],
+  "pressures": [
+   "No formal development training, so testing, security and maintenance are learnt the hard way",
+   "IT and security teams wary of 'shadow' tools and personal API connections",
+   "Tools that work on one project break when data, naming or APIs change",
+   "Billable project work comes first; tool-building is squeezed into the gaps",
+   "AI answers that look confident but are wrong, with the builder accountable for them"
+  ],
+  "deliverables": [
+   "Scripts and add-ins (Python, Dynamo, Grasshopper, pyRevit)",
+   "MCP-powered prompts, briefs and agent workflows",
+   "Dashboards and reports on issue, clash and property data",
+   "Small internal web apps",
+   "Notes or a README so others can run and maintain the tool"
+  ],
+  "quals": [
+   {
+    "name": "No formal credential is typical; most are self-taught through visual scripting, then Python, then AI coding tools",
+    "body": "None",
+    "where": "Global",
+    "url": "https://www.engineering.com/?p=45175"
+   },
+   {
+    "name": "API Essentials course (free)",
+    "body": "Revizto Academy",
+    "where": "Global",
+    "url": "https://revizto.com/resources/academy"
+   },
+   {
+    "name": "PCEP – Certified Entry-Level Python Programmer, where held",
+    "body": "Python Institute (OpenEDG)",
+    "where": "Global",
+    "url": "https://pythoninstitute.org/pcep"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "mcp",
+    "why": "The fastest route in: point an MCP-capable AI tool at Revizto and ask questions of issues and clashes in plain language, with the user's own rights."
+   },
+   {
+    "f": "api",
+    "why": "When a prompt is not enough: scripts and apps read issues, clashes and object properties, registered as an OAuth app in the Developer Portal."
+   },
+   {
+    "f": "automation",
+    "why": "Check here before writing code: trigger, condition and action rules on issues may already do the job without a script."
+   },
+   {
+    "f": "powerbi",
+    "why": "First-party route to issue and clash tables for reporting; often replaces a hand-built export script."
+   },
+   {
+    "f": "dashboards",
+    "why": "Built-in charts and cross-project dashboards to check a home-made tool's numbers against."
+   },
+   {
+    "f": "stamps",
+    "why": "Consistent stamps and stamp templates make issue data queryable; ad-hoc categories make every script harder."
+   }
+  ],
+  "workflow": {
+   "name": "Workflow: an AI-drafted weekly coordination brief",
+   "steps": [
+    "Account admin enables API access and activates the Revizto MCP Server app in the Developer Portal",
+    "Vibe-coder connects their firm-approved AI tool to the MCP server",
+    "Prompts for open issues by stamp, assignee and due date across the project",
+    "Checks the counts against the project dashboard before trusting them",
+    "Saves the prompt or script so the brief can be rerun each week",
+    "Shares the brief; issue owners still act in Revizto"
+   ],
+   "features": [
+    "api",
+    "mcp",
+    "stamps",
+    "issues",
+    "dashboards"
+   ]
+  },
+  "new518": [
+   {
+    "f": "csvprops",
+    "why": "Bulk-update custom property values through a CSV round trip without touching source files: a no-code alternative to scripting property writes. Beta."
+   },
+   {
+    "f": "titleblock",
+    "why": "Sheet numbers, titles and revisions stay aligned with Revit title blocks, so the sheet data a script reads matches the drawing register."
+   }
+  ],
+  "worksWith": [
+   "bim",
+   "vdc",
+   "de",
+   "im",
+   "isv"
+  ],
+  "discovery": [
+   "What has already been built on project data, and with which tools?",
+   "Which AI tools has IT approved, and who controls API access in the Revizto account?",
+   "What would the team stop doing by hand if issue and clash data were one prompt away?",
+   "Who looks after a tool once its builder moves to the next project?"
+  ],
+  "watchOuts": [
+   "Not a software vendor. They build for their own firm; if they start selling the tool, they become the Partner persona.",
+   "Often the same person as the BIM or VDC Manager wearing a second hat.",
+   "AI-generated code is often insecure: Veracode's 2025 study found security flaws in about 45% of AI-generated code samples. Have code reviewed and signed off by IT; the MCP server does not make that unnecessary.",
+   "Integrations act with the authorising user's rights. A tool built on a power user's account can see more than the people it is shared with.",
+   "API and Power BI access depend on your Revizto plan. Check the feature card and confirm with your Revizto account team before building on them.",
+   "Revizto does not document an in-product AI assistant. The MCP server is how your own AI tools reach Revizto data."
+  ],
+  "jurisdiction": [
+   {
+    "where": "Global",
+    "text": "Andrej Karpathy coined 'vibe coding' in February 2025; in strict use it means accepting AI-written code without reviewing it. Many AECO users now use it loosely for any AI-assisted building."
+   },
+   {
+    "where": "EU/UK",
+    "text": "Issue records hold personal data (names, emails, comments). Moving them into an AI tool or a new app is processing under GDPR / UK GDPR, so the firm's data-protection rules apply."
+   },
+   {
+    "where": "NZ/AU",
+    "text": "The same applies under the NZ Privacy Act 2020 and the Australian Privacy Act 1988. Public-sector clients may also restrict which AI tools can touch project data."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Stantec: 2026 AEC trends, AI in architecture with vibe coding",
+    "ref": "https://www.stantec.com/en/ideas/topic/buildings/2026-aec-trends-part-2-ai-in-architecture-vibe-coding-real-time-analysis-data"
+   },
+   {
+    "title": "OpenSSF glossary: vibe coding",
+    "ref": "https://glossary.openssf.org/vibe-coding/"
+   },
+   {
+    "title": "engineering.com: the role of a computational designer in AEC",
+    "ref": "https://www.engineering.com/?p=45175"
+   },
+   {
+    "title": "Veracode press release: 2025 GenAI Code Security Report (30 Jul 2025)",
+    "ref": "https://www.veracode.com/press-release/ai-generated-code-poses-major-security-risks-in-nearly-half-of-all-development-tasks-veracode-research-reveals/"
+   },
+   {
+    "title": "Revizto blog: Revizto opens the data layer (23 Jul 2026)",
+    "ref": "https://revizto.com/resources/blog/new-api-endpoints-mcp-server"
+   },
+   {
+    "title": "Revizto API Terms of Use",
+    "ref": "https://revizto.com/legal/api-terms"
+   },
+   {
+    "title": "Revizto API, Revizto",
+    "ref": "https://revizto.com/product/api"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ },
+ {
+  "id": "isv",
+  "name": "Professional Software Developer (Partner)",
+  "group": "ecosystem",
+  "aliases": [
+   {
+    "name": "Integration / Partner Engineer (ISV)",
+    "where": "Global"
+   },
+   {
+    "name": "Solutions Architect (systems integrator)",
+    "where": "Global"
+   },
+   {
+    "name": "AEC technology consultant / developer",
+    "where": "Global"
+   },
+   {
+    "name": "Technology partner (vendor programme term)",
+    "where": "Global"
+   }
+  ],
+  "oneLine": "A trained software engineer at a technology vendor (ISV) or systems integrator who builds and maintains integrations, connectors and apps on the Revizto API and MCP server for many customers.",
+  "employedBy": "Software vendor (reality capture, progress tracking, data, cost or FM platforms), systems integrator or AEC technology consultancy",
+  "leadsAt": "Outside the project lifecycle; works at product and account level",
+  "withRevizto": "Integration builder, not a project user",
+  "stages": [
+   "n",
+   "a",
+   "n",
+   "n",
+   "n",
+   "n",
+   "a",
+   "n"
+  ],
+  "stageNotes": {
+   "1": "Systems integrators advise programme and digital leads on how the project's tool stack connects before appointments are made.",
+   "6": "Integrators and FM-platform vendors are engaged to move as-built and asset data from the coordination environment into the owner's systems."
+  },
+  "accountable": [
+   "Building and maintaining the integration across Revizto releases and API changes",
+   "Secure authentication and token handling for every customer that connects",
+   "Mapping Revizto issues, clashes and object properties to their own product's data model",
+   "Respecting customer permissions, data residency and the Revizto API Terms",
+   "Support, documentation and onboarding for joint customers",
+   "Deciding what to integrate next, judged by customer demand"
+  ],
+  "pressures": [
+   "Every platform has its own auth, rate limits and data model; each integration is a maintenance commitment",
+   "Customer security reviews asking about OAuth, scopes, data storage and incident handling",
+   "API coverage gaps that block the workflow the customer actually wants",
+   "Breaking changes with little notice, and no sandbox that matches production data",
+   "Proving to their own leadership that a Revizto integration wins or keeps customers"
+  ],
+  "deliverables": [
+   "Production integration or connector, with versioned releases",
+   "OAuth app registration and security documentation",
+   "Data mapping specification between Revizto and their product",
+   "Customer-facing setup guide and support process",
+   "Joint marketing or listing material where a partnership exists"
+  ],
+  "quals": [
+   {
+    "name": "Computer science or software engineering degree, or equivalent professional experience",
+    "body": "Universities and industry (ACM curricula as reference)",
+    "where": "Global",
+    "url": "https://www.acm.org/education/curricula-recommendations"
+   },
+   {
+    "name": "Autodesk Developer Network (ADN) membership, where the vendor also builds on Autodesk",
+    "body": "Autodesk",
+    "where": "Global",
+    "url": "https://aps.autodesk.com/developer/overview/autodesk-developer-network-membership"
+   },
+   {
+    "name": "buildingSMART software certification (IFC), for products that exchange IFC",
+    "body": "buildingSMART International",
+    "where": "Global",
+    "url": "https://www.buildingsmart.org/compliance/software-certification/"
+   },
+   {
+    "name": "ISO/IEC 27001 certification or a SOC 2 report (held by the organisation, not the individual); often asked for in security reviews",
+    "body": "ISO / AICPA",
+    "where": "Global",
+    "url": "https://www.iso.org/standard/27001"
+   }
+  ],
+  "reviztoFit": [
+   {
+    "f": "api",
+    "why": "The core surface: issues and clashes with history and coordinates, model and object properties, 2D and 3D metadata and user management, with apps registered in the Developer Portal over OAuth 2.0."
+   },
+   {
+    "f": "access",
+    "why": "Integrations see only what the authorising user can see, so project roles and access rights shape what a partner app returns."
+   },
+   {
+    "f": "mcp",
+    "why": "A Revizto-managed MCP server already exists; partners building AI agents can connect to it rather than wrapping the API themselves."
+   },
+   {
+    "f": "cde",
+    "why": "Revizto already ships first-party CDE connectors; know them before building an overlapping one."
+   },
+   {
+    "f": "plugins",
+    "why": "Authoring plug-ins already publish from many design tools; partners usually add value downstream of publishing, not by duplicating it."
+   },
+   {
+    "f": "import",
+    "why": "Direct import of IFC, FBX, OBJ, RVM, 12d and point clouds is an alternative path for partners whose product outputs geometry."
+   }
+  ],
+  "workflow": {
+   "name": "Workflow: shipping an OAuth integration to a joint customer",
+   "steps": [
+    "Register the app in the Developer Portal with OAuth 2.0 and a redirect URI",
+    "Customer account admin enables the app for their account",
+    "A user authorises it; the app gets only that user's rights",
+    "Read issues, clashes and object properties into the partner platform",
+    "Map Revizto IDs and coordinates to the partner's own objects",
+    "Track Developer Portal updates and retest after each Revizto release"
+   ],
+   "features": [
+    "api",
+    "access",
+    "issues",
+    "clash"
+   ]
+  },
+  "new518": [
+   {
+    "f": "titleblock",
+    "why": "Sheet numbers and revisions now match Revit title blocks, so 2D metadata read through the API lines up with the customer's drawing register."
+   },
+   {
+    "f": "csvprops",
+    "why": "Customers can now bulk-fill their own custom property values. Confirm in the developer docs whether the object properties API returns them before relying on it. Beta."
+   }
+  ],
+  "worksWith": [
+   "vibe",
+   "im",
+   "de",
+   "aim",
+   "bim"
+  ],
+  "discovery": [
+   "Which of the partner's customers are asking for the integration, and what workflow do they want to stop doing by hand?",
+   "Is the integration still on access codes, or registered in the Developer Portal with OAuth 2.0?",
+   "Which Revizto data is needed that the API does not expose today?",
+   "How are API changes tracked, and how quickly can a fix ship?"
+  ],
+  "watchOuts": [
+   "Not a project role. A partner integration reaches project teams through the tools they already use.",
+   "The Revizto API Terms let developers commercialise their own applications, but not resell the API or build a competing product. Take partnership questions to Revizto.",
+   "API coverage, write-back and roadmap dates change. Check the developer documentation before committing to them.",
+   "Older integrations used copy-pasted access codes; new integrations should use the Developer Portal and OAuth apps."
+  ],
+  "jurisdiction": [
+   {
+    "where": "Global",
+    "text": "The Revizto API Terms are governed by Swiss law, and developers must notify Revizto within 24 hours of a security incident affecting the API or its data."
+   },
+   {
+    "where": "EU/UK",
+    "text": "A partner that stores customer project data is usually a processor under GDPR / UK GDPR and needs a data processing agreement with the customer."
+   },
+   {
+    "where": "Global",
+    "text": "Comparable platforms set expectations: Autodesk runs a paid developer network (ADN), and Procore requires partner review and contracting, at least one beta customer and app validation before a Marketplace listing."
+   }
+  ],
+  "sources": [
+   {
+    "title": "Revizto Help Centre: Revizto developer portal",
+    "ref": "https://help.revizto.com/hc/en-us/articles/16924350271119-Revizto-developer-portal"
+   },
+   {
+    "title": "Revizto API Terms of Use",
+    "ref": "https://revizto.com/legal/api-terms"
+   },
+   {
+    "title": "Revizto: Integrations (partner list and partnership enquiry)",
+    "ref": "https://revizto.com/product/integrations"
+   },
+   {
+    "title": "Revizto blog: Revizto opens the data layer (23 Jul 2026)",
+    "ref": "https://revizto.com/resources/blog/new-api-endpoints-mcp-server"
+   },
+   {
+    "title": "Autodesk Developer Network membership",
+    "ref": "https://aps.autodesk.com/developer/overview/autodesk-developer-network-membership"
+   },
+   {
+    "title": "Procore developers: Marketplace requirements",
+    "ref": "https://procore.github.io/documentation/marketplace-requirements"
+   },
+   {
+    "title": "buildingSMART software certification",
+    "ref": "https://www.buildingsmart.org/compliance/software-certification/"
+   },
+   {
+    "title": "Anthropic: donating MCP and establishing the Agentic AI Foundation (9 Dec 2025)",
+    "ref": "https://www.anthropic.com/news/donating-the-model-context-protocol-and-establishing-of-the-agentic-ai-foundation"
+   },
+   {
+    "title": "Revizto feature table (features.json in this skill; each feature links its Revizto source)",
+    "ref": "features.json"
+   }
+  ]
+ }
+]

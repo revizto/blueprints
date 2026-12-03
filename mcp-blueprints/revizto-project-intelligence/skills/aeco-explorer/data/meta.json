@@ -1,0 +1,12 @@
+{
+ "dataset": "Revizto AECO Explorer",
+ "version": "2.1.0",
+ "derivedFrom": "AECO Explorer 1.3.1",
+ "reviztoRelease": "5.18 (13 Oct 2026)",
+ "checked": "2026-10-19",
+ "rechecked": "2026-11-30",
+ "personaFields": {
+  "discovery": "Questions to ask on your project",
+  "watchOuts": "Common pitfalls"
+ }
+}
