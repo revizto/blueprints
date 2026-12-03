@@ -1,0 +1,457 @@
+[
+ {
+  "term": "BIM",
+  "def": "Building information modelling: using a shared digital representation of a built asset to support design, construction and operation decisions. ISO 19650 frames it as information management, not just 3D modelling.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "VDC",
+  "def": "Virtual design and construction: contractor-led use of models, process and metrics to plan and coordinate construction before it happens. Common term in North America and APAC tier-one contractors.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://purl.stanford.edu/gg301vb3551"
+ },
+ {
+  "term": "CDE",
+  "def": "Common data environment: the agreed source of information for a project or asset, used to collect, manage and share information containers through a managed process with states and controls.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "CDE states",
+  "def": "ISO 19650 information states: Work in Progress (author only), Shared (for coordination), Published (authorised for use) and Archived (record of exchanges and superseded information).",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "BEP",
+  "def": "BIM execution plan: the delivery team's plan for how information will be managed and delivered. Pre-appointment BEP accompanies a tender; post-appointment BEP is confirmed on appointment.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68080.html"
+ },
+ {
+  "term": "EIR",
+  "def": "Exchange information requirements: the appointing party's requirements for each appointment, covering managerial, commercial and technical aspects of information delivery. Replaced the older UK 'Employer's Information Requirements'.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68080.html"
+ },
+ {
+  "term": "OIR",
+  "def": "Organisational information requirements: the information an organisation needs to meet its business and asset management objectives. Top of the ISO 19650 requirements hierarchy.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "AIR",
+  "def": "Asset information requirements: the information needed to operate and maintain a specific asset, derived from OIR. Defines what the AIM must contain.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "PIR",
+  "def": "Project information requirements: the information needed to answer the appointing party's key decisions during a project.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "MIDP",
+  "def": "Master information delivery plan: the lead appointed party's aggregation of all TIDPs, setting when each information container is delivered, by whom, against project milestones.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68080.html"
+ },
+ {
+  "term": "TIDP",
+  "def": "Task information delivery plan: one task team's schedule of the information containers it will produce, with dates and responsibilities. TIDPs roll up into the MIDP.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68080.html"
+ },
+ {
+  "term": "PIM",
+  "def": "Project information model: the information model for the delivery phase, built up through design and construction and handed over to inform the AIM.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "AIM",
+  "def": "Asset information model: the information model supporting the operational phase. Fed from the PIM at handover and maintained under ISO 19650-3.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/75109.html"
+ },
+ {
+  "term": "Appointing party",
+  "def": "ISO 19650 term for the receiver of information, typically the client or asset owner, who sets requirements and appoints the lead appointed parties.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "Lead appointed party",
+  "def": "ISO 19650 term for the party appointed directly by the appointing party that coordinates information management for its delivery team, such as a lead designer or main contractor.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "LOD",
+  "def": "Level of Development (BIMForum LOD Specification): how far a model element's geometry and information can be relied on. In older UK usage, LOD meant Level of Detail.",
+  "cat": "information",
+  "where": "US",
+  "src": "https://bimforum.org/resource/lod-level-of-development-lod-specification/"
+ },
+ {
+  "term": "LOIN",
+  "def": "Level of information need: the ISO approach to defining the quality, quantity and granularity of information needed for each purpose, replacing generic LOD tables. Specified in ISO 7817-1:2024, which replaced EN 17412-1.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/82914.html"
+ },
+ {
+  "term": "IFC",
+  "def": "Industry Foundation Classes: buildingSMART's open, vendor-neutral data schema for exchanging BIM data, published as ISO 16739-1. IFC 4.3 adds infrastructure.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://technical.buildingsmart.org/standards/ifc/"
+ },
+ {
+  "term": "BCF",
+  "def": "BIM Collaboration Format: buildingSMART open format for exchanging issues (viewpoint, comments, element references) between BIM tools without exchanging the model.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://technical.buildingsmart.org/standards/bcf/"
+ },
+ {
+  "term": "COBie",
+  "def": "Construction Operations Building information exchange: a structured, spreadsheet-based schema for handing over asset data such as equipment, spaces and warranties to operators.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.wbdg.org/bim/cobie"
+ },
+ {
+  "term": "Federated model",
+  "def": "Separate discipline models combined for viewing and coordination while each author keeps ownership of their own model.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://www.procurement.govt.nz/assets/procurement-property/documents/building-information-modelling-construction-procurement.pdf"
+ },
+ {
+  "term": "Clash detection",
+  "def": "Automated checking of models for conflicts. Hard clash: objects intersect. Soft or clearance clash: objects closer than a set tolerance. Tolerances should come from the BEP.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://www.thenbs.com/knowledge/clash-detection-in-bim"
+ },
+ {
+  "term": "Digital twin",
+  "def": "A digital representation of a physical asset connected to its real-world data so it can be monitored or analysed. Definitions vary; ask what the customer means before assuming scope.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://www.cdbb.cam.ac.uk/DFTG/GeminiPrinciples/"
+ },
+ {
+  "term": "Traditional procurement",
+  "def": "Design-bid-build: the client's design team completes the design, then contractors tender and build. Design risk stays largely with the client.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Design and build",
+  "def": "Procurement where one contractor is responsible for design and construction, often taking over (novating) the client's designers after early design stages.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "ECI",
+  "def": "Early contractor involvement: bringing the contractor in during design to advise on buildability, cost and programme, typically under a two-stage process.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "RFI",
+  "def": "A formal written query, usually from contractor to designer, seeking clarification of the contract documents. RIBA calls these Site Queries.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Submittal",
+  "def": "US term for the shop drawings, samples and manufacturers' data a contractor submits for the design team's review. Elsewhere called technical submissions or shop drawing review.",
+  "cat": "contract",
+  "where": "US",
+  "src": "https://help.aiacontracts.com/hc/en-us/articles/1500010280541"
+ },
+ {
+  "term": "Variation",
+  "def": "A change to the scope of works instructed under the contract. Term used in NZ, AU and UK contracts; the US equivalent is a change order.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Change order",
+  "def": "US term for a written instruction changing the work, contract sum or time. Equivalent to a variation elsewhere.",
+  "cat": "contract",
+  "where": "US",
+  "src": "https://help.aiacontracts.com/hc/en-us/articles/1500010280541"
+ },
+ {
+  "term": "Practical completion",
+  "def": "The point at which the works are complete apart from minor defects and can be used for their purpose. US contracts use Substantial Completion; NEC uses Completion.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Defects liability period",
+  "def": "The period after completion during which the contractor must fix defects. Contract forms use different names, such as rectification or defects notification period.",
+  "cat": "contract",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "As-builts",
+  "def": "Drawings and models updated to show what was actually constructed, delivered at completion as part of handover information.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://nzcic.co.nz/resources/guidelines/"
+ },
+ {
+  "term": "O&M manual",
+  "def": "Operation and maintenance manual: the documents explaining how to run, service and maintain building systems, handed over at completion. Part of the RIBA Building Manual.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Building Manual",
+  "def": "RIBA term for the handover package covering operation and maintenance, including the Health and Safety File and Fire Safety Information in the UK.",
+  "cat": "industry",
+  "where": "UK",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Stage Report",
+  "def": "RIBA document recording decisions made during a stage, including Design Review comments and options considered, signed off by the client.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "Building consent",
+  "def": "NZ approval from a Building Consent Authority, under the Building Act 2004, that proposed building work will comply with the Building Code.",
+  "cat": "regulatory",
+  "where": "NZ",
+  "src": "https://www.building.govt.nz/projects-and-consents/apply-for-building-consent/building-consent-process"
+ },
+ {
+  "term": "BCA",
+  "def": "Building Consent Authority: the NZ body that grants building consents, inspects work and issues CCCs. Usually, but not always, the territorial authority (council).",
+  "cat": "regulatory",
+  "where": "NZ",
+  "src": "https://www.building.govt.nz/getting-started/how-the-building-system-protects-you/roles-and-responsibilities-of-councils"
+ },
+ {
+  "term": "Producer statement",
+  "def": "NZ professional statement that design or construction complies with the Building Code. PS1 design, PS2 design review, PS3 construction, PS4 construction review. Not mandatory under the Act; BCAs commonly require them.",
+  "cat": "regulatory",
+  "where": "NZ",
+  "src": "https://www.engineeringnz.org/resources/producer-statements/"
+ },
+ {
+  "term": "CCC",
+  "def": "Code Compliance Certificate: issued by the BCA in NZ when satisfied that completed building work complies with the building consent.",
+  "cat": "regulatory",
+  "where": "NZ",
+  "src": "https://www.building.govt.nz/projects-and-consents/sign-off-and-maintenance/completing-your-project/get-the-build-signed-off"
+ },
+ {
+  "term": "Compliance schedule",
+  "def": "NZ document issued by the BCA for buildings with specified systems (such as sprinklers, lifts), setting their inspection, maintenance and reporting procedures.",
+  "cat": "regulatory",
+  "where": "NZ",
+  "src": "https://www.building.govt.nz/projects-and-consents/sign-off-and-maintenance/completing-your-project/compliance-schedules"
+ },
+ {
+  "term": "BWoF",
+  "def": "Building Warrant of Fitness: the NZ owner's annual statement that the compliance schedule's inspection, maintenance and reporting procedures have been followed. Supplied by the owner, not received at handover.",
+  "cat": "regulatory",
+  "where": "NZ",
+  "src": "https://www.building.govt.nz/managing-buildings/managing-your-bwof"
+ },
+ {
+  "term": "Golden thread",
+  "def": "UK Building Safety Act 2022 requirement (England) to keep accurate, digital, up-to-date information about a higher-risk building through design, construction and occupation.",
+  "cat": "regulatory",
+  "where": "UK",
+  "src": "https://www.gov.uk/guidance/keeping-information-about-a-higher-risk-building-the-golden-thread"
+ },
+ {
+  "term": "Higher-risk building",
+  "def": "England: during design and construction, a building at least 18 m high or with at least 7 storeys that has at least 2 residential units, or is a hospital or care home. Wales differs.",
+  "cat": "regulatory",
+  "where": "UK",
+  "src": "https://www.gov.uk/guidance/keeping-information-about-a-higher-risk-building-the-golden-thread"
+ },
+ {
+  "term": "Principal Designer",
+  "def": "UK duty-holder. Under CDM 2015 they manage pre-construction health and safety; under the Building Regulations (England, from 2023) they manage design compliance. Often the same firm, not always.",
+  "cat": "regulatory",
+  "where": "UK",
+  "src": "https://www.hse.gov.uk/construction/cdm/2015/index.htm"
+ },
+ {
+  "term": "NZS 3910",
+  "def": "NZ standard conditions of contract for building and civil engineering construction; current edition NZS 3910:2023. The 2023 edition replaced the Engineer to the Contract with a Contract Administrator (acts for the Principal) and an Independent Certifier (impartial decisions).",
+  "cat": "contract",
+  "where": "NZ",
+  "src": "https://duncancotterill.com/insights/nzs39102023-independents-day-engineer-to-the-contract-no-more"
+ },
+ {
+  "term": "RIBA Plan of Work 2020",
+  "def": "The RIBA's eight-stage (0–7) process map for briefing, designing, constructing and using buildings. Procurement neutral and not a contract document. Default stage model in this Explorer.",
+  "cat": "industry",
+  "where": "UK",
+  "src": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work"
+ },
+ {
+  "term": "NZCIC Guidelines",
+  "def": "NZ Construction Industry Council guidelines setting responsibilities and deliverables for each party across eight stages (1–8). Now hosted on Masterspec as the NZCIC Guidelines Responsibilities Schedule.",
+  "cat": "industry",
+  "where": "NZ",
+  "src": "https://nzcic.co.nz/resources/nzcic-guidelines/"
+ },
+ {
+  "term": "ISO 19650",
+  "def": "International series for managing information over the life of a built asset using BIM. Part 1 concepts, Part 2 delivery phase, Part 3 operational phase.",
+  "cat": "information",
+  "where": "Global",
+  "src": "https://www.iso.org/standard/68078.html"
+ },
+ {
+  "term": "Revizto Workspace",
+  "def": "Revizto's web application. Documented features include issues, custom workflows, Issue Workflow Automation, dashboards, reports, user and licence administration, and viewing scheduled tasks.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/16112361390735-Guide-to-accounts-licenses-and-projects"
+ },
+ {
+  "term": "Revizto Site",
+  "def": "Revizto's app for phones and tablets for field use. Documented features include issues, sheets, splitview, Revizto AR (Site only) and Download for field. No clash automation or Draft Mode.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/13338537854479-Revizto-mobile-apps"
+ },
+ {
+  "term": "Revizto 5 / Revizto V5",
+  "def": "Revizto's tablet apps: Revizto 5 on Android tablets, Revizto V5 on iPad. Support issues, stamps, Draft Mode and search sets; no clash automation and no Revizto AR.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/13338537854479-Revizto-mobile-apps"
+ },
+ {
+  "term": "Issue",
+  "def": "A tracked item in Revizto's issue tracker, linked to a 3D or 2D location, with assignee, status, attachments such as site photos, and issue or location tags.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/360002131795-Glossary"
+ },
+ {
+  "term": "Stamp",
+  "def": "A Revizto stamp template used to raise consistent, pre-categorised issues. Templates are grouped into stamp categories.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/360001575875-Creating-stamp-templates"
+ },
+ {
+  "term": "Search set",
+  "def": "A saved Revizto selection of objects by their properties, shared or personal. Navisworks search sets can be imported. Used to build clash tests and filtered views.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/4408527077007-Managing-search-sets"
+ },
+ {
+  "term": "Clash group",
+  "def": "A group of related clashes from a Revizto clash test. Groups can be approved and synced with the issue tracker so coordination work is assigned and tracked.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://revizto.com/product/collaborative-clash-automation"
+ },
+ {
+  "term": "Switchback",
+  "def": "Revizto feature that sends the current view (camera, section, selection) back to the authoring tool so an issue can be fixed at source. Needs the authoring tool's plug-in (Windows).",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/4402131772559-Switchback-for-design-review"
+ },
+ {
+  "term": "Splitview",
+  "def": "Revizto 2D/3D splitview: a sheet and the 3D model side by side, with location indicator and auto-follow. Available on desktop, tablet apps and Revizto Site.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/15986310925199-Viewing-projects-with-splitview"
+ },
+ {
+  "term": "Appearance profile",
+  "def": "Revizto appearance profiler: rules that colour and style model objects (for example by status or property), saved and shared as appearance templates.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/360004040836-Appearance-profiler-and-appearance-templates-video"
+ },
+ {
+  "term": "Draft Mode",
+  "def": "Revizto 5.18 feature: create issue and markup drafts privately, saved locally and visible only to the author until published. Desktop and tablet apps; not Revizto Site.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/17674043736847-Creating-and-publishing-issues"
+ },
+ {
+  "term": "Revizto+",
+  "def": "Licence label that Revizto's Help Centre still attaches to some capabilities (for example Power BI, the API, clash automation and custom workflows), while the pricing page says no feature gating. Confirm what your plan includes with your Revizto account team.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://revizto.com/pricing"
+ },
+ {
+  "term": "MCP",
+  "def": "Model Context Protocol: an open protocol for connecting AI tools to data. Revizto's MCP server lets MCP-capable tools reach Revizto data with the user's own rights; it needs API access enabled.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/16924308080271-Connecting-AI-tools-to-Revizto-MCP-server"
+ },
+ {
+  "term": "Vibe coding",
+  "def": "Building software by describing it to an AI tool and accepting the generated code; coined by Andrej Karpathy in February 2025. Strictly, unreviewed code; loosely, any AI-assisted building by non-developers.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://glossary.openssf.org/vibe-coding/"
+ },
+ {
+  "term": "OAuth 2.0",
+  "def": "Open standard that lets an app act on a user's behalf without seeing their password. Revizto's Developer Portal registers integrations as OAuth apps, replacing copy-pasted access codes.",
+  "cat": "revizto",
+  "where": "Global",
+  "src": "https://help.revizto.com/hc/en-us/articles/16924350271119-Revizto-developer-portal"
+ },
+ {
+  "term": "ISV",
+  "def": "Independent software vendor: a company selling its own software product. In Revizto conversations, a technology partner building an integration on the API.",
+  "cat": "industry",
+  "where": "Global",
+  "src": "https://revizto.com/product/integrations"
+ }
+]

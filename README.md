@@ -8,8 +8,8 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) �
 
 | Item | Version | What it does | Revizto MCP connector |
 |---|---|---|---|
-| [Revizto Project Intelligence Blueprint](mcp-blueprints/revizto-project-intelligence/) | `2.0.1` | Live project intelligence: a six-view Cowork dashboard over your Revizto licences and projects, plus curated Revizto platform skills. Opens read-only every session; approved writes when you allow them. | Required |
-| [Revizto Project Intelligence Matrix](plugins/revizto-pi-matrix/) | `1.0.2` | Clash governance: build clash tests from your project's search sets or the Codifying Coordination v2.0 template and export them for Revizto to import. Live clash data in 04 Health, read-only. | Optional |
+| [Revizto Project Intelligence Blueprint](mcp-blueprints/revizto-project-intelligence/) | `2.1.0` | Live project intelligence: a six-view Cowork dashboard over your Revizto licences and projects, plus curated Revizto platform skills and the AECO Explorer. Opens read-only every session; approved writes when you allow them. | Required |
+| [Revizto Project Intelligence Matrix](plugins/revizto-pi-matrix/) | `1.0.3` | Clash governance: build clash tests from your project's search sets or the Codifying Coordination v2.0 template and export them for Revizto to import. Live clash data in 04 Health, read-only. | Optional |
 | [Revizto JSON Converter Blueprint](plugins/revizto-json-converter/) | `0.1.0` | Convert Search Sets, Clash Tests, and Appearance Templates to readable JSON and back. Standalone local Python tool with synthetic examples and validation. | Not required |
 | [Revizto Project Intelligence Carbon Blueprint](mcp-blueprints/revizto-carbon/) | `1.0.0` | Embodied carbon: an A1–A3 screening of a project's materials, read through the Revizto MCP Server and priced against cited factor libraries. Read-only; ships no sample data. | Required |
 | [Revizto Project Intelligence Classification Blueprint](mcp-blueprints/revizto-classification/) | `1.0.0` | Classification: map model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto's custom property import. No classification text ships. | Optional |
@@ -37,7 +37,8 @@ troubleshooting: [Blueprint](mcp-blueprints/revizto-project-intelligence/README.
 
 - **Claude with artifacts switched on.** Every plugin installs as an artifact. Artifacts need **Settings →
   Capabilities → "Create and edit files"** (on Team and Enterprise an owner sets it).
-- **For live Revizto data** (always for the Blueprint; optional for the Matrix): a Revizto licence the
+- **For live Revizto data** (always for the Blueprint and Carbon; optional for the Matrix and Classification; never
+  needed for the Change Tracker or the JSON Converter): a Revizto licence the
   MCP Server accepts. Three things must all be true: the **Revizto MCP Server** app is activated on the
   organisation account, your licence role is **Administrator or Owner**, and that account is authorised
   for your connector.
@@ -97,8 +98,8 @@ automatically" OFF** → **Sync**. Then install any of them:
 
 | Plugin | Install | The install detail should list |
 |---|---|---|
-| Blueprint | **revizto-project-intelligence** | 3 skills at version 2.0.1 |
-| Matrix | **revizto-project-intelligence-matrix** | 1 skill at version 1.0.2 |
+| Blueprint | **revizto-project-intelligence** | 4 skills at version 2.1.0 |
+| Matrix | **revizto-project-intelligence-matrix** | 1 skill at version 1.0.3 |
 | Carbon | **revizto-project-intelligence-carbon** | 1 skill at version 1.0.0 |
 | Classification | **revizto-project-intelligence-classification** | 1 skill at version 1.0.0 |
 | Change Tracker | **revizto-project-intelligence-change-tracker** | 1 skill at version 1.0.0 |
@@ -114,7 +115,8 @@ automatically" OFF** → **Sync**. Then install any of them:
 one of them. Under **Directory → Skills**, switch on:
 
 - Blueprint: **`project-intelligence-dashboard`** — required. Optionally `skill-aeco-innovation-revizto`
-  and `skill-aeco-innovation-revizto-api` (Revizto platform and API reference).
+  and `skill-aeco-innovation-revizto-api` (Revizto platform and API reference), and `aeco-explorer` (AECO roles,
+  lifecycle and Revizto feature knowledge, and a builder for your own AECO Explorer).
 - Matrix: **`project-intelligence-matrix`** — required.
 - Carbon: **`project-intelligence-carbon`** — required.
 - Classification: **`project-intelligence-classification`** — required.

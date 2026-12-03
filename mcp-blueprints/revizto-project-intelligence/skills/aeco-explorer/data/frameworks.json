@@ -1,0 +1,112 @@
+{
+ "_note": "All crosswalks between RIBA, NZCIC, AIA and ISO 19650 are approximate. The frameworks are not designed to map one-to-one; stage boundaries shift with procurement route. Use for orientation, not contracts.",
+ "riba": {
+  "name": "RIBA Plan of Work 2020",
+  "url": "https://www.architecture.com/knowledge-and-resources/resources-landing-page/riba-plan-of-work",
+  "note": "Default stage model for this Explorer. Procurement neutral, not a contract document; stages 0–7, with Stage 7 looping back to Stage 0."
+ },
+ "nzcic": {
+  "name": "NZCIC Guidelines (last major revision 2016; sustainability update late 2022; now the NZCIC Guidelines Responsibilities Schedule on Masterspec)",
+  "url": "https://nzcic.co.nz/resources/nzcic-guidelines/",
+  "altUrl": "https://nzcic.co.nz/resources/nzcic-guidelines/",
+  "stages": [
+   {
+    "n": 1,
+    "name": "Project Establishment"
+   },
+   {
+    "n": 2,
+    "name": "Concept Design"
+   },
+   {
+    "n": 3,
+    "name": "Preliminary Design"
+   },
+   {
+    "n": 4,
+    "name": "Developed Design"
+   },
+   {
+    "n": 5,
+    "name": "Detailed Design"
+   },
+   {
+    "n": 6,
+    "name": "Procurement"
+   },
+   {
+    "n": 7,
+    "name": "Construction Administration and Observation"
+   },
+   {
+    "n": 8,
+    "name": "Post Completion"
+   }
+  ],
+  "map": {
+   "0": "—",
+   "1": "1 Project Establishment",
+   "2": "2 Concept Design · 3 Preliminary Design",
+   "3": "4 Developed Design",
+   "4": "5 Detailed Design · 6 Procurement",
+   "5": "7 Construction Administration and Observation",
+   "6": "8 Post Completion",
+   "7": "—"
+  },
+  "note": "Approximate mapping. NZCIC has eight stages numbered 1–8, so NZCIC Stage 4 is not RIBA Stage 4. Since the 2023 review the Guidelines are hosted free on Masterspec as the NZCIC Guidelines Responsibilities Schedule. NZCIC Stage 1 starts at establishment, so RIBA Stage 0 strategic work has no direct equivalent."
+ },
+ "aia": {
+  "name": "AIA (B101 phases)",
+  "url": "https://help.aiacontracts.com/hc/en-us/articles/1500010280541",
+  "phases": [
+   "Schematic Design",
+   "Design Development",
+   "Construction Documents",
+   "Procurement",
+   "Construction"
+  ],
+  "map": {
+   "0": "—",
+   "1": "—",
+   "2": "Schematic Design",
+   "3": "Design Development",
+   "4": "Construction Documents · Procurement",
+   "5": "Construction",
+   "6": "Construction (close-out)",
+   "7": "—"
+  },
+  "note": "Approximate mapping. AIA B101-2017 sets Basic Services in five phases. Pre-design programming and post-occupancy services sit outside Basic Services, typically as Supplemental or Additional Services. Used with A201-2017 General Conditions."
+ },
+ "iso": {
+  "name": "ISO 19650 series",
+  "url": "https://www.iso.org/standard/68078.html",
+  "parts": [
+   {
+    "part": "ISO 19650-1:2018",
+    "title": "Concepts and principles",
+    "url": "https://www.iso.org/standard/68078.html"
+   },
+   {
+    "part": "ISO 19650-2:2018",
+    "title": "Delivery phase of the assets",
+    "url": "https://www.iso.org/standard/68080.html"
+   },
+   {
+    "part": "ISO 19650-3:2020",
+    "title": "Operational phase of the assets",
+    "url": "https://www.iso.org/standard/75109.html"
+   }
+  ],
+  "map": {
+   "0": "OIR · AIR",
+   "1": "PIR · EIR · CDE · pre-appointment BEP",
+   "2": "Post-appointment BEP · MIDP · TIDP",
+   "3": "Federation · Shared information",
+   "4": "Published information",
+   "5": "PIM (as-constructed)",
+   "6": "PIM → AIM · Archive",
+   "7": "AIM (ISO 19650-3)"
+  },
+  "note": "Approximate mapping. ISO 19650 is an information-management process, not a stage model; appointments and their EIR/BEP cycle recur whenever a party is appointed. ISO lists parts 1–3 as to be revised, with draft replacements under development."
+ }
+}

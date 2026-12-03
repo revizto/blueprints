@@ -1,13 +1,13 @@
 {
-  "md5": "b7ed1112007a1a2f2e7e6912cfa32950",
+  "md5": "f48a5b019c9719f2497579e310ad0bca",
   "file": "matrix.html",
   "product": "Revizto Project Intelligence Matrix",
-  "version": "1.0.2",
-  "stamp": "1.0.2",
+  "version": "1.0.3",
+  "stamp": "1.0.3",
   "tcsVersion": "2.0",
-  "buildDate": "2026-12-02",
-  "size": 1180482,
-  "sha256": "762a538d4de1eec83fabd3e0a99e63d6f5d90a8e1d002eed454572575219fab3",
+  "buildDate": "2026-12-03",
+  "size": 1181440,
+  "sha256": "508b2ed27c9242fb76e18206352c94a71070ee17511e18ec2225aff500e8f229",
   "anchor": "/*@@INSTALL_CONNECTORS@@*/",
   "anchorCount": 1,
   "tools": {
@@ -28,15 +28,15 @@
     ],
     "write": []
   },
-  "packagedBy": "1.0.1 release asset + the 1.0.2 fix",
+  "packagedBy": "1.0.2 release asset + the 1.0.3 fix",
   "claudeai": {
     "file": "matrix-claudeai.html",
-    "size": 1188984,
-    "md5": "332a9dff6c360104cec26136364badb2",
-    "sha256": "33020cfc6187695c426d6067f57e7d918c14ae42ef6924e9625e6ab758252247",
+    "size": 1189942,
+    "md5": "80fb265e00750e757034d5cdc40fb8a3",
+    "sha256": "22609a7aef213770dadabe14747e2e2441f8bff05ce31a4e06efeea07246f1e7",
     "portOf": {
       "file": "matrix.html",
-      "sha256": "762a538d4de1eec83fabd3e0a99e63d6f5d90a8e1d002eed454572575219fab3"
+      "sha256": "508b2ed27c9242fb76e18206352c94a71070ee17511e18ec2225aff500e8f229"
     }
   }
 }

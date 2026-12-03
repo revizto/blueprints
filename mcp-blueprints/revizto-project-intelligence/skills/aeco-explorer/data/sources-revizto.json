@@ -1,0 +1,287 @@
+{
+ "h-drafts": {
+  "title": "Help Centre: Creating and publishing issues (Draft Mode)",
+  "url": "https://help.revizto.com/hc/en-us/articles/17674043736847-Creating-and-publishing-issues",
+  "type": "revizto"
+ },
+ "h-stamps": {
+  "title": "Help Centre: Creating stamp templates",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001575875-Creating-stamp-templates",
+  "type": "revizto"
+ },
+ "h-statuses": {
+  "title": "Help Centre: Managing custom issue statuses",
+  "url": "https://help.revizto.com/hc/en-us/articles/10006005629199-Managing-custom-issue-statuses",
+  "type": "revizto"
+ },
+ "h-automation": {
+  "title": "Help Centre: Automation in Revizto Workspace",
+  "url": "https://help.revizto.com/hc/en-us/articles/13004756989455-Automation-in-Revizto-Workspace",
+  "type": "revizto"
+ },
+ "h-checkout": {
+  "title": "Help Centre: Checking out and relinquishing clash tests",
+  "url": "https://help.revizto.com/hc/en-us/articles/4624137659279-Checking-out-and-relinquishing-clash-tests",
+  "type": "revizto"
+ },
+ "h-navisync": {
+  "title": "Help Centre: Syncing Navisworks clashes with Revizto",
+  "url": "https://help.revizto.com/hc/en-us/articles/4414942889359-Syncing-Navisworks-clashes-with-Revizto",
+  "type": "revizto"
+ },
+ "h-searchsets": {
+  "title": "Help Centre: Managing search sets",
+  "url": "https://help.revizto.com/hc/en-us/articles/4408527077007-Managing-search-sets",
+  "type": "revizto"
+ },
+ "h-scheduler": {
+  "title": "Help Centre: Revizto scheduler",
+  "url": "https://help.revizto.com/hc/en-us/articles/10932191616143-Revizto-scheduler",
+  "type": "revizto"
+ },
+ "h-sheets": {
+  "title": "Help Centre: Viewing sheets",
+  "url": "https://help.revizto.com/hc/en-us/articles/4404217613967-Viewing-sheets",
+  "type": "revizto"
+ },
+ "h-compare": {
+  "title": "Help Centre: Comparing sheets",
+  "url": "https://help.revizto.com/hc/en-us/articles/4415753094415-Comparing-sheets",
+  "type": "revizto"
+ },
+ "h-splitview": {
+  "title": "Help Centre: Viewing projects with splitview",
+  "url": "https://help.revizto.com/hc/en-us/articles/15986310925199-Viewing-projects-with-splitview",
+  "type": "revizto"
+ },
+ "h-switchback": {
+  "title": "Help Centre: Switchback for design review",
+  "url": "https://help.revizto.com/hc/en-us/articles/4402131772559-Switchback-for-design-review",
+  "type": "revizto"
+ },
+ "h-import": {
+  "title": "Help Centre: Importing models from files",
+  "url": "https://help.revizto.com/hc/en-us/articles/4407083334671-Importing-models-from-files",
+  "type": "revizto"
+ },
+ "h-drone": {
+  "title": "Help Centre: Drone data to Revizto",
+  "url": "https://help.revizto.com/hc/en-us/articles/360002835735-Drone-data-to-Revizto",
+  "type": "revizto"
+ },
+ "h-appearance": {
+  "title": "Help Centre: Appearance profiler and appearance templates",
+  "url": "https://help.revizto.com/hc/en-us/articles/360004040836-Appearance-profiler-and-appearance-templates-video",
+  "type": "revizto"
+ },
+ "h-rights": {
+  "title": "Help Centre: Project access rights",
+  "url": "https://help.revizto.com/hc/en-us/articles/360004012216-Project-access-rights",
+  "type": "revizto"
+ },
+ "h-mobile": {
+  "title": "Help Centre: Revizto mobile apps",
+  "url": "https://help.revizto.com/hc/en-us/articles/13338537854479-Revizto-mobile-apps",
+  "type": "revizto"
+ },
+ "h-measure": {
+  "title": "Help Centre: Measuring",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001583356-Measuring",
+  "type": "revizto"
+ },
+ "h-measure2d": {
+  "title": "Help Centre: Measuring in 2D and reporting",
+  "url": "https://help.revizto.com/hc/en-us/articles/360002945355-Measuring-in-2D-and-reporting",
+  "type": "revizto"
+ },
+ "h-vr": {
+  "title": "Help Centre: VR viewer",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001774375-VR-viewer",
+  "type": "revizto"
+ },
+ "h-qr": {
+  "title": "Help Centre: Generating QR codes",
+  "url": "https://help.revizto.com/hc/en-us/articles/10450205127311-Generating-QR-codes",
+  "type": "revizto"
+ },
+ "h-ar": {
+  "title": "Help Centre: Revizto AR with Revizto Site",
+  "url": "https://help.revizto.com/hc/en-us/articles/11035718281999-Revizto-AR-with-Revizto-Site",
+  "type": "revizto"
+ },
+ "h-charts": {
+  "title": "Help Centre: Managing charts",
+  "url": "https://help.revizto.com/hc/en-us/articles/4410713365263-Managing-charts",
+  "type": "revizto"
+ },
+ "h-reports": {
+  "title": "Help Centre: Managing chart and dashboard based reports",
+  "url": "https://help.revizto.com/hc/en-us/articles/4410235485199-Managing-chart-and-dashboard-based-reports",
+  "type": "revizto"
+ },
+ "h-powerbi": {
+  "title": "Help Centre: Connecting Revizto to Power BI",
+  "url": "https://help.revizto.com/hc/en-us/articles/9804575913359-Connecting-Revizto-to-Power-BI",
+  "type": "revizto"
+ },
+ "h-devportal": {
+  "title": "Help Centre: Revizto developer portal",
+  "url": "https://help.revizto.com/hc/en-us/articles/16924350271119-Revizto-developer-portal",
+  "type": "revizto"
+ },
+ "h-mcp": {
+  "title": "Help Centre: Connecting AI tools to Revizto MCP server",
+  "url": "https://help.revizto.com/hc/en-us/articles/16924308080271-Connecting-AI-tools-to-Revizto-MCP-server",
+  "type": "revizto"
+ },
+ "h-cde": {
+  "title": "Help Centre: Managing CDE integrations",
+  "url": "https://help.revizto.com/hc/en-us/articles/4415779193871-Managing-CDE-integrations",
+  "type": "revizto"
+ },
+ "h-cdecache": {
+  "title": "Help Centre: Caching CDE documents",
+  "url": "https://help.revizto.com/hc/en-us/articles/4415786971023-Caching-CDE-documents",
+  "type": "revizto"
+ },
+ "h-integrations": {
+  "title": "Help Centre: Integrations with third-party products",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001637936-Integrations-with-third-party-products",
+  "type": "revizto"
+ },
+ "h-roles": {
+  "title": "Help Centre: Managing project roles",
+  "url": "https://help.revizto.com/hc/en-us/articles/360004343656-Managing-project-roles",
+  "type": "revizto"
+ },
+ "h-accounts": {
+  "title": "Help Centre: Guide to accounts, licenses and projects",
+  "url": "https://help.revizto.com/hc/en-us/articles/16112361390735-Guide-to-accounts-licenses-and-projects",
+  "type": "revizto"
+ },
+ "h-sso": {
+  "title": "Help Centre: Configuring single sign-on authentication",
+  "url": "https://help.revizto.com/hc/en-us/articles/360003065096-Configuring-single-sign-on-authentication",
+  "type": "revizto"
+ },
+ "h-storage": {
+  "title": "Help Centre: Revizto data storage policy",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001855616-Revizto-data-storage-policy",
+  "type": "revizto"
+ },
+ "h-notify": {
+  "title": "Help Centre: Managing issue notifications",
+  "url": "https://help.revizto.com/hc/en-us/articles/5428038194703-Managing-issue-notifications",
+  "type": "revizto"
+ },
+ "h-email": {
+  "title": "Help Centre: Managing email notifications",
+  "url": "https://help.revizto.com/hc/en-us/articles/360002151916-Managing-email-notifications",
+  "type": "revizto"
+ },
+ "h-logs": {
+  "title": "Help Centre: Viewing Revizto logs",
+  "url": "https://help.revizto.com/hc/en-us/articles/360004672236-Viewing-Revizto-logs",
+  "type": "revizto"
+ },
+ "h-qto": {
+  "title": "Help Centre: Model-based QTOs in seconds (video, Revizto 5.2)",
+  "url": "https://help.revizto.com/hc/en-us/articles/360002780915-Model-based-QTOs-in-seconds",
+  "type": "revizto"
+ },
+ "h-tags": {
+  "title": "Help Centre: Issue tags",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001581096-Issue-tags",
+  "type": "revizto"
+ },
+ "h-glossary": {
+  "title": "Help Centre: Glossary",
+  "url": "https://help.revizto.com/hc/en-us/articles/360002131795-Glossary",
+  "type": "revizto"
+ },
+ "w-518blog": {
+  "title": "Revizto blog: Draft first, decide later — Revizto 5.18",
+  "url": "https://revizto.com/resources/blog/draft-first-decide-later-revizto-5-18",
+  "type": "revizto"
+ },
+ "w-518pr": {
+  "title": "Revizto press release: 5.18 (13 Oct 2026)",
+  "url": "https://www.prnewswire.com/news-releases/revizto-5-18-offers-project-teams-a-draft-first-approach-to-technical-reviews-in-2d-drawings-and-3d-models-302906142.html",
+  "type": "revizto"
+ },
+ "w-whatsnew": {
+  "title": "Revizto: What's new",
+  "url": "https://revizto.com/product/whats-new",
+  "type": "revizto"
+ },
+ "w-csvblog": {
+  "title": "Revizto blog: Custom Property CSV import/export",
+  "url": "https://revizto.com/resources/blog/custom-property-csv-import-export",
+  "type": "revizto"
+ },
+ "w-autoblog": {
+  "title": "Revizto blog: Issue Workflow Automation in Workspace",
+  "url": "https://revizto.com/resources/blog/issue-workflow-automation-in-revizto-workspace",
+  "type": "revizto"
+ },
+ "w-clash": {
+  "title": "Revizto: Collaborative clash automation",
+  "url": "https://revizto.com/product/collaborative-clash-automation",
+  "type": "revizto"
+ },
+ "w-issues": {
+  "title": "Revizto: Integrated issue management",
+  "url": "https://revizto.com/product/integrated-issue-management",
+  "type": "revizto"
+ },
+ "w-517cpo": {
+  "title": "Revizto blog: the thinking behind 5.17",
+  "url": "https://revizto.com/resources/blog/meet-reviztos-new-cpo-and-the-thinking-behind-5-17",
+  "type": "revizto"
+ },
+ "w-517local": {
+  "title": "Revizto blog: 5.17 Local Preview",
+  "url": "https://revizto.com/resources/blog/5-17-local-preview",
+  "type": "revizto"
+ },
+ "w-siteapp": {
+  "title": "Revizto Site (App Store listing)",
+  "url": "https://apps.apple.com/us/app/revizto-site/id1673448001",
+  "type": "revizto"
+ },
+ "w-api": {
+  "title": "Revizto: API",
+  "url": "https://revizto.com/product/api",
+  "type": "revizto"
+ },
+ "w-mcp": {
+  "title": "Revizto: MCP server",
+  "url": "https://revizto.com/product/mcp-server",
+  "type": "revizto"
+ },
+ "w-mcppr": {
+  "title": "Revizto press release: MCP server and APIs (28 Jul 2026)",
+  "url": "https://www.prnewswire.com/news-releases/revizto-expands-connected-project-intelligence-platform-with-enterprise-ai-integrations-302835269.html",
+  "type": "revizto"
+ },
+ "w-integrations": {
+  "title": "Revizto: Integrations",
+  "url": "https://revizto.com/product/integrations",
+  "type": "revizto"
+ },
+ "w-pricing": {
+  "title": "Revizto: Pricing",
+  "url": "https://revizto.com/pricing",
+  "type": "revizto"
+ },
+ "h-sysreq": {
+  "title": "Help Centre: System requirements for Revizto application",
+  "url": "https://help.revizto.com/hc/en-us/articles/360001780496-System-requirements-for-Revizto-application",
+  "type": "revizto"
+ },
+ "h-linear": {
+  "title": "Help Centre: Linear navigation",
+  "url": "https://help.revizto.com/hc/en-us/articles/14503273873039-Linear-navigation",
+  "type": "revizto"
+ }
+}

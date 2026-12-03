@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.1.0 — 2026-12-03 (adds the AECO Explorer skill; dashboard fixes; build `2026-12-03.3`)
+
+A new skill, `aeco-explorer`, ships in this plugin, and the dashboard carries two fixes from the review of 2.0.1.
+
+> **Action required.** Re-run the `project-intelligence-dashboard` skill to install the 2.1.0 dashboard. The Terms are
+> unchanged, so you are not asked to accept them again.
+
+- **Re-check all asks the server again.** Once the Revizto MCP server's format check refused the model-revision details,
+  the Blueprint stopped asking for them for the rest of the session, even after the server was fixed. Re-check all in
+  the MCP Server panel now asks again, as 2.0.1's notes said it would.
+- **Empty states name what happened.** An archived-only licence no longer offers a licence switch it does not need, and
+  an unreadable or incomplete read shows in the warning colour on the status line.
+- **AECO industry knowledge.** 19 roles (from owner to trade partner, building control, facilities and software
+  builders), the eight RIBA Plan of Work 2020 stages with NZCIC, AIA and ISO 19650 equivalents, a glossary and a
+  Revizto feature table that says which app each feature works in. Every Revizto claim links its Revizto page; every
+  industry claim links a public source. Revizto facts checked against Revizto 5.18 and rechecked on 30 November 2026.
+- **Works with the Blueprint.** The skill maps the Blueprint's nine personas to those roles, so Claude can frame a
+  briefing or an Ask answer for the person asking: what they are accountable for at this stage, what to ask, and the
+  pitfalls. Figures still come only from the Blueprint.
+- **Build your own Explorer.** From a short config file (organisation, countries, roles, your own titles, house notes
+  and glossary terms) the skill builds a read-only Explorer page as an artifact, plus a context brief Claude can use in
+  your projects. The page is a fixed template; the build checks it byte for byte and runs self-tested guards on the
+  data and your config before it writes anything.
+- **Enable it** under Directory → Skills (`aeco-explorer`, optional).
+
 ## 2.0.1 — 2026-12-02 (a fix for the Revizto MCP server's output-format check; build `2026-12-02.2`)
 
 A fix release. On the Ireland (EU) region the Blueprint could show "No projects in this licence" and an empty
