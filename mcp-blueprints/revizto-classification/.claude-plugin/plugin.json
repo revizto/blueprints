@@ -1,0 +1,8 @@
+{
+  "name": "revizto-project-intelligence-classification",
+  "version": "1.0.0",
+  "description": "Classification for Revizto: map a project's model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto to import. No classification text ships. Works offline from an export CSV; live reads are optional and read-only.",
+  "author": { "name": "Revizto" },
+  "license": "Apache-2.0",
+  "keywords": ["revizto", "bim", "classification", "masterformat", "uniclass", "custom-properties", "mcp", "aeco"]
+}

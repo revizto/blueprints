@@ -19,7 +19,8 @@ OK = ['Revizto "Syd"', 'Sydney"', 'Sydney\\', 'Sydney\\\\\\', 'a</script><b>x', 
 REFUSED = ['two\nlines', 'tab\there', 'x\nPY\ntouch %s\n' % CANARY, 'Sydney\r', 'Syd\rmcp__evil__\rEvil', 'a\r\nb']
 TARGETS = [('plugins/revizto-pi-matrix/skills/project-intelligence-matrix', 'matrix.html', 'pi-matrix.html', 'matrix-claudeai.html'),
            ('mcp-blueprints/revizto-project-intelligence/skills/project-intelligence-dashboard', 'dashboard.html', 'pi-blueprint.html', 'dashboard-claudeai.html'),
-           ('mcp-blueprints/revizto-carbon/skills/project-intelligence-carbon', 'carbon.html', 'pi-carbon.html', 'carbon-claudeai.html')]
+           ('mcp-blueprints/revizto-carbon/skills/project-intelligence-carbon', 'carbon.html', 'pi-carbon.html', 'carbon-claudeai.html'),
+           ('mcp-blueprints/revizto-classification/skills/project-intelligence-classification', 'classification.html', 'pi-classification.html', 'classification-claudeai.html')]
 EXAMPLE = 'mcp__<connector-id>__\n<connector display name>\n'
 fails = 0
 
