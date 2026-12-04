@@ -13,8 +13,8 @@ are not licensed under the Apache License (see TERMS.md, Section 5).
 Third-party components
 - Geist and Geist Mono typefaces. Copyright 2024 The Geist Project Authors. Licensed under the SIL Open Font
   License, Version 1.1 (see OFL.txt). Embedded in the Revizto Project Intelligence Blueprint, the Revizto
-  Project Intelligence Matrix, the Revizto Project Intelligence Carbon Blueprint and the Revizto Project
-  Intelligence Classification Blueprint.
+  Project Intelligence Matrix, the Revizto Project Intelligence Carbon Blueprint, the Revizto Project
+  Intelligence Classification Blueprint and the Revizto Project Intelligence Change Tracker.
 - Chart.js 4.5.0. Copyright Chart.js Contributors. Licensed under the MIT License. Loaded at run time from
   cdn.jsdelivr.net by the Revizto Project Intelligence Blueprint and the Revizto Project Intelligence Carbon
   Blueprint; not included in this repository.
