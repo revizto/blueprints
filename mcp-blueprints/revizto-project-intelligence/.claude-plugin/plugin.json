@@ -1,7 +1,7 @@
 {
   "name": "revizto-project-intelligence",
-  "version": "2.0.1",
-  "description": "Live project intelligence, read-only by default over the Revizto MCP Server — a six-view Cowork dashboard plus the curated Revizto platform skills. Discovers the installing user's own licence and project at runtime; headline totals are exact, sampled detail is always labelled.",
+  "version": "2.1.0",
+  "description": "Live project intelligence, read-only by default over the Revizto MCP Server — a six-view Cowork dashboard plus the curated Revizto platform skills and the AECO Explorer (industry roles, lifecycle and sourced Revizto feature knowledge, and a builder for your own Explorer). Discovers the installing user's own licence and project at runtime; headline totals are exact, sampled detail is always labelled.",
   "author": { "name": "Revizto" },
   "license": "Apache-2.0",
   "keywords": ["revizto", "bim", "coordination", "mcp", "project-intelligence", "aeco"]

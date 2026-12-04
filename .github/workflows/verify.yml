@@ -28,6 +28,10 @@ jobs:
         run: node tools/build.mjs --check
       - name: regression gates (syntax, contract, taxonomy, hygiene, manifest, claude.ai build)
         run: node tests/run.mjs
+      - name: the AECO Explorer skill builds from its example config (every guard proves it can fail first)
+        run: python3 skills/aeco-explorer/scripts/build.py --config skills/aeco-explorer/assets/example.config.json --out "$RUNNER_TEMP/aeco-explorer.html" --full "$RUNNER_TEMP/aeco-explorer-full.html" --context "$RUNNER_TEMP/explorer-context.md"
+      - name: the AECO Explorer's vendored controls.css is the repository's
+        run: cmp skills/aeco-explorer/assets/template/controls.css ../../tools/claudeai/controls.css
       - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
         run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-dashboard/assets/dashboard.html skills/project-intelligence-dashboard/assets/dashboard-claudeai.html
   matrix:
