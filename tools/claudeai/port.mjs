@@ -37,13 +37,18 @@
 //   R8  the Blueprint shim (PR #5 review): a tool call the viewer declined returns the "not connected for this
 //       viewer" signature (the Blueprint's noconn kind, with the Permissions remedy) instead of throwing into its
 //       generic failure; and a platform timeout carries the "timeout" marker its classifier matches.
+//   R9  the Carbon Blueprint installs the same conn-standard as the Matrix, so it is the Matrix's port branch for
+//       branch on the same anchors. Carbon-only, declared: its head keeps two CDN scripts (Chart.js, Grid.js) and an
+//       inlined Grid.js theme (claude.ai loads stylesheets only from Google Fonts, so the port refuses a <link>); its own
+//       no-bridge sentence is reworded as the Matrix's; its download() goes through the downloads capability (dlblob.js),
+//       keeping its callers' copy-from-a-box fallback; the shim's no-connector sentence names material figures.
 // Not carried over, with reasons: the Matrix port's private-name scan (the release build is scanned for
 // names before packaging; the shims are fixed files checked here), and its connector cut (a release
 // bakes no connector). Its runtime harness is tools/claudeai/shim.test.mjs.
 // Every edit must match its anchor exactly the expected number of times or the port refuses: never
 // "mostly applies".
 //
-//   node tools/claudeai/port.mjs <matrix|blueprint> <cowork.html> <out.html>
+//   node tools/claudeai/port.mjs <matrix|blueprint|carbon> <cowork.html> <out.html>
 //   node tools/claudeai/port.mjs --check            re-derive both committed claude.ai assets; exit 1 on any byte difference
 //   node tools/claudeai/port.mjs --selftest         every refusal must fire
 import fs from 'node:fs';
@@ -73,6 +78,10 @@ export const ASSETS = {
   blueprint: {
     dir: 'mcp-blueprints/revizto-project-intelligence/skills/project-intelligence-dashboard/assets',
     cowork: 'dashboard.html', claudeai: 'dashboard-claudeai.html',
+  },
+  carbon: {
+    dir: 'mcp-blueprints/revizto-carbon/skills/project-intelligence-carbon/assets',
+    cowork: 'carbon.html', claudeai: 'carbon-claudeai.html',
   },
 };
 
@@ -144,11 +153,33 @@ export function blueprintTools(text) {
   return Object.keys(t).sort();
 }
 
+// Carbon's own declaration: CONN_TOOLS = the core's three reads + MOP_TOOLS + its search-set read (js/04_conn_host.js).
+export function carbonTools(text) {
+  const mop = /const MOP_TOOLS\s*=\s*\[([^\]]*)\]/.exec(text);
+  const conn = /const CONN_TOOLS\s*=\s*\[([^\]]*)\]\.concat\(MOP_TOOLS,\s*\[([^\]]*)\]\)/.exec(text);
+  if (!mop || !conn) return [];
+  const names = s => [...s.matchAll(/"([a-z_]+)"/g)].map(x => x[1]);
+  return names(conn[1]).concat(names(mop[1]), names(conn[2]));
+}
+
+// C4: the Matrix shim's no-connector sentence names its own figures; Carbon's names material figures.
+const CARBON_NOMCP = ['The synthetic views work in full; live clash figures need a connector.',
+  'Carbon ships no sample data; material figures need a connector.'];
+
+// Carbon only: its header comment is user-facing copy, not dev notes. (Carbon ships no sample data, so the shim no
+// longer hands over to one; the port refuses a Carbon build whose shim would.)
+const CARBON_SHIM_EXTRAS = [
+  ['PORT SHIM — claude.ai Artifacts runtime (release; derived by tools/claudeai/port.mjs).',
+   'PORT SHIM — claude.ai Artifacts runtime.'],
+  ['it maps a Cowork prefix uuid\n   to a connector name', 'it maps each connector in the page\'s table\n   to its display name'],
+];
 function shimFor(product, tools) {
   const list = '{' + tools.map(x => x + ':1').join(',') + '}';
   if (product === 'blueprint') return rep(SHIM_BP(), '/*@@RVZ_TOOLS@@*/', list);
   let s = SHIM();
   s = rep(s, '/*@@RVZ_CONNECTOR_TABLE@@*/', 'CONNECTORS');
+  if (product === 'carbon') s = rep(s, CARBON_NOMCP[0], CARBON_NOMCP[1]);
+  if (product === 'carbon') for (const [a, b] of CARBON_SHIM_EXTRAS) s = rep(s, a, b);
   return rep(s, '/*@@RVZ_TOOLS@@*/', list);
 }
 
@@ -280,10 +311,91 @@ function portBlueprint(src) {
   return src;
 }
 
+// C3: Carbon's saves. Its callers show the text in a box when download() returns false (this viewer cannot save at all);
+// a save the viewer declines is their answer; a platform fault shows the same box.
+const CARBON_DOWNLOAD = `/* PORT: Carbon's saves go through the downloads capability (dlBlob above). */
+function download(name,text,mime){
+  if(window.RVZ_DOWNLOADS_OK===false) return false;
+  dlBlob(text,mime||"text/csv",name).catch(function(){
+    try{ showModalMsg("Save "+name,'<p class="cmeta">Saving files is not available here. Copy the text out of this box.</p>'+
+      '<textarea class="ctl" rows="10" style="width:100%" aria-label="'+esc(name)+'">'+esc(text)+'</textarea>'); }catch(e){}
+  });
+  return true;
+}
+`;
+
+function portCarbon(src) {
+  const title = 'Revizto Project Intelligence Carbon Blueprint';
+  const head = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">\n';
+  if (!src.startsWith(head + `<title>${title}</title>\n`)) throw new PortError('the Carbon build does not start with the expected head');
+  if (src.split('/*@@INSTALL_CONNECTORS@@*/').length - 1 !== 1 || !src.includes('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]')) {
+    throw new PortError('the install marker is missing, repeated, or not inside CONNECTORS=[ ]');
+  }
+  if (/<input[^>]*type\s*=\s*["']?file/i.test(src)) throw new PortError('a file input survives (drag and drop only)');
+  if (/<link[^>]*rel\s*=\s*["']?stylesheet/i.test(src)) throw new PortError('an external stylesheet survives (claude.ai loads stylesheets only from Google Fonts)');
+  const tools = carbonTools(src);
+  if (!tools.length) throw new PortError('the Carbon build declares no tools');
+  // 1. the host supplies the document skeleton: the title, the CDN scripts and the build's own CSS stay
+  src = src.slice(head.length);
+  src = rep(src, '</style>\n</head>\n<body>\n', '</style>\n\n');
+  const tail = '</body>\n</html>';
+  if (!src.trimEnd().endsWith(tail)) throw new PortError('the Carbon build does not end with </body></html>');
+  src = src.trimEnd().slice(0, -tail.length) + '\n';
+  // 2. the host-proof controls (R6) and the shim, before the app script
+  // The Carbon build carries design-standard's rvz-controls block itself. Accept it when it is controls.css
+  // verbatim and single; refuse an edited or doubled one; inject only when the build has none.
+  const ctl = src.split('<style id="rvz-controls">').length - 1;
+  if (ctl > 1 || (ctl === 1 && !src.includes(controlsFor('carbon')))) throw new PortError('the build carries a host-proof controls block that is not controls.css verbatim, or more than one');
+  src = rep(src, '<script>', (ctl ? '' : controlsFor('carbon')) + shimFor('carbon', tools) + '<script>');
+  // 3. the bridge name
+  src = src.replace(/\b(HOST_W|window|w)\.cowork\b/g, '$1.RVZ_BRIDGE');
+  // 4. copy that names Cowork as the host (conn-standard, as the Matrix) and Carbon's own (C2)
+  src = rep(src, '"This page is not running inside Cowork, so it cannot reach any connector.',
+    '"This viewer cannot run the Revizto connectors for this page, so it cannot reach any connector.');
+  src = rep(src, 'This page is not running inside Cowork, so no connector can be reached from here. ',
+    'This viewer cannot run the Revizto connectors for this page, so no connector can be reached from here. ');
+  src = rep(src, 'connMsg("warn","<b>No MCP bridge in this host.</b> This page is not running inside Cowork, so no connector can be reached. ',
+    'connMsg("warn","<b>No MCP bridge in this host.</b> This viewer cannot run the Revizto connectors for this page ' +
+    '(not signed in, connector access declined, or not connected), so no connector can be reached. ');
+  const by = 'No connection is configured in this build. Add one by connector id';
+  if (src.split(by).length - 1 !== 1) throw new PortError('the connect-by-id sentence does not occur exactly once');
+  { const i = src.indexOf(by), j = src.indexOf('</div>', i);
+    if (j < 0 || j - i > 400) throw new PortError('the connect-by-id sentence does not end where expected');
+    src = src.slice(0, i) + INSTALL_AGAIN + src.slice(j); }
+  // 5. saves go through the downloads capability (C3)
+  const a = src.indexOf('function download(name,text,mime){ try{ const b=new Blob');
+  if (a < 0) throw new PortError('the anchor-download download() is missing');
+  const endMark = '}catch(e){ return false; } }\n';
+  const b = src.indexOf(endMark, a);
+  if (b < 0 || b - a > 600) throw new PortError('the anchor-download download() does not end as expected');
+  src = src.slice(0, a) + DLBLOB() + CARBON_DOWNLOAD + src.slice(b + endMark.length);
+  // 6. remedies that only make sense in Cowork (R5), as the Matrix
+  src = rep(src, '    r: ["Open this artifact inside Cowork.",',
+    '    r: ["Allow the Revizto tools from this artifact\'s Permissions menu, or check that the Revizto connector is connected.",');
+  src = rep(src, 'If the connector was rebuilt, its id changed — add the new id via the Add box, then press Re-check. ' +
+    'Connector ids are per-install, so a rebuild always issues new ones.', GONE);
+  src = rep(src, '    r: ["Add the connector\'s new id via the Add box, then press Re-check — a rebuilt connector always issues a new id.",',
+    '    r: ["Run the install skill again — this page reaches only the connectors the install named, so a rebuilt or renamed connector needs a new install.",');
+  // 7. connector names and the not-connected kind (R7), as the Matrix
+  src = rep(src, 'function connHostNames() {\n  if (_connNames) return _connNames;\n  _connNames = {};\n',
+    'function connHostNames() {\n  if (_connNames) return _connNames;\n  _connNames = {};\n' +
+    '  try { (CONNECTORS || []).forEach(function (c) { if (c && c.prefix && c.name) _connNames[c.prefix] = String(c.name); }); } catch (e) {}\n');
+  src = rep(src, '   if (/Failed to parse SSE/i.test(m)) return FAIL_TEXT.gone(m);',
+    '   if (/connector not connected for this viewer/i.test(m)) return { k: "noconn", t: "This Revizto connector isn’t connected for you", ' +
+    'd: "Connect it in Claude (Settings → Connectors), allow it for this page when asked, then Reload." };\n' +
+    '   if (/Failed to parse SSE/i.test(m)) return FAIL_TEXT.gone(m);');
+  // 8. the Cowork meta block does not exist here (as the Matrix)
+  src = rep(src, 'cowork-artifact-meta', 'cowork-artifact-meta-unverified', 2);
+  if (src.includes('createObjectURL')) throw new PortError('an object-URL download survives');
+  return src;
+}
+
 export function port(product, src) {
   let out;
   if (product === 'matrix') out = portMatrix(src);
   else if (product === 'blueprint') out = portBlueprint(src);
+  else if (product === 'carbon') out = portCarbon(src);
   else throw new PortError('unknown product ' + product);
   // post-conditions, both products
   const left = out.match(/\b\w+\.cowork\.\w+/g);
@@ -294,6 +406,7 @@ export function port(product, src) {
   if (!out.includes('use("mcp")') || out.split('window.RVZ_BRIDGE = {').length !== 2) throw new PortError('the shim is missing or duplicated');
   if (/@@RVZ_/.test(out)) throw new PortError('a shim placeholder survives');
   if (out.split('<style id="rvz-controls">').length !== 2 || !out.includes(CONTROLS())) throw new PortError('the host-proof controls are missing or duplicated');
+  if (product === 'carbon' && /loadSample\(|sample works in full/.test(out)) throw new PortError('carbon: the shim offers a sample, and Carbon ships no sample data');
   if (NATIVE_DIALOG.test(withoutShim(out))) {
     throw new PortError('a native dialog survives (the claude.ai viewer blocks confirm, alert and prompt)');
   }
@@ -369,7 +482,28 @@ export function selftest() {
   // 2.0.0 carries the in-page Discard confirm natively: neither it nor the 1.0.x native confirm -> refuse
   refuses('blueprint: discard anchor moved', () => port('blueprint', b.replace('confirmLoad("Discard tracking for this job?","The "', 'confirmLoad("Discard this job?","The "')));
   refuses('blueprint: brief copy moved', () => port('blueprint', b.replace('open in Cowork with the MCP connected', 'open Cowork with the MCP connected')));
-  refuses('unknown product', () => port('carbon', m));
+  refuses('unknown product', () => port('carbonx', m));
+  // Carbon: every anchor its port depends on, and each thing it must refuse
+  const c = fs.readFileSync(path.join(REPO, ASSETS.carbon.dir, ASSETS.carbon.cowork), 'utf8');
+  try { port('carbon', c); } catch (e) { bad.push('the shipped Carbon build ports: ' + e.message); }
+  refuses('carbon: wrong head', () => port('carbon', c.replace('<!DOCTYPE html>', '<!doctype html>')));
+  refuses('carbon: title moved', () => port('carbon', c.replace('<title>Revizto Project Intelligence Carbon Blueprint</title>', '<title>Carbon</title>')));
+  refuses('carbon: no install marker', () => port('carbon', c.replace('/*@@INSTALL_CONNECTORS@@*/', '')));
+  refuses('carbon: marker outside the table', () => port('carbon', c.replace('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]', 'CONNECTORS=[]/*@@INSTALL_CONNECTORS@@*/')));
+  refuses('carbon: a baked connector', () => port('carbon', c.replace('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]', 'CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__' + ['1a2b3c4d', '1111', '2222', '3333', '444455556666'].join('-') + '__"}]')));
+  refuses('carbon: file input back', () => port('carbon', c.replace('<p id="impMsg"', '<input type="file" id="impFile"><p id="impMsg"')));
+  refuses('carbon: external stylesheet back', () => port('carbon', c.replace('<style id="gridjs-theme">', '<link rel="stylesheet" href="https://cdn.jsdelivr.net/x.css"><style id="gridjs-theme">')));
+  refuses('carbon: controls block edited', () => port('carbon', c.replace('appearance:none;color-scheme:light', 'appearance:auto;color-scheme:light')));
+  refuses('carbon: controls block doubled', () => port('carbon', c.replace('<style id="rvz-controls">', '<style id="rvz-controls"></style>\n<style id="rvz-controls">')));
+  refuses('carbon: no tools', () => port('carbon', c.replace('const MOP_TOOLS', 'const MOP_TOOLZ')));
+  refuses('carbon: download anchor moved', () => port('carbon', c.replace('function download(name,text,mime){ try{ const b=new Blob', 'function download(name,text,mime){ try{ var b=new Blob')));
+  refuses('carbon: boot copy moved', () => port('carbon', c.replace('This page is not running inside Cowork, so no connector can be reached. Carbon ships', 'This page is not inside Cowork, so no connector can be reached. Carbon ships')));
+  refuses('carbon: connect-by-id moved', () => port('carbon', c.replace('Add one by connector id', 'Add one by id')));
+  refuses('carbon: nobridge remedy moved', () => port('carbon', c.replace('Open this artifact inside Cowork.', 'Open this artifact in Cowork.')));
+  refuses('carbon: names anchor moved', () => port('carbon', c.replace('function connHostNames() {\n  if (_connNames)', 'function connHostNames() {\n if (_connNames)')));
+  refuses('carbon: gone signature moved', () => port('carbon', c.replace('   if (/Failed to parse SSE/i.test(m)) return FAIL_TEXT.gone(m);', '   if (/Failed to parse SSE/.test(m)) return FAIL_TEXT.gone(m);')));
+  refuses('carbon: native alert', () => port('carbon', c.replace('</script>\n</body>', 'alert("x");</script>\n</body>')));
+  refuses('carbon: unported bridge use', () => port('carbon', c.replace('</script>\n</body>', 'top.cowork.callMcpTool;</script>\n</body>')));
   // the skeleton check looks only outside scripts, however a script tag is spelt
   const SKEL = /^<!doctype|<html[\s>]|<\/?body>|<\/?head>/im;
   const cases = [
@@ -412,7 +546,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log('claude.ai builds are the port of the Cowork builds');
     process.exit(check().length ? 1 : 0);
   }
-  if (args.length !== 3) { console.error('usage: port.mjs <matrix|blueprint> <cowork.html> <out.html> | --check | --selftest'); process.exit(2); }
+  if (args.length !== 3) { console.error('usage: port.mjs <matrix|blueprint|carbon> <cowork.html> <out.html> | --check | --selftest'); process.exit(2); }
   try {
     const out = port(args[0], fs.readFileSync(args[1], 'utf8'));
     fs.writeFileSync(args[2], out);

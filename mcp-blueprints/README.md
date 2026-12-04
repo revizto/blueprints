@@ -6,6 +6,7 @@ you explicitly allow it, write) your Revizto project data through the MCP connec
 | Blueprint | What it does |
 |---|---|
 | [revizto-project-intelligence](revizto-project-intelligence/) | Live project intelligence dashboard in Claude Cowork, plus curated Revizto platform skills. Read-only by default. |
+| [revizto-carbon](revizto-carbon/) | Embodied carbon (A1–A3) from a live project's materials, priced against cited factor libraries. Read-only; ships no sample data, reads live through the connector. |
 
 ## Prerequisites
 

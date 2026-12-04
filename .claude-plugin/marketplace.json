@@ -4,7 +4,7 @@
     "name": "Revizto"
   },
   "metadata": {
-    "description": "Revizto Blueprints — MCP blueprints, Claude plugins and tools for Revizto: live project intelligence and clash governance over the Revizto MCP Server, plus curated Revizto platform skills."
+    "description": "Revizto Blueprints — MCP blueprints, Claude plugins and tools for Revizto, built on the Revizto MCP Server and on Revizto's own exports, plus curated Revizto platform skills."
   },
   "plugins": [
     {
@@ -26,6 +26,16 @@
         "name": "Revizto"
       },
       "keywords": ["revizto", "bim", "coordination", "clash", "clash-matrix", "search-sets", "mcp", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-carbon",
+      "source": "./mcp-blueprints/revizto-carbon",
+      "description": "Embodied carbon for Revizto: an A1–A3 screening of a live project's materials, priced against cited factor libraries, over the Revizto MCP Server. Read-only; needs the Revizto MCP connector (ships no sample data).",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "embodied-carbon", "lca", "sustainability", "mcp", "aeco"]
     }
   ]
 }

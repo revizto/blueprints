@@ -1,0 +1,8 @@
+{
+  "name": "revizto-project-intelligence-carbon",
+  "version": "1.0.0",
+  "description": "Embodied carbon for Revizto: an A1–A3 screening of a live project's materials, priced against cited factor libraries, over the Revizto MCP Server. Read-only; needs the Revizto MCP connector (ships no sample data).",
+  "author": { "name": "Revizto" },
+  "license": "Apache-2.0",
+  "keywords": ["revizto", "bim", "embodied-carbon", "lca", "sustainability", "mcp", "aeco"]
+}
