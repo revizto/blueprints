@@ -10,18 +10,18 @@
     {
       "name": "revizto-project-intelligence",
       "source": "./mcp-blueprints/revizto-project-intelligence",
-      "description": "Live project intelligence, read-only by default over the Revizto MCP Server — a six-view Cowork dashboard plus the curated Revizto platform skills. Discovers the installing user's own licence and project at runtime; headline totals are exact, sampled detail is always labelled.",
-      "version": "2.0.1",
+      "description": "Live project intelligence, read-only by default over the Revizto MCP Server — a six-view Cowork dashboard plus the curated Revizto platform skills and the AECO Explorer (industry roles, lifecycle and sourced Revizto feature knowledge, and a builder for your own Explorer). Discovers the installing user's own licence and project at runtime; headline totals are exact, sampled detail is always labelled.",
+      "version": "2.1.0",
       "author": {
         "name": "Revizto"
       },
-      "keywords": ["revizto", "bim", "coordination", "mcp", "project-intelligence", "aeco"]
+      "keywords": ["revizto", "bim", "coordination", "mcp", "project-intelligence", "aeco", "aeco-explorer"]
     },
     {
       "name": "revizto-project-intelligence-matrix",
       "source": "./plugins/revizto-pi-matrix",
       "description": "Clash governance for Revizto — build clash tests from your project's search sets or the Codifying Coordination v2.0 template, export them for Revizto to import, and, with the Revizto MCP connector, check how they are running in a live project. Works offline; live reads are optional and read-only.",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": {
         "name": "Revizto"
       },
@@ -36,6 +36,26 @@
         "name": "Revizto"
       },
       "keywords": ["revizto", "bim", "embodied-carbon", "lca", "sustainability", "mcp", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-classification",
+      "source": "./mcp-blueprints/revizto-classification",
+      "description": "Classification for Revizto: map a project's model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto to import. No classification text ships. Works offline from an export CSV; live reads are optional and read-only.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "classification", "masterformat", "uniclass", "custom-properties", "mcp", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-change-tracker",
+      "source": "./mcp-blueprints/revizto-change-tracker",
+      "description": "Change tracking for Revizto: compare two Revizto object-property exports, see what was added, removed or modified, and write the changes back to Revizto with a custom property import. Runs entirely offline; no connector.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "change-tracking", "custom-properties", "model-comparison", "aeco"]
     }
   ]
 }
