@@ -1952,7 +1952,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 
 </script>
 <script>
-const BUILD={stamp:"1.0.2",version:"1.0.2",tcsVersion:"2.0"};
+const BUILD={stamp:"1.0.3",version:"1.0.3",tcsVersion:"2.0"};
 const APP_NAME="Revizto Project Intelligence Matrix";
 const HOST_REGION_NAMES={
   "ap-southeast-2":"ANZ / APAC (Sydney)", "ap-southeast-1":"Southeast Asia (Singapore)",
@@ -3217,6 +3217,8 @@ let SHOW_ARCHIVED = (lsGet(LS_SHOWARCH_KEY()) === "1");
 const PRJ_ISOLATE_MAX = 60;
 const PRJ_EXTRA_OFF = Object.create(null);
 function prjExtrasOff(pfx) { return Object.keys(PRJ_EXTRA_OFF[pfx] || {}); }
+/* Re-check asks every server for every extra again, so a fixed server is picked up without a release */
+function prjExtrasReset() { Object.keys(PRJ_EXTRA_OFF).forEach(function (k) { delete PRJ_EXTRA_OFF[k]; }); }
 async function listProjectsAll(pfx, licUuid, seq, opts) {
   const want = (opts && opts.include) || ["revision", "lastActive", "has3d"];
   const out = []; let truncated = false, pages = 0, total = null, exact = false;
@@ -3360,6 +3362,13 @@ function ensureProjectsForSelectedLicence(licUuid) {
   if (!tcsAccepted(DEDCONN)) return null;           
   return loadProjects(lic);
 }
+function projectsRecheck() {
+  _projectsFor = ""; _projectsFailedFor = "";
+  if (!LIC || !hasBridge() || !tcsAccepted(DEDCONN)) return null;
+  var st = LICSTATE[LIC];
+  if (st && st.state === "blocked") return null;
+  return loadProjects(LIC);
+}
 async function loadProjects(licUuid) {
   var lic = licUuid || LIC;
   if (!lic) return null;
@@ -3372,9 +3381,9 @@ async function loadProjects(licUuid) {
     setProjects(res.arr || [], res.truncated, res.total);
     PRJ_UNREADABLE = res.unreadable || 0; PRJ_EXTRAS_OFF = (res.extrasOff || []).slice(); PRJ_ISO_CAPPED = !!res.isolationCapped;
     var vis = projVisible();
-    if (PRJ && !vis.some(function (p) { return p.uuid === PRJ; })) PRJ = "";
+    if (PRJ && !vis.some(function (p) { return p.uuid === PRJ; })) { PRJ = ""; fireHook("onProjectChange", PRJ); }
     fireHook("onProjectsLoaded", { projects: PROJECTS_ALL, truncated: PRJ_TRUNCATED, total: PRJ_TOTAL, pages: res.pages, exactTotal: res.exactTotal, unreadable: PRJ_UNREADABLE, extrasOff: PRJ_EXTRAS_OFF.slice(), isolationCapped: PRJ_ISO_CAPPED });
-    return { projects: PROJECTS_ALL, truncated: PRJ_TRUNCATED, total: PRJ_TOTAL, pages: res.pages, exactTotal: res.exactTotal };
+    return { projects: PROJECTS_ALL, truncated: PRJ_TRUNCATED, total: PRJ_TOTAL, pages: res.pages, exactTotal: res.exactTotal, unreadable: PRJ_UNREADABLE, extrasOff: PRJ_EXTRAS_OFF.slice(), isolationCapped: PRJ_ISO_CAPPED };
   } catch (e) {
     if (seq !== reqSeq) return null;
     if (_projectsFor === lic) _projectsFor = "";
@@ -3476,7 +3485,7 @@ function resetCache() {
   learnedStripReset();
   CONNENTS = {};
   LICSTATE = {}; LICQ = []; LICQ_SEQ++;
-  Object.keys(PRJ_EXTRA_OFF).forEach(function (k) { delete PRJ_EXTRA_OFF[k]; });
+  prjExtrasReset();
   PROJECTS_ALL = []; PRJ_TRUNCATED = false; PRJ_TOTAL = null; PRJ_UNREADABLE = 0; PRJ_EXTRAS_OFF = []; PRJ_ISO_CAPPED = false;
   _projectsFor = ""; _projectsFailedFor = "";
   CONNPROBED = 0;
@@ -3513,12 +3522,13 @@ var CONN_CORE = Object.freeze({
   tcsStore: tcsStore, assertConsent: assertConsent,
   readOnly: HOSTCFG.readOnly, readOnlyRefuses: readOnlyRefuses,
   callOn: callOn, mcp: mcp, bridgeCall: bridgeCall, mcpPacingState: mcpPacingState,
-  connGoneReset: connGoneReset, prefixOfTool: prefixOfTool, CONN_GONE: CONN_GONE, CONN_PROVEN: CONN_PROVEN,
+  connGoneReset: connGoneReset, prjExtrasReset: prjExtrasReset, prefixOfTool: prefixOfTool, CONN_GONE: CONN_GONE, CONN_PROVEN: CONN_PROVEN,
   listLicencesScoped: listLicencesScoped, listLicencesFor: listLicencesFor, discoverLicences: discoverLicences,
   probeConn: probeConn, probeConnections: probeConnections, verifyLic: verifyLic, licVerifyLoop: licVerifyLoop,
   licPrioritiseVisible: licPrioritiseVisible, licStateLabel: licStateLabel, licResetVerification: licResetVerification,
   licRank: licRank, licExpired: licExpired, licLastVerified: licLastVerified, LIC_OPTS: LIC_OPTS,
   listProjectsAll: listProjectsAll, loadProjects: loadProjects, ensureProjectsForSelectedLicence: ensureProjectsForSelectedLicence,
+  projectsRecheck: projectsRecheck,
   prjIsActive: prjIsActive, prjTag: prjTag, projVisible: projVisible, projArchivedCount: projArchivedCount,
   pickDefaultProject: pickDefaultProject, setShowArchived: setShowArchived, setProjects: setProjects,
   resolveConn: resolveConn, licFallForward: licFallForward, CONN_FATAL: CONN_FATAL,
@@ -3529,6 +3539,7 @@ var CONN_CORE = Object.freeze({
       dedconn: DEDCONN, licence: LIC, project: PRJ, licences: LICENSES, licStates: LICSTATE,
       connState: CONNSTATE, connEnts: CONNENTS, connSeen: CONN_SEEN, probedAt: CONNPROBED,
       projects: PROJECTS_ALL, projectsTruncated: PRJ_TRUNCATED, projectsTotal: PRJ_TOTAL,
+      projectsUnreadable: PRJ_UNREADABLE, projectsExtrasOff: PRJ_EXTRAS_OFF.slice(), projectsIsolationCapped: PRJ_ISO_CAPPED,
       showArchived: SHOW_ARCHIVED, discErr: DISC_ERR, ffNote: LIC_FF_NOTE, seq: reqSeq
     };
   }
@@ -4439,8 +4450,9 @@ async function openConnPanel() {
     if (rc) rc.onclick = async function () {
       if (rc._b) return;
       rc._b = true; rc.textContent = "Re-checking…"; rc.setAttribute("aria-busy", "true");
-      c.connGoneReset();                 
-      await chromeProbeAll();
+      if (c.prjExtrasReset) c.prjExtrasReset(); c.connGoneReset();
+      var sw = await chromeProbeAll();
+      if (sw && /^(current-ok|auto-ready|auto-selectable)$/.test(sw.outcome) && typeof c.projectsRecheck === "function") c.projectsRecheck();
       if (!_connPanelOpen) return;
       repaint();
     };
@@ -4656,18 +4668,14 @@ function renderProjectPicker(loadResult) {
   var el = domEl("selProj"); if (!el) return;
   var s = c.state();
   var vis = c.projVisible(), arch = c.projArchivedCount(), all = s.projects || [];
-  if (!all.length) {
-    el.innerHTML = "<option value=''>No projects in this licence</option>";
+  if (!all.length || !vis.length) {
+    /* 1.0.2: the same empty-state writer as the Matrix's own picker — an incomplete read is never "no projects" */
+    var unread = (_lastProjLoad && _lastProjLoad.unreadable) || s.projectsUnreadable || 0;
+    var capped = !!((_lastProjLoad && _lastProjLoad.isolationCapped) || s.projectsIsolationCapped);
+    var ec = prjEmptyCopy({ unreadable: unread, capped: capped, archived: all.length ? arch : 0 });
+    el.innerHTML = "<option value=''>" + cesc(ec.label) + "</option>";
     el.disabled = true;
-    renderArchivedToggle(arch);
-    renderTruncation();
-    return;
-  }
-  if (!vis.length) {
-    el.innerHTML = "<option value=''>No active projects — tick Include archived</option>";
-    el.disabled = true;
-    connMsg("warn", "That licence has " + all.length + " project" + (all.length === 1 ? "" : "s") +
-      ", all archived or frozen. Tick <b>Include archived</b> to select one.");
+    if (ec.notes.length) connMsg("warn", "<b>" + cesc(ec.head) + ".</b> " + cesc(ec.notes.join(" ")));
     renderArchivedToggle(arch);
     renderTruncation();
     return;
@@ -4921,7 +4929,7 @@ dedicate = function(pfx,opts){
     const ss=document.getElementById("selSrc"); if(ss){ ss.value="seed"; }
     invalidateLiveView(); syncSrcSelect();
     const cc=document.getElementById("connCard"); if(cc) cc.classList.remove("live");
-    setLiveBadge(false); resetCache(); S.expanded.clear(); setLevel(S.level); fillScope(); renderAll(); }
+    setLiveBadge(false); resetViewCache(); S.expanded.clear(); setLevel(S.level); fillScope(); renderAll(); }
   S.conn.projectTitle=""; S.conn.readAt=null;
   const sc=document.getElementById("selConn"); if(sc) sc.value=pfx;
   const sp=document.getElementById("selProj");
@@ -5295,8 +5303,9 @@ async function openConnPanel(){
     const rc=document.getElementById("cpRecheck");
     if(rc) rc.onclick=async function(){
       if(rc._b) return; rc._b=true; rc.textContent="Re-checking…"; rc.style.opacity="0.6";
-      connGoneReset();                       
-      await probeConnections();
+      prjExtrasReset(); connGoneReset();                       
+      const sw=await probeConnections();
+      if(sw&&/^(current-ok|auto-ready|auto-selectable)$/.test(sw.outcome)) projectsRecheck();
       if(!_connPanelOpen) return;
       repaint();
     };
@@ -5583,7 +5592,7 @@ async function readLiveOnce(){
     DATA.datasets.live=null; S.conn.readAt=S.live.readAt;
     document.getElementById("connCard").classList.add("live");
     invalidateLiveView(); S.src="live"; syncSrcSelect();
-    resetCache(); S.scope=""; S.forceBig=false; S.expanded.clear(); setLevel(S.level); fillScope(); renderAll();
+    resetViewCache(); S.scope=""; S.forceBig=false; S.expanded.clear(); setLevel(S.level); fillScope(); renderAll();
     setLiveBadge(true);
     connMsg("ok",`<b>${esc(S.conn.projectTitle)}</b> — ${tests.length.toLocaleString()} clash tests`+
       `${t.truncated?" (truncated)":""}${esc(note)}. Read at ${S.live.readAt.toLocaleTimeString()}.`);
@@ -5657,7 +5666,9 @@ function D(){
   return DATA.datasets[S.ds];
 }
 let CACHE={};
-function resetCache(){ CACHE={}; }
+/* 1.0.2: renamed from resetCache, which shadowed the connection core's reset of the same name (one script, the later
+   declaration wins) — CONN_CORE.resetCache was this view-cache clear. */
+function resetViewCache(){ CACHE={}; }
 function invalidateLiveView(){ delete DATA.datasets.__live; }
 function memo(k,f){ const kk=S.ds+"|"+S.src+"|"+k; if(!(kk in CACHE)) CACHE[kk]=f(); return CACHE[kk]; }
 function setsById(){ return memo("sets",()=>{const m=Object.create(null);D().sets.forEach(s=>m[s.id]=s);return m;}); }
@@ -7370,7 +7381,7 @@ function rgApplyValues(p, eff, req){
   return ch;
 }
 function rgApply(){
-  resetCache();
+  resetViewCache();
   const R=rgResolve(), changed=[];
   Object.keys(R.info).forEach(k=>{
     const I=R.info[k];
@@ -7381,7 +7392,7 @@ function rgApply(){
     o.pairs.forEach(p=>{ const before=p.inh; p.inh=true;
       if(rgApplyValues(p,o.eff,req) || before!==true) changed.push(p.key); });
   });
-  resetCache();
+  resetViewCache();
   return changed;
 }
 function rgParentEffForPair(key){
@@ -7396,7 +7407,7 @@ function rgSnapshot(keys){
 }
 function rgRestore(sn){
   const g=rgDoc(); if(!g) return;
-  g.cells=JSON.parse(JSON.stringify(sn.cells)); restorePairs(sn.pairs); resetCache();
+  g.cells=JSON.parse(JSON.stringify(sn.cells)); restorePairs(sn.pairs); resetViewCache();
 }
 function rgCommit(label, note, redoNote, regionKeys, mut){
   const before=rgSnapshot(D().pairs.map(p=>p.key));
@@ -7451,7 +7462,7 @@ function rgSeedResponsibility(){
     const a=N["T:"+rgEnc(p.a)], b=N["T:"+rgEnc(p.b)]; if(!a||!b) return;
     const r=rgDefaultResp(a,b); if(!r) return;
     p.assignee = r===a.key ? "A" : "B"; n++; });
-  resetCache(); return n;
+  resetViewCache(); return n;
 }
 function rgStartCount(level){
   if(level==="set") return D().pairs.filter(p=>p.governed!==false).length;
@@ -7469,7 +7480,7 @@ function rgStartCount(level){
 function rgStartAt(level){
   if(level!=="section" && level!=="discipline") return 0;
   const C=rgEnsureCells(); Object.keys(C).forEach(k=>delete C[k]);
-  resetCache();
+  resetViewCache();
   const T=rgTree(); let n=0;
   const mk=(a,b,state)=>{ const I={a:[a],b:[b]}; const rec={state, inh:false}; rgFillDefaults(rec,I); if(!rec.resp) rec.resp=rgDefaultResp(a,b); C[rgCellKey(a,b)]=rec; return rec; };
   T.tops.forEach((a,i)=>T.tops.forEach((b,j)=>{ if(j>i) return;
@@ -7479,14 +7490,14 @@ function rgStartAt(level){
     const rec=mk(a,b,RG_SPLIT);
     if(ca) rec.gr=[a.kids.map(k=>k.key)];
     if(cb && a.key!==b.key) rec[a.key===b.key?"gr":"gc"]=[b.kids.map(k=>k.key)];
-    resetCache();
+    resetViewCache();
     const I=rgInfo(rgCellKey(a,b));
     I.rows.forEach((rg,ii)=>I.cols.forEach((cg,jj)=>{ if(I.self && jj>ii) return;
       if(!rgRegionPairs(rgUnion(rg),rgUnion(cg)).length) return;
       const k = rg.length===1&&cg.length===1 ? rgCellKey(rg[0],cg[0]) : rgGroupKey(rg,cg);
       const r={state:RG_TEST, inh:false}; rgFillDefaults(r,{a:rg,b:cg}); if(!r.resp&&rg.length===1&&cg.length===1) r.resp=rgDefaultResp(rg[0],cg[0]);
       C[k]=r; n++; }));
-    resetCache();
+    resetViewCache();
   }));
   rgApply();
   return n;
@@ -7511,7 +7522,7 @@ function rgSplit(key, mode){
     const C=rgEnsureCells(); const rec=C[key]||(C[key]={});
     if(rec.inh!==true){ rgFillDefaults(rec,I); rec.inh=false; } rec.state=RG_SPLIT; rec.keep=false;
     delete rec.gr; delete rec.gc;
-    resetCache();
+    resetViewCache();
     const J=rgInfo(key); if(!J) return;
     const self=J.self;
     J.rows.forEach((rg,i)=>J.cols.forEach((cg,j)=>{ if(self&&j>i) return;
@@ -7553,7 +7564,7 @@ function rgGroup(key, axis, members, ungroup){
       const drop=(f,gs)=>{ const ks=[].concat.apply([],gs.map(g=>g.map(n=>n.key)));
         rec[f]=(Array.isArray(rec[f])?rec[f]:[]).filter(g=>!g.some(k=>ks.indexOf(k)>=0)); };
       if(pr.length) drop("gr",pr); if(pc.length) drop("gc",pc);
-      resetCache(); const R2=rgResolve();
+      resetViewCache(); const R2=rgResolve();
       Object.keys(C).forEach(k=>{ if(/^G:/.test(k) && !R2.info[k]) delete C[k]; });
     });
   }
@@ -7572,14 +7583,14 @@ function rgGroup(key, axis, members, ungroup){
     gs=gs.filter(g=>!g.some(k=>keys.indexOf(k)>=0));
     if(!ungroup) gs.push(keys);
     rec[f]=gs;
-    resetCache();
+    resetViewCache();
     const J=rgInfo(key), pe=J.eff;
     J.rows.forEach((rg,i)=>J.cols.forEach((cg,j)=>{ if(J.self&&j>i) return;
       if(rg.length===1&&cg.length===1) return;
       const gk=rgGroupKey(rg,cg); if(rgOwn(C,gk)) return;
       if(pe) C[gk]={state:RG_TEST, inh:true};
       else { const gr={state:RG_TEST, inh:false}; rgFillDefaults(gr,{a:rg,b:cg}); C[gk]=gr; } }));
-    resetCache(); const R2=rgResolve();
+    resetViewCache(); const R2=rgResolve();
     Object.keys(C).forEach(k=>{ if(/^G:/.test(k) && !R2.info[k]) delete C[k]; });
   });
 }
@@ -9417,7 +9428,7 @@ function removePairs(keys){
   d.pairs.length=kept.length;
   for(let i=0;i<kept.length;i++) d.pairs[i]=kept[i];
   keys.forEach(k=>S.picked.delete(k));
-  resetCache();
+  resetViewCache();
 }
 function restorePairs(snaps){
   const d=D();
@@ -9454,7 +9465,7 @@ function doRedo(){
   UNDO.stack.push(e); afterEdit();
 }
 function afterEdit(){
-  resetCache();
+  resetViewCache();
   markDirty();
   mxeSave();
   renderAll();
@@ -9493,12 +9504,12 @@ function applyInlineEdit(key,field,rawValue){
   run();
   const fl=(REG_COLS.find(x=>x.id===field)||{label:field}).label;
   const nm=(typeof regPairName==="function")?regPairName(p):key;
-  resetCache();   
+  resetViewCache();   
   let label=fl.toLowerCase()+" on "+nm+" ("+wasTxt+" → "+cellTxt()+")";
-  if(field==="riskOverride"){ resetCache(); const now=riskDesign(pairsByKey()[key]);
+  if(field==="riskOverride"){ resetViewCache(); const now=riskDesign(pairsByKey()[key]);
     label = v==null ? "risk on "+nm+" back to calculated ("+riskFmt(was)+" → "+riskFmt(now)+")"
                     : "risk on "+nm+" set by hand ("+riskFmt(was)+" → "+riskFmt(now)+")"; }
-  if(field==="priority" && v==="__derived"){ resetCache(); const np=prio(pairsByKey()[key]);
+  if(field==="priority" && v==="__derived"){ resetViewCache(); const np=prio(pairsByKey()[key]);
     label="priority on "+nm+" back to calculated ("+(PRI[wasPri]||"none")+" → "+(PRI[np]||"none")+")"; }
   undoPush(label, ()=>restorePairs(before), run);
   undoNote("Reverted "+label+".", "Reapplied "+label+".");
@@ -9684,7 +9695,7 @@ function bindNameSeed(){
     if(auto[s.id]&&auto[s.id].length) return;          
     e.pin[s.id]=[bn]; seeded.push(s.name||s.id);
   });
-  if(seeded.length){ mxeSavePins(); resetCache(); }
+  if(seeded.length){ mxeSavePins(); resetViewCache(); }
   return seeded;
 }
 const REG_ROW_H=52;
@@ -10488,9 +10499,9 @@ function regMsgPlace(el){
 function riskImpact(fnBefore, fnAfter){
   const req=D().pairs.filter(p=>p.governed!==false);
   const b=req.map(p=>[riskDesign(p),prio(p)]);
-  fnAfter(); resetCache();
+  fnAfter(); resetViewCache();
   let sc=0, pr=0; req.forEach((p,i)=>{ if(String(riskDesign(p))!==String(b[i][0])) sc++; if(String(prio(p))!==String(b[i][1])) pr++; });
-  fnBefore(); resetCache();
+  fnBefore(); resetViewCache();
   return {scores:sc, prios:pr};
 }
 function riskImpactTxt(im){
@@ -10959,7 +10970,7 @@ function renderGroups(target, opts){
       run(); undoPush("delete section “"+(sec?sec.label:id)+"”"+(discs.length?" and its "+nWord(discs.length,"discipline"):""), ()=>restoreTax(sn), run);
       if(typeof undoNote==="function") undoNote("Restored section “"+(sec?sec.label:id)+"”"+(discs.length?" and its "+nWord(discs.length,"discipline"):"")+".",
         "Deleted section “"+(sec?sec.label:id)+"” again.");
-      if(typeof resetCache==="function") resetCache();
+      if(typeof resetViewCache==="function") resetViewCache();
       again(); };
   });
   const add=el.querySelector("#btnAddSec");
@@ -10990,7 +11001,7 @@ function attachSearchSetExport(names, fileName, sets){
     (amb[x.name]=amb[x.name]||[{uuid:ids[x.name], path:paths[x.name]}]).push({uuid:u, path:pa}); });
   S.projSets[scope]={names:names, ids, paths, amb, pin:(MXE_PINS[scope]||{}),
     label:fileName, readAt:Date.now(), source:"vimsst"};
-  resetCache();
+  resetViewCache();
   return scope;
 }
 function renderSetsPanel(){
@@ -11044,7 +11055,7 @@ function renderSetsPanel(){
   if(c) c.onclick=()=>{ const k=bindScope();
     if(k){ delete S.projSets[k]; delete MXE_PINS[k]; }
     S.bindFileScope=""; mxeSavePins();
-    resetCache(); renderAll(); renderSetsPanel(); };
+    resetViewCache(); renderAll(); renderSetsPanel(); };
   Array.prototype.forEach.call(el.querySelectorAll("[data-pin]"),s=>{
     s.onchange=()=>{ const ev2=bindEvidence(); if(!ev2) return;
       ev2.pin=ev2.pin||{};
@@ -12458,7 +12469,7 @@ function imForgetSets(){
   IMPV.sets=null; IMPV.armForget=false;
   IMPV.setsMsg=imMsg("info","Forgotten. Every set reads <i>Not checked</i> again — which is "+
     "what is true once there is no export in hand.");
-  resetCache(); renderAll(); renderImport();
+  resetViewCache(); renderAll(); renderImport();
 }
 function importRefusalHtml(name, why, kind){
   const n=esc(String(name||"this file"));
@@ -14065,7 +14076,7 @@ function wizCommit(){
   if(typeof mxeSwitchReady==="function"){ const ready=mxeSwitchReady();
     if(ready!==true){ announce(ready); const e=new Error(ready); e.storage=true; WIZ.draftErr=e; renderWiz(); return null; } }
   let d, id;
-  if(typeof wizDraftDoc==="function" && wizDraftDoc() && typeof rgSeedResponsibility==="function"){ resetCache(); rgSeedResponsibility(); rgStartAt(wizStartLevel()); }
+  if(typeof wizDraftDoc==="function" && wizDraftDoc() && typeof rgSeedResponsibility==="function"){ resetViewCache(); rgSeedResponsibility(); rgStartAt(wizStartLevel()); }
   if(typeof wizDraftDoc==="function" && wizDraftDoc()){ id=WIZ.draft.id; d=wizDraftRelease(DATA.datasets[id]); }
   else { d=wizBuildDataset(); id="imp"+(++IMP_SEQ); DATA.datasets[id]=d; }
   if(typeof blIndex==="function") d.baseline={from:"the import", pairs:blIndex(d.pairs)};
@@ -14075,7 +14086,7 @@ function wizCommit(){
   o.textContent=d.label+" — "+nWord(d.sets.length,"set")+" (imported)";
   sd.appendChild(o);
   sd.value=id; S.ds=id;
-  invalidateLiveView(); S.picked.clear(); resetCache();
+  invalidateLiveView(); S.picked.clear(); resetViewCache();
   if(typeof mxeKeepOriginal==="function") mxeKeepOriginal(id);
   if(WIZ.vimsst && WIZ.vimsst.names && WIZ.vimsst.names.length && typeof attachSearchSetExport==="function")
     attachSearchSetExport(WIZ.vimsst.names.slice(), WIZ.vimsst.file, WIZ.vimsst.sets);
@@ -14528,8 +14539,8 @@ function wizApplyUpdate(){
   const parts=[nSet&&nWord(nSet,"set")+" added", nRem&&nWord(nRem,"set")+" removed"].filter(Boolean);
   const msg="Applied "+on.length.toLocaleString()+" change"+(on.length===1?"":"s")+" to “"+label+"” from "+
     (WIZ.srcLabel||"the file")+": "+parts.join(", ")+".";
-  const fwd=()=>{ wizReplaceInPlace(d.sets, JSON.parse(JSON.stringify(after.sets))); wizReplaceInPlace(d.pairs, JSON.parse(JSON.stringify(after.pairs))); resetCache(); };
-  const inv=()=>{ wizReplaceInPlace(d.sets, JSON.parse(JSON.stringify(before.sets))); wizReplaceInPlace(d.pairs, JSON.parse(JSON.stringify(before.pairs))); resetCache(); };
+  const fwd=()=>{ wizReplaceInPlace(d.sets, JSON.parse(JSON.stringify(after.sets))); wizReplaceInPlace(d.pairs, JSON.parse(JSON.stringify(after.pairs))); resetViewCache(); };
+  const inv=()=>{ wizReplaceInPlace(d.sets, JSON.parse(JSON.stringify(before.sets))); wizReplaceInPlace(d.pairs, JSON.parse(JSON.stringify(before.pairs))); resetViewCache(); };
   fwd();
   undoPush("import update", inv, fwd);
   undoNote("Reverted the update from "+(WIZ.srcLabel||"the file")+" — "+parts.join(", ")+" undone.", msg);
@@ -14782,7 +14793,7 @@ function wizDraftEnsure(){
   WIZ.draft={id, prevDs:S.ds, base};
   DATA.datasets[id]=d;
   if(typeof mxeFlush==="function") mxeFlush();   
-  S.ds=id; invalidateLiveView(); S.picked.clear(); resetCache();
+  S.ds=id; invalidateLiveView(); S.picked.clear(); resetViewCache();
   UNDO.stack.length=0; UNDO.redo.length=0; disarm();
   return d;
 }
@@ -14826,7 +14837,7 @@ function wizDraftDiscard(carry){
   delete DATA.datasets[dr.id];
   try{ if(typeof mxeHasSaved==="function"&&mxeHasSaved(dr.id)) mxePrune(dr.id); }catch(e){}
   if(typeof mxeFlush==="function") mxeFlush();
-  S.ds=dr.prevDs; invalidateLiveView(); S.picked.clear(); resetCache();
+  S.ds=dr.prevDs; invalidateLiveView(); S.picked.clear(); resetViewCache();
   UNDO.stack.length=0; UNDO.redo.length=0;
   dr.base.stack.forEach(x=>UNDO.stack.push(x)); dr.base.redo.forEach(x=>UNDO.redo.push(x));
   WIZ.draft=null; WIZ.reqBlock=null;   
@@ -15032,7 +15043,7 @@ function wizReqPreset(keys){
   undoPush(label, ()=>restorePairs(before), run);
   undoNote("Reverted "+nWord(ks.length,"pair")+" — undid the Codifying Coordination rules.",
            "Reapplied the Codifying Coordination rules to "+nWord(ks.length,"pair")+".");
-  resetCache();
+  resetViewCache();
   return {ok:true, msg:"Required "+nWord(ks.length,"pair")+", typed by the Codifying Coordination rules. Undo reverses it."};
 }
 function wizRequireStepWire(){
@@ -15046,12 +15057,12 @@ function wizRequireStepWire(){
   if(ap) ap.onclick=()=>{
     const val=id=>{ const e=document.getElementById(id); return e?e.value:""; };
     const r=wizReqApply(sc.keys, {governed:val("wizRqGov"), clashType:val("wizRqType"), clearanceMm:val("wizRqMm"), priority:val("wizRqPri")});
-    if(r.ok) resetCache();
+    if(r.ok) resetViewCache();
     renderWiz();
     wizMsg("wizReqMsg", r.ok?"ok":"warn", r.ok?esc(r.msg||"Applied."):"<b>Not applied.</b> "+esc(r.why)+"."); };
   b.querySelectorAll("[data-reqpair]").forEach(cb=>{ cb.onchange=()=>{
     const r=wizReqApply([cb.getAttribute("data-reqpair")], {governed:cb.checked?"y":"n"});
-    if(r.ok) resetCache();
+    if(r.ok) resetViewCache();
     renderWiz();
     if(!r.ok) wizMsg("wizReqMsg","warn","<b>Not applied.</b> "+esc(r.why)+"."); }; });
 }
@@ -15114,7 +15125,7 @@ function markSaved(){ S.dirty=false;
   document.getElementById("saveTxt").textContent="Saved · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
 function renderAll(){
   if(isLive() && !S.live.__bound){
-    const r=bindLiveTests(); S.live.__bound=r; resetCache();
+    const r=bindLiveTests(); S.live.__bound=r; resetViewCache();
   }
   renderMatrix(); renderRegister(); renderHealth();
 }
@@ -15166,7 +15177,7 @@ document.getElementById("selData").onchange=e=>{
   S.colf={}; S.regCap=400; BULK={}; S.repointOpen=""; disarm();
   S.regKeys=null; if(S.mxf){ S.mxf.fill.clear(); S.mxf.type.clear(); }   
   invalidateLiveView();
-  S.picked.clear(); resetCache();
+  S.picked.clear(); resetViewCache();
   S.forceBig=false; S.scope=""; S.expanded.clear(); setLevel(S.level); fillScope();
   syncSrcSelect(); renderAll();
   if(typeof mxDocSync==="function") mxDocSync(); };   
@@ -15280,7 +15291,7 @@ document.addEventListener("click",e=>{
         mxDocFocus("#mxDocMenu [data-mxdoc=revert]"); return; }
       ARMED=null; MXDOC.open=false;
       const rv=mxeRevert();
-      if(rv){ UNDO.stack.length=0; UNDO.redo.length=0; resetCache();
+      if(rv){ UNDO.stack.length=0; UNDO.redo.length=0; resetViewCache();
         if(rv==="unsaved") mxeMarkSaveState(false); else markSaved();
         renderAll();
         if(rv==="unsaved") mxSay("err","<b>Reverted on screen, but this browser refused to save it.</b> Reload and the edits come back. Export it now, or prune a saved document under <b>Settings ▸ Browser storage…</b> and revert again.");
@@ -15303,7 +15314,7 @@ document.addEventListener("keydown",e=>{
 renderMxDocMenu();
 document.getElementById("selSrc").onchange=e=>{
   if(e.target.value==="live" && !S.live){ e.target.value=S.src; return; }
-  S.src=e.target.value; resetCache();
+  S.src=e.target.value; resetViewCache();
   S.forceBig=false; S.scope=""; S.expanded.clear(); setLevel(S.level); fillScope();
   syncSrcSelect(); renderAll(); };
 document.getElementById("selLevel").onchange=e=>{ S.forceBig=false; setLevel(e.target.value); renderMatrix(); };
@@ -15410,7 +15421,7 @@ document.getElementById("wizNext").onclick=()=>{
   else wizCommit();          
 };
 document.getElementById("btnConnect").onclick=()=>{
-  connGoneReset(); licResetVerification();
+  prjExtrasReset(); connGoneReset(); licResetVerification();
   S.conn.projectsFailedFor="";     
   probeConnections();
 };
@@ -15472,7 +15483,7 @@ function mxeBoot(){
   });
   mxePruneTaxOrphans(shipped);
   if(typeof mxeSweepOriginals==="function") mxeSweepOriginals();   
-  resetCache();
+  resetViewCache();
 }
 mxeBoot();
 setLevel("set");   

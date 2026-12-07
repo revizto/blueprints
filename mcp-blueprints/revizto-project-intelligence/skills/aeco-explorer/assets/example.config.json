@@ -1,0 +1,18 @@
+{
+  "organisation": "Example Construction",
+  "contact": "Tell the Digital Delivery team, with the card and its source.",
+  "logo": "example-logo.svg",
+  "jurisdictions": ["NZ", "AU"],
+  "defaultFramework": "nzcic",
+  "titles": {
+    "bim": "Digital Delivery Lead",
+    "gc": "Head Contractor"
+  },
+  "houseNotes": {
+    "bim": ["Search sets follow our project template; ask the Digital Delivery Lead before creating new ones."],
+    "trade": ["Trade partners are invited to the Revizto project at the pre-start meeting."]
+  },
+  "glossary": [
+    {"term": "Pre-start", "def": "The meeting where a trade partner is inducted to the project, its standards and its Revizto project before starting work."}
+  ]
+}

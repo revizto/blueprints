@@ -5,7 +5,8 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [Matrix](plugins/revizto-pi-matrix/CHANGELOG.md) ·
 [JSON Converter](plugins/revizto-json-converter/CHANGELOG.md) ·
 [Carbon](mcp-blueprints/revizto-carbon/CHANGELOG.md) ·
-[Classification](mcp-blueprints/revizto-classification/CHANGELOG.md).
+[Classification](mcp-blueprints/revizto-classification/CHANGELOG.md) ·
+[Change Tracker](mcp-blueprints/revizto-change-tracker/CHANGELOG.md).
 
 ## 2 December 2026 — Blueprint 2.0.1 and Matrix 1.0.2 (fix for the Revizto MCP server's output-format check)
 
@@ -20,12 +21,24 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   the page writes an empty state passes it the read's unreadable count and limit flag. Each check is re-run
   on a copy of the page with its defect put back and must fail there. CI runs it for the Blueprint and the Matrix.
 
-## Unreleased — new blueprints
+## 7 December 2026 — Blueprint 2.1.0 and Matrix 1.0.3 (the AECO Explorer skill; Re-check fixes)
+
+- **Blueprint 2.1.0** adds the `aeco-explorer` skill (AECO roles, lifecycle and Revizto feature knowledge, and a
+  builder for an organisation's own Explorer). Its dashboard's Re-check all now asks the server again for details its
+  format check refused, as 2.0.1's notes said it would, and reads the licence's projects again.
+- **Matrix 1.0.3**: Check again and Re-check all ask the server again and read the projects again; the Matrix's own view-cache reset no longer
+  replaces the connection layer's reset of the same name (since 1.0.1); every empty project list uses one wording.
+- **Tests:** `tools/projects/list-projects.test.mjs` also checks that Re-check asks the server again on every path,
+  that the connection reset is declared once (not shadowed), and that no picker writes an empty-state label of its own.
+
+## 3 December 2026 — new blueprints: Carbon, Classification and Change Tracker 1.0.0
 
 - **Revizto Project Intelligence Carbon Blueprint 1.0.0** (`mcp-blueprints/revizto-carbon/`): embodied carbon, A1–A3,
   from a live project's materials, priced against cited factor libraries. Read-only.
 - **Revizto Project Intelligence Classification Blueprint 1.0.0** (`mcp-blueprints/revizto-classification/`): classification
   against the user's own list (MasterFormat or Uniclass 2015); no classification text ships.
+- **Revizto Project Intelligence Change Tracker 1.0.0** (`mcp-blueprints/revizto-change-tracker/`): compare two
+  Revizto object-property exports and write the changes back. Offline.
 - **Shared tools.** `tools/claudeai/port.mjs` derives each new blueprint's claude.ai build and refuses what it
   cannot fully apply; a build that carries the white form controls itself is accepted, never given a second
   copy. `NOTICE` lists the third-party components of every item; the copy in each item's folder follows it,
