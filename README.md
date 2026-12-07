@@ -14,7 +14,9 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) â
 
 Each plugin installs on its own. Install one or both.
 
-The **JSON Converter Blueprint** runs separately through Python. Follow its
+The **JSON Converter Blueprint** runs separately through Python.
+[Download converter 0.1.0 (ZIP)](https://github.com/revizto/blueprints/releases/download/revizto-json-converter-v0.1.0/revizto-json-converter-0.1.0.zip)
+and follow its
 [own setup instructions](plugins/revizto-json-converter/README.md#install-and-check);
 the Claude installation steps below apply to the two plugins only.
 
