@@ -7,6 +7,7 @@
 | `project-intelligence-dashboard` | Install action — deploys the dashboard artifact against the installer's own discovered licence/project. Authored for this plugin. |
 | `skill-aeco-innovation-revizto` | Revizto platform knowledge (3D/2D, issues, stamps, clash, publishing, licensing). Curated copy — content sourced from Revizto Help Centre / Academy / developer.revizto.com. |
 | `skill-aeco-innovation-revizto-api` | Revizto REST API v5, pyRevizto, MCP server, integration patterns. Curated copy — same public sources. Requires Revizto+. |
+| `aeco-explorer` | AECO industry roles (19), RIBA Plan of Work 2020 lifecycle with NZCIC/AIA/ISO 19650 equivalents, glossary and a sourced Revizto feature table; maps the Blueprint's personas to those roles, and builds an organisation's own Explorer page from a config file. Generated from Revizto's AECO Explorer by Revizto's release tooling (not part of this repository): every citation is a public link, and the dataset, references and page template are never hand-edited. |
 
 Cross-references inside the curated skills may name sibling skills (e.g. `revizto-issues`, `revizto-clash`, `integration-patterns`) that are **not** bundled — they are pointers to the wider skill library, not runtime dependencies. Nothing breaks in their absence.
 

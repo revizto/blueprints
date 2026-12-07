@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.3 — Re-check asks the server again (7 December 2026)
+
+A fix release, from the review of 1.0.2.
+
+> **Action required.** Re-run the `project-intelligence-matrix` skill to install 1.0.3. The Terms are unchanged, so
+> you are not asked to accept them again. Your matrices, imports and settings are kept.
+
+- **Check again and Re-check all ask the server again.** Once the Revizto MCP server's format check refused the
+  model-revision details, the Matrix stopped asking for them for the rest of the session, even after the server was
+  fixed. Both buttons now ask again and read the licence's projects again, so a fixed server is picked up without a
+  reload or a new release.
+- **The connection reset works again.** Since 1.0.1 the Matrix's own view-cache reset shared a name with the connection
+  layer's reset and replaced it. It now has its own name, and the connection reset does its job.
+- **One wording for every empty project list.** The project picker that refreshes when the licence list updates
+  wrote its own "No projects in this licence" over "No readable projects", and dropped the unreadable count and the
+  incomplete-read note. It now uses the same wording as the rest of the Matrix.
+
 ## 1.0.2 — a fix for the Revizto MCP server's output-format check (2 December 2026)
 
 A fix release. On the Ireland (EU) region, Connect Revizto could stop at "The Revizto MCP couldn't serve the request —

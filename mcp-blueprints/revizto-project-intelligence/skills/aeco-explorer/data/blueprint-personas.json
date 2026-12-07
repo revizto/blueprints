@@ -1,0 +1,16 @@
+{
+ "_note": "Crosswalk from the nine persona views in the Revizto Project Intelligence Blueprint (2.0.0) to the AECO Explorer roles. The first Explorer id is the closest match; the rest are roles the same Blueprint view often serves. This is the skill's own mapping, not a Revizto product statement.",
+ "blueprintVersion": "2.0.0",
+ "map": [
+  {"blueprint": "Project Owner", "key": "owner", "explorer": ["owner", "ownrep"]},
+  {"blueprint": "Project Manager", "key": "pm", "explorer": ["ownrep", "cm", "dm"], "note": "the Blueprint's Project Manager is a generalist; pick the role that matches who is asking: the client's project manager, site or construction management, or the contractor's design management"},
+  {"blueprint": "Quantity Surveyor", "key": "qs", "explorer": ["qs"]},
+  {"blueprint": "Architect", "key": "arch", "explorer": ["arch"]},
+  {"blueprint": "Engineer", "key": "eng", "explorer": ["eng"]},
+  {"blueprint": "Document Controller", "key": "doc", "explorer": ["im"], "note": "the Explorer has no separate document controller role; document control sits within the information management function"},
+  {"blueprint": "BIM Coordinator", "key": "coord", "explorer": ["bim", "vdc", "mep"]},
+  {"blueprint": "General Contractor", "key": "gc", "explorer": ["gc", "cm"]},
+  {"blueprint": "Trade Contractor", "key": "field", "explorer": ["trade", "mep"]}
+ ],
+ "explorerOnly": ["aim", "im", "de", "bc", "fm", "vibe", "isv"]
+}
