@@ -7,9 +7,10 @@
   category, with every changed parameter. Every parameter present in both exports is compared, geometry and type Id
   and Name included, so a change to any of them makes the element Modified.
 - **How values compare.** A column whose header carries a unit (mm, m, m², m³, ft, deg …) compares as a number, within
-  that unit's tolerance; every other column compares as text, exactly, so `01` to `1` in a Mark is a change. A value
-  present in one export and empty in the other is a data gap, shown with what it was or became and not counted as a
-  change.
+  that unit's tolerance; every other column compares as text, exactly as written, so `01` to `1` or `A` to ` A` in a
+  Mark is a change. Tick **Ignore spaces at the start and end of text values** on Compare to treat `A` and ` A` as the
+  same. A value present in one export and empty in the other is a data gap, shown with what it was or became and not
+  counted as a change; that holds when a whole column is filled in one export and empty in the other, too.
 - **Write the changes back.** The write-back CSV is the later export with every column unchanged, plus the change flag
   and a version label, for Revizto's custom property import; a changes CSV lists every change.
 - **Offline, no connector.** It reads no connector and makes no Revizto call.

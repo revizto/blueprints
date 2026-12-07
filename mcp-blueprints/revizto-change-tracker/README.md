@@ -99,6 +99,9 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 - **Every shared parameter is compared.** Every parameter present in both exports is compared, geometry and
   type Id and Name included, so a change to any of them makes the element Modified and the write-back sets
   Changed = yes on it. **Changes** names the parameters that moved.
+- **Text compares exactly as written.** A leading or trailing space is a change unless you tick **Ignore spaces at
+  the start and end of text values** on Compare. A value filled in one export and empty in the other is a data gap,
+  shown but not counted as a change, even when the whole column is empty in one export.
 - **Which properties it writes, chosen for you.** The change flag is **Change Tracker → Changed** (or **Model
   Change → Changed**) in the later export. The version label goes to **Change Date**, **Changed In**, **Version**,
   **Revision** or **ChangeID** in that same group; if none is there it writes **Changed In**, which must exist in the

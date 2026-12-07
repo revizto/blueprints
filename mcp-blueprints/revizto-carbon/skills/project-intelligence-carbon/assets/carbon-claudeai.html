@@ -1271,7 +1271,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </script>
 <script>
 const LS_NS = "rvz-pice1-";
-const BUILD = {stamp:"2026-12-04.1", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-08.1", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = ["list_scenes_and_models","list_model_objects","list_object_property_definitions"];
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_search_sets"]);
@@ -1369,6 +1369,7 @@ var HOSTCFG = (function () {
     readOnly: h.readOnly === true,
     argContract: h.argContract || {},
     regionNames: (h.regionNames && typeof h.regionNames === "object") ? h.regionNames : {},
+    fallback: (typeof h.fallback === "string" && h.fallback) ? h.fallback : "",
     hooks: h.hooks || {}
   };
 })();
@@ -1677,7 +1678,7 @@ const FAIL_TEXT = {
     return { k: "allowlist", t: APP + "’s tools aren’t authorised for this artifact yet", d: "The Revizto MCP is connected, but this artifact’s own tool allowlist doesn’t cover it — connecting the connector and authorising its tools for this artifact are two separate steps. Re-create the artifact through the install skill (install the plugin, then run the project-intelligence-carbon skill), which declares the read tools into the artifact. See the README “tools not authorised for this artifact” troubleshooting row." };
   },
   nobridge: function () {
-    return { k: "nobridge", t: "No MCP bridge in this host", d: "This viewer cannot run the Revizto connectors for this page, so it cannot reach any connector. There is nothing to fall back to — every figure is read live." };
+    return { k: "nobridge", t: "No MCP bridge in this host", d: "This viewer cannot run the Revizto connectors for this page, so it cannot reach any connector. " + (HOSTCFG.fallback || "There is nothing to fall back to — every figure is read live.") };
   },
   notool: function () {
     return { k: "notool", t: "This server’s MCP build does not expose that tool", d: "The tool this read needs is not available on this connection yet. Pick a server whose build carries it, or wait for this region to be upgraded. The connection itself is healthy." };
@@ -3295,6 +3296,7 @@ function provenanceHtml(kind, raw, ctx) {
   var k = (kind && kind.k) || "error";
   var rem = REMEDIES[k] || REMEDIES.error;
   var c = CORE();
+  if (k === "nobridge" && c && c.HOSTCFG && c.HOSTCFG.fallback) rem = { r: [rem.r[0], c.HOSTCFG.fallback], cannot: rem.cannot };
   var det = c ? c.isDeterministic(kind) : false;
   var local = !!(kind && kind.local);
   var out = '<div class="conn-prov">';
@@ -4151,7 +4153,6 @@ function mopGate(licUuid, prjUuid, sm) {
     scopeNote: "The server says “disabled for this License”. The scope is PER PROJECT — proven by two projects on one licence giving opposite answers."
   };
 }
-const MOP_PROBE_MORE = 11;
 function allModelRefs(sm) {
   const out = [];
   for (const sc of ((sm && sm.scenes) || [])) {
@@ -4197,19 +4198,23 @@ async function probeMop(pfx, prj, opt) {
       {projectUuid: prj.uuid, sceneReviztoId: ref.sceneId, modelReviztoId: ref.modelId,
        limit: 1, elementsOnly: true, linearUnit: "m"}, {timeout: 60000});
     let n = asArray(res && res.objects).length;
-    let sampled = ref;
+    let sampled = ref, incomplete = false;
     if (n === 0 && ex.modelled) {
-      const more = allModelRefs(sm).filter(function (r) { return !(r.sceneId === ref.sceneId && r.modelId === ref.modelId); }).slice(0, MOP_PROBE_MORE);
-      for (const r2 of more) {
-        if (opt && typeof opt.abort === "function" && opt.abort()) break;   
+      const more = allModelRefs(sm).filter(function (r) { return !(r.sceneId === ref.sceneId && r.modelId === ref.modelId); });
+      for (let k = 0; k < more.length; k++) {
+        const r2 = more[k];
+        if (opt && typeof opt.abort === "function" && opt.abort()) { incomplete = true; break; }   
+        if (opt && typeof opt.onProbe === "function") { try { opt.onProbe(k + 2, more.length + 1); } catch (_) {} }
         let res2 = null;
         try { res2 = await callOn(pfx, "list_model_objects", {projectUuid: prj.uuid, sceneReviztoId: r2.sceneId, modelReviztoId: r2.modelId,
           limit: 1, elementsOnly: true, linearUnit: "m"}, {timeout: 20000}); }
-        catch (e2) { if (mcpFailKind(e2).k === "timeout") break; continue; }   
+        catch (e2) { if (mcpFailKind(e2).k === "timeout") { incomplete = true; break; } continue; }   
         const n2 = asArray(res2 && res2.objects).length;
         if (n2 > 0) { n = n2; sampled = r2; break; }
       }
     }
+    if (n === 0 && incomplete) return {state: MOP_UNKNOWN, reason: "probeincomplete", ref: sampled, extraction: ex, entitlement: ent, gate,
+      detail: "The models could not all be asked for an object, so nothing has been concluded; the read itself decides."};
     if (n === 0) {
       if (ent.state === "off") return mopSet(pfx, lic, prjUuid, {state: MOP_BLOCKED, reason: "notprovisioned",
         extraction: ex, entitlement: ent, gate, ref,
@@ -5292,7 +5297,7 @@ async function readLive(){
     if(!sm||!Array.isArray(sm.scenes)) throw shapeErr("list_scenes_and_models","scenes",sm,esc(prj.title));
     const scenes=sm.scenes;
     if(!scenes.length){ RP.end(); connMsg("warn",`<b>${esc(prj.title)}</b> has no published 3D scene in the extraction, so there is nothing to price.`+(ds?` Extraction status: ${esc(ds.status)}.`:"")); setDataBadge("none"); return; }
-    const probe=await probeMop(myConn,prj,{licence:S.conn.licenceUuid,abort}); if(abort()) return;
+    const probe=await probeMop(myConn,prj,{licence:S.conn.licenceUuid,abort,onProbe:(i,n)=>{ if(!abort()) RP.el("rpSub").textContent=`Looking for a model with objects: ${fmt(i)} of ${fmt(n)}…`; }}); if(abort()) return;
     if(probe.state===MOP_BLOCKED){ RP.end(); setDataBadge("none");
       let dx="";
       if(probe.diag){

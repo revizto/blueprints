@@ -996,8 +996,9 @@ def render(d, org, contact, logo=None):
 EVIL = '</script><img src=x onerror=alert(1)>'
 def g_esc(page):
     out = []
-    if page.count('</script>') != 3: out.append(f"script terminators: {page.count('</script>')} (expected 3)")
-    markup = re.sub(r'<script>.*?</script>', '', page, flags=re.S)   # inside a script, text is data (rendered with esc())
+    ends = len(re.findall(r'</script\b', page, re.I))   # any end tag a browser honours, in any case
+    if ends != 3: out.append(f"script terminators: {ends} (expected 3)")
+    markup = re.sub(r'<script\b[^>]*>.*?</script\b[^>]*>', '', page, flags=re.S | re.I)   # inside a script, text is data (rendered with esc())
     if '<img src=x onerror' in markup: out.append('raw markup from config reached the page')
     return out
 evil = copy.deepcopy(built); evil['meta']['org'] = EVIL; evil['personas'][0]['house'] = [EVIL]
@@ -1084,11 +1085,11 @@ class View:
                 m = re.search(rx, pg, re.S); i = re.search(r'<img\b[^>]*>', m.group(0)) if m else None
                 if i: s.slots[k] = i.group(0); pg = pg[:m.start() + i.start()] + pg[m.start() + i.end():]
         s.pg = pg; s.blocks = DATA_RX.findall(pg); rest = DATA_RX.sub('<script></script>', pg)
-        code = re.findall(r'<script\b[^>]*>(.*?)</script\s*>', rest, re.S | re.I)
-        markup = re.sub(r'(<script\b[^>]*>).*?(</script\s*>)', r'\1\2', rest, flags=re.S | re.I).replace(mark, '<span class="orgmark"></span>')
+        code = re.findall(r'<script\b[^>]*>(.*?)</script\b[^>]*>', rest, re.S | re.I)
+        markup = re.sub(r'(<script\b[^>]*>).*?(</script\b[^>]*>)', r'\1\2', rest, flags=re.S | re.I).replace(mark, '<span class="orgmark"></span>')
         s.code = unesc('\n'.join(code)); s.mc = unesc(markup) + '\n' + s.code
-        styles = re.findall(r'<style\b[^>]*>(.*?)</style\s*>', markup, re.S | re.I)
-        tags = re.findall(r'<[a-z][\w-]*\b[^>]*>', re.sub(r'<style\b[^>]*>.*?</style\s*>', '', markup, flags=re.S | re.I), re.I)
+        styles = re.findall(r'<style\b[^>]*>(.*?)</style\b[^>]*>', markup, re.S | re.I)
+        tags = re.findall(r'<[a-z][\w-]*\b[^>]*>', re.sub(r'<style\b[^>]*>.*?</style\b[^>]*>', '', markup, flags=re.S | re.I), re.I)
         vals = [(n.lower(), a or b or c) for t in tags for n, a, b, c in ATTR_RX.findall(t)]
         dec = lambda t: html.unescape(unesc(t)) + '\n' + unesc(html.unescape(t))
         s.css = dec('\n'.join(styles + [v for n, v in vals if n == 'style'] + code))
