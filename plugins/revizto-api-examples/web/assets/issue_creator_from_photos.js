@@ -25,11 +25,11 @@ function fill(sel, placeholder, items, current, onPick, disabled) {
 
 function renderSelects() {
   RV.fillAccountSelect($('#sel_conn'), S.conns, S.conn, (v) => { S.conn = v; loadLicenses(); });
-  RV.projectPicker($('#proj_pick'), {licenses: S.licenses, value: S.project, disabled: !S.conn || !signedIn() || S.loading, placeholder: !S.conn ? 'Choose a Revizto account first' : S.loading ? 'Loading projects…' : 'Choose a project',
+  RV.projectPicker($('#proj_pick'), {licenses: S.licenses, value: S.project, disabled: !S.conn || !signedIn() || S.loading || S.running, placeholder: !S.conn ? 'Choose a Revizto account first' : S.loading ? 'Loading projects…' : 'Choose a project',
     onPick: (l, p) => { S.license = l.uuid; S.project = p.uuid; loadStamps(); }});
   $('#proj_note').textContent = !S.conn ? 'Choose a Revizto account first' : !signedIn() ? 'Sign in to this account first' : S.loading ? 'Loading projects…' : '';
   $('#stamp_note').textContent = !S.project ? 'Choose a project first' : !S.stamps ? 'Loading stamps…' : '';
-  RV.stampPicker($('#stamp_pick'), {stamps: S.stamps, value: S.stamp, disabled: !S.project, placeholder: !S.project ? 'Choose a project first' : !S.stamps ? 'Loading stamps…' : 'Choose a stamp', onPick: (n) => { S.stamp = n.uuid; renderAll(); }});
+  RV.stampPicker($('#stamp_pick'), {stamps: S.stamps, value: S.stamp, disabled: !S.project || S.running, placeholder: !S.project ? 'Choose a project first' : !S.stamps ? 'Loading stamps…' : 'Choose a stamp', onPick: (n) => { S.stamp = n.uuid; renderAll(); }});
 }
 function renderSignin() {
   const el = $('#signin'); el.replaceChildren();
@@ -58,13 +58,14 @@ function fail(e, what) {
 async function loadLicenses() {
   S.licenses = []; S.projects = []; S.license = S.project = S.stamp = ''; S.stamps = null; S.error = ''; renderAll();
   if (!signedIn()) return;
+  const conn = S.conn, stale = () => S.conn !== conn;  /* the user may choose another account while this is loading: such answers are dropped */
   S.loading = true; renderAll();
   try {
-    const r = await RV.api('/api/accounts?connection=' + S.conn);
+    const r = await RV.api('/api/accounts?connection=' + conn); if (stale()) return;
     if (!r.accounts.length) { S.loading = false; S.error = 'This Revizto account has no license this app can use.'; return renderAll(); }
-    S.licenses = await RV.api('/api/license-projects?connection=' + S.conn + '&account=' + r.accounts[0].uuid);  /* a custom app works on one account */
-    S.projects = S.licenses.flatMap((l) => l.projects);
-  } catch (e) { S.loading = false; return fail(e, 'Projects'); }
+    const lic = await RV.api('/api/license-projects?connection=' + conn + '&account=' + r.accounts[0].uuid); if (stale()) return;  /* a custom app works on one account */
+    S.licenses = lic; S.projects = lic.flatMap((l) => l.projects);
+  } catch (e) { if (stale()) return; S.loading = false; return fail(e, 'Projects'); }
   S.loading = false; renderAll();
 }
 async function loadStamps() {
@@ -103,7 +104,7 @@ async function clearPhotos() {
 }
 function renderPhotos() {
   const host = $('#photo_list'); host.replaceChildren();
-  $('#btn_clear').hidden = !S.photos.length;
+  $('#btn_clear').hidden = !S.photos.length; $('#btn_clear').disabled = S.running;  /* clearing mid-batch would delete the files still waiting to be sent */
   const gps = S.photos.filter((p) => p.lat !== null).length;
   $('#photo_note').textContent = S.photos.length ? S.photos.length + ' photo' + (S.photos.length === 1 ? '' : 's') + ' · ' + gps + ' with GPS' : '';
   if (!S.photos.length) return;
@@ -173,6 +174,7 @@ async function go() {
   let o; try { o = options(); } catch (e) { S.error = e.message; return renderMsg(); }
   const todo = S.photos.filter((p) => p.state !== 'ok'), stamp = (S.stamps || []).find((s) => s.uuid === S.stamp), proj = S.projects.find((p) => p.uuid === S.project);
   if (!todo.length || !stamp || !proj) return;
+  const dest = {connection: S.conn, project: S.project, project_id: proj.id, stamp: S.stamp};  /* what the user confirmed: every request of the batch uses exactly this, whatever the pickers show later */
   const fname = $('#o_fname').checked, title = $('#o_title').value.trim();
   if (!fname && !title) { S.error = 'Enter an issue title, or tick the box to use each photo\'s file name.'; return renderMsg(); }
   const noGps = todo.filter((p) => p.lat === null).length;
@@ -183,7 +185,7 @@ async function go() {
     if (S.stop) break;
     p.state = 'wait'; p.msg = ''; renderPhotos();
     try {
-      const r = await RV.api(BASE + '/create', Object.assign({connection: S.conn, project: S.project, project_id: proj.id, stamp: S.stamp, photo: p.id, title: fname ? p.name.replace(/\.[^.]*$/, '') : title}, o));
+      const r = await RV.api(BASE + '/create', Object.assign({}, dest, {photo: p.id, title: fname ? p.name.replace(/\.[^.]*$/, '') : title}, o));
       p.state = 'ok'; p.msg = (r.positioned ? 'Created and placed (EPSG:' + r.epsg + ')' : 'Created, no position') + (r.warnings.length ? '. ' + r.warnings.join(' ') : '');
       done++;
     } catch (e) {

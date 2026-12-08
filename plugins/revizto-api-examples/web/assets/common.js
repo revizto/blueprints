@@ -23,8 +23,11 @@
   function showGate(terms, onDone) {
     if (gateOpen) return gateOpen;
     gateOpen = new Promise(async (resolve) => {
-      let t = terms; if (!t) { try { t = await api('/api/terms'); } catch (e) { gateOpen = null; return resolve(); } }
+      let t = terms; if (!t) { try { t = await api('/api/terms'); } catch (e) {  /* the Terms cannot be shown, so nothing works: say why instead of leaving a silent page */
+        gateOpen = null; const w = mk('div', 'tcs'), b = mk('div', 'tcs-box'), hd = mk('div', 'tcs-head'); w.setAttribute('role', 'alertdialog');
+        hd.append(mk('h2', '', 'The Terms and Conditions cannot be shown'), mk('p', 'ap-msg err', e.message || 'Unknown error.')); b.append(hd); w.append(b); document.body.append(w); return resolve(); } }
       const review = !!onDone;  /* opened from the Terms link: read only */
+      let release = () => {}, done = () => { gateOpen = null; resolve(); };
       const wrap = mk('div', 'tcs'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'tcs_h');
       const box = mk('div', 'tcs-box'), head = mk('div', 'tcs-head');
       const h = mk('h2', '', review ? 'Terms and Conditions' : 'Before you start: Terms and Conditions'); h.id = 'tcs_h';
@@ -36,7 +39,7 @@
       foot.append(link);
       if (review) {
         if (t.record) foot.append(mk('p', 'ap-note', 'Accepted by ' + t.record.name + ' on ' + t.record.at + ' (' + t.record.version + ').'));
-        const close = mk('button', 'ap-btn alt tcs-close', 'Close'); close.type = 'button'; close.addEventListener('click', () => { wrap.remove(); gateOpen = null; resolve(); });
+        const close = mk('button', 'ap-btn alt tcs-close', 'Close'); close.type = 'button'; close.addEventListener('click', () => done());
         foot.append(close);
       } else {
         const lab = mk('label', 'tcs-agree'), cb = mk('input'); cb.type = 'checkbox'; lab.append(cb, mk('span', '', t.agreeText));
@@ -46,12 +49,24 @@
         cb.addEventListener('change', check); nm.addEventListener('input', check);
         go.addEventListener('click', async () => {
           go.disabled = true; msg.className = 'ap-msg'; msg.textContent = '';
-          try { await api('/api/terms/accept', {agree: true, name: nm.value}); wrap.remove(); gateOpen = null; resolve(); }
+          try { await api('/api/terms/accept', {agree: true, name: nm.value}); done(); }
           catch (e) { msg.className = 'ap-msg err'; msg.textContent = e.message; check(); }
         });
         foot.append(f, lab, msg, go);
       }
       box.append(head, body, foot); wrap.append(box); document.body.append(wrap);
+      /* a real modal: the rest of the page cannot be reached by keyboard or screen reader while the Terms are open, and Tab stays inside the box */
+      const before = document.activeElement, hidden = [];
+      for (const el of Array.from(document.body.children)) if (el !== wrap && !el.inert) { el.inert = true; hidden.push(el); }
+      release = () => { for (const el of hidden) el.inert = false; if (before && before.focus && document.contains(before)) before.focus(); };
+      done = () => { wrap.remove(); release(); gateOpen = null; resolve(); };
+      wrap.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const f = Array.from(wrap.querySelectorAll('a[href],button,input,select,textarea')).filter((x) => !x.disabled && x.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
       (review ? foot.querySelector('button') : box.querySelector('input[type=text],input.ap-in')).focus();
     });
     return gateOpen;

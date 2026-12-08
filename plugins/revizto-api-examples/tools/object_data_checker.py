@@ -165,7 +165,11 @@ def drill_filters(p):
 
     must = []
     if mask and mask != "*":
-        must.append({"node": "filter", "operator": "wildcard", "category": "Item", "property": "Type", "value": mask})
+        # "Cat: *" and "Cat: Fam: *" must also match the shorter names "Cat" and "Cat: Fam" (an object whose type has fewer parts), or those objects
+        # are counted in the table but missing from the list and the CSV
+        masks = [mask] + ([mask[:-3]] if mask.endswith(": *") and len(mask) > 3 else [])
+        nodes = [{"node": "filter", "operator": "wildcard", "category": "Item", "property": "Type", "value": m} for m in masks]
+        must.append(nodes[0] if len(nodes) == 1 else {"node": "collection", "type": "or", "nodes": nodes})
     if miss == "any":
         must.append({"node": "collection", "type": "or", "nodes": [missing(x) for x in props]})
     elif miss == "complete":
@@ -192,7 +196,7 @@ def run_drill(p):
     pf = [{"category": x["c"], "name": x["n"]} for x in props] + [{"category": "Item", "name": "Type"}, {"category": "Item", "name": "Name"}]
     rows, more = [], False
     models = p["models"]
-    for mi, m in enumerate(models):
+    for m in models:
         for items in read_pages(conn, project, m["scene"], m["model"], pf, nf, None, limit=min(limit + 1, 1000)):
             for it in items:
                 if len(rows) >= limit:
@@ -205,11 +209,9 @@ def run_drill(p):
                     v = pm.get((x["c"], x["n"]))
                     row["c%d" % (i + 1)] = "" if v is None else str(v)
                 rows.append(row)
-            if len(rows) >= limit:
+            if more:  # stop only once one object beyond the limit proves the list is cut; reading on (even to the next page or model) is what finds it
                 break
-        if len(rows) >= limit:
-            if mi < len(models) - 1:
-                more = True
+        if more:
             break
     return {"rows": rows, "truncated": more}
 

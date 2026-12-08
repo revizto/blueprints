@@ -11,7 +11,7 @@ import time
 import uuid
 
 from core import issues, photos
-from core.revizto_api import ApiError, call, current_user_email
+from core.revizto_api import ApiError, AuthRequired, call, current_user_email
 from core.server import connection_of, page, route
 from core.session import SESSION
 from tools import register_tool
@@ -154,6 +154,8 @@ def api_create(req):
         why = issues.post_comment(conn, project_id, issue_uuid, who, "markup", file_bytes=jpeg, filename=jpg_name, content_type="image/jpeg")
     except ApiError as e:
         why = str(e)
+    except AuthRequired:  # the issue exists: report it as a warning so the page never creates it twice
+        why = "your Revizto sign-in ended"
     if why:
         warnings.append("The issue was created, but the photo could not be added as a comment: %s" % why)
     return {"ok": True, "uuid": issue_uuid, "positioned": placed is not None, "epsg": placed, "warnings": warnings}

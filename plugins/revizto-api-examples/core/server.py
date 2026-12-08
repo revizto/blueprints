@@ -185,7 +185,12 @@ class Handler(BaseHTTPRequestHandler):
     def _asset(self, name):
         if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name.startswith("."):
             return self._send(404, {"error": "not found"})
-        f = WEB / "assets" / name
+        root = (WEB / "assets").resolve()
+        f = (root / name).resolve()
+        try:  # belt and braces: whatever the name, the file must be inside the assets folder
+            f.relative_to(root)
+        except ValueError:
+            return self._send(404, {"error": "not found"})
         ctype = CONTENT_TYPES.get(f.suffix.lower())
         if not ctype or not f.is_file():
             return self._send(404, {"error": "not found"})

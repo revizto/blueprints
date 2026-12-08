@@ -23,8 +23,8 @@ CHIPS = ["Experimental example", "May change or break", "Runs on your computer",
 def _terms_bytes():
     try:
         return TERMS_FILE.read_bytes()
-    except OSError:
-        return b""
+    except OSError as e:  # fail closed: an unreadable file must never count as empty Terms that can be accepted
+        raise ConfigError("Could not read TERMS.md. Restore the file before using the program.") from e
 
 
 def version():
@@ -72,7 +72,10 @@ def record():
 
 def accepted():
     r = record()
-    return bool(r and r.get("terms_version") == version())
+    try:
+        return bool(r and r.get("terms_version") == version())
+    except ConfigError:  # Terms cannot be read: nothing counts as accepted
+        return False
 
 
 def accept(name):

@@ -115,8 +115,9 @@ async function loadAccount(keep) {  /* keep: the draft already holds a project (
   renderAll();
   if (!signedIn()) return;
   setBusy('acc', 'Loading projects…');
-  try { const r = await api('/api/accounts?connection=' + S.conn); S.accounts = r.accounts; S.hiddenAccounts = r.hidden; S.error = ''; if (S.accounts.length) { S.account = S.accounts[0].uuid;  /* a custom app works on one account, so there is nothing to choose */ setBusy('acc'); renderAll(); return loadLicenses(keep); } }
-  catch (e) { handleErr(e, 'Accounts'); } finally { setBusy('acc'); }
+  const conn0 = S.conn;
+  try { const r = await api('/api/accounts?connection=' + conn0); if (S.conn !== conn0) return;  /* another account was chosen meanwhile: this answer is stale */ S.accounts = r.accounts; S.hiddenAccounts = r.hidden; S.error = ''; if (S.accounts.length) { S.account = S.accounts[0].uuid;  /* a custom app works on one account, so there is nothing to choose */ setBusy('acc'); renderAll(); return loadLicenses(keep); } }
+  catch (e) { if (S.conn === conn0) handleErr(e, 'Accounts'); } finally { if (S.conn === conn0) setBusy('acc'); }
   renderAll();
 }
 async function loadLicenses(keep) {  /* the licenses of the account, each with its projects: they fill the one Project dropdown */
@@ -127,7 +128,7 @@ async function loadLicenses(keep) {  /* the licenses of the account, each with i
   const conn = S.conn;
   setBusy('lic', 'Loading licenses and projects…');
   try { const l = await api('/api/license-projects?connection=' + S.conn + '&account=' + S.account); if (S.conn !== conn) return; S.licenses = l; S.projects = l.flatMap((x) => x.projects); }
-  catch (e) { handleErr(e, 'Projects'); } finally { setBusy('lic'); }
+  catch (e) { if (S.conn === conn) handleErr(e, 'Projects'); } finally { if (S.conn === conn) setBusy('lic'); }
   renderAll();
 }
 function resetDraft() {  /* forget what was loaded for the project being added (the projects already in the list are untouched) */
@@ -231,7 +232,7 @@ async function runJob(job) {
     if (e.jobs[kind] !== job) { clearInterval(job.timer); return; }
     if (r.state === 'running') { const p = r.progress; setBusy(tag, 'Reading ' + label + ': ' + fmtN(p.objects) + ' objects read' + (p.total ? ' (' + p.done + ' of ' + p.total + ' steps done)' : '') + '…'); return; }
     clearInterval(job.timer); finishJob(job); delete e.jobs[kind]; setBusy(tag);
-    if (r.state === 'done') { e[kind] = r.result; e.error = ''; S.updatedAt = Date.now(); if (kind === 'objs' && S.cmp && S.entries.every((x) => x.objs || x.error)) refreshReport(tallyAll()); }
+    if (r.state === 'done') { e[kind] = r.result; e.error = ''; S.updatedAt = Date.now(); if (kind === 'objs' && S.cmp && S.entries.every((x) => !x.jobs.objs && (x.objs || x.error))) refreshReport(tallyAll()); }  /* only when every project's new read has finished (the old results are kept while they run) */
     else if (r.state === 'error') jobFailed(e, kind, r.error || {message: 'Reading failed.'});
     renderAll();
   }, 700);

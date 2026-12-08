@@ -4,7 +4,7 @@ import json
 import re
 import uuid
 
-from .revizto_api import ApiError, call, current_user_email, is_email
+from .revizto_api import ApiError, AuthRequired, call, current_user_email, is_email
 
 
 def parse_template_fields(raw):
@@ -170,7 +170,7 @@ def create_issue(p):
     if p.get("csv") or p.get("comment_text"):  # the issue exists now; a problem with a comment must not hide that, so it is reported as a warning
         try:  # comments are added on behalf of the user who is signed in
             who = current_user_email(conn)
-        except ApiError:
+        except (ApiError, AuthRequired):  # the issue exists: a lost sign-in must not turn this into a failure (a retry would create a second issue)
             who = None
         who = who or reporter_email(created, fields)
         if not who:
@@ -181,6 +181,8 @@ def create_issue(p):
                     why = fn()
                 except ApiError as e:
                     why = str(e)
+                except AuthRequired:
+                    why = "your Revizto sign-in ended"
                 if why:
                     warnings.append("The issue was created, but the %s could not be added: %s" % (label, why))
                 return not why

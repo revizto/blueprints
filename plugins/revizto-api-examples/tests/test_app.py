@@ -21,11 +21,13 @@ os.environ["REVIZTO_API_EXAMPLES_DATA"] = DATA   # before the program is importe
 
 import tools  # noqa: E402
 from core import config, issues, server, terms  # noqa: E402
-from core.revizto_api import ApiError, encode_multipart, region_ids, region_name  # noqa: E402
+from core.revizto_api import ApiError, AuthRequired, encode_multipart, region_ids, region_name  # noqa: E402
 from core.session import SESSION  # noqa: E402
 from tools import object_data_checker  # noqa: E402
 
 tools.load_all()
+from core import revizto_api  # noqa: E402
+revizto_api._REGIONS["list"] = [{"id": i, "name": n, "base": "https://api.%s.revizto.com" % i} for i, n in revizto_api.FALLBACK_REGIONS]  # the tests never contact regions.revizto.com
 REGION = region_ids()[0]
 
 
@@ -120,6 +122,19 @@ class Terms(unittest.TestCase):
         r["terms_version"] = "Version 0.0"
         config.write_json(terms.RECORD_FILE, r)
         self.assertFalse(terms.accepted())
+
+    def test_unreadable_terms_fail_closed(self):
+        terms.accept("Ada Lovelace")
+        real = terms.TERMS_FILE
+        terms.TERMS_FILE = real.with_name("does-not-exist.md")
+        try:
+            self.assertFalse(terms.accepted())  # an accepted record does not count when the Terms cannot be read
+            with self.assertRaises(config.ConfigError):
+                terms.accept("Ada Lovelace")
+            with self.assertRaises(config.ConfigError):
+                terms.payload()
+        finally:
+            terms.TERMS_FILE = real
 
     def test_the_copy_matches_the_repository(self):
         repo = ROOT.parent.parent / "TERMS.md"
@@ -331,6 +346,26 @@ class Issues(unittest.TestCase):
         f = issues.issue_fields("T", {"abbr": "QA"}, ["1"])
         self.assertEqual(set(f), {"title", "stampAbbr", "selectionObjects"})
 
+    def test_a_lost_sign_in_after_the_issue_exists_is_a_warning_not_a_failure(self):
+        calls = []
+
+        def fake_call(conn, method, path, **k):
+            calls.append(path)
+            if path == "/v5/issue/add":
+                return {"id": 5}
+            raise AuthRequired()
+        tpl = {"uuid": "u" * 36, "role": 1, "abbr": "QA", "type": None, "title": "T"}
+        saved = (issues.call, issues.stamp_templates, issues.current_user_email)
+        issues.call, issues.stamp_templates = fake_call, lambda *a, **k: [tpl]
+        issues.current_user_email = lambda conn: (_ for _ in ()).throw(AuthRequired())
+        try:
+            r = issues.create_issue({"conn": "c", "project": "p", "project_id": 1, "stamp": "u" * 36, "title": "T", "object_ids": ["1"], "csv": "a\r\n", "comment_text": "hi"})
+        finally:
+            issues.call, issues.stamp_templates, issues.current_user_email = saved
+        self.assertTrue(r["ok"] and r["uuid"])  # the issue is reported, so the page never creates it twice
+        self.assertTrue(r["warnings"])
+        self.assertEqual(calls, ["/v5/issue/add"])
+
     def test_multipart(self):
         body, ctype = encode_multipart({"fields": '{"a": 1}'}, {"file_1": ("x.csv", b"a,b\r\n", "text/csv")})
         boundary = ctype.split("boundary=")[1].encode()
@@ -351,6 +386,26 @@ class ObjectDataCheckerParams(unittest.TestCase):
         for b in ({"project": "short"}, {"project": self.P, "models": [{"scene": "x", "model": "2"}]}):
             with self.assertRaises(ApiError):
                 object_data_checker.clean_params(b, "conn")
+
+    def _drill(self, pages, limit):
+        real = object_data_checker.read_pages
+        pages = [[{"objectReviztoId": i, "properties": []} for i in page] for page in pages]
+        object_data_checker.read_pages = lambda *a, **k: iter(pages)
+        try:
+            return object_data_checker.run_drill({"conn": "c", "project": self.P, "props": [{"c": "C", "n": "P"}], "models": [{"scene": "1", "model": "2"}], "limit": limit})
+        finally:
+            object_data_checker.read_pages = real
+
+    def test_export_is_marked_truncated_when_more_rows_follow_a_full_page(self):
+        r = self._drill([range(100), range(100, 101)], 100)   # exactly the limit on a page boundary, one more on the next page
+        self.assertEqual((len(r["rows"]), r["truncated"]), (100, True))
+        r = self._drill([range(100)], 100)                     # exactly the limit and nothing more
+        self.assertEqual((len(r["rows"]), r["truncated"]), (100, False))
+
+    def test_a_type_mask_also_matches_the_shorter_names(self):
+        f = object_data_checker.drill_filters({"props": [], "mask": "Wall: Basic: *"})
+        self.assertEqual([n["value"] for n in f["nodes"]], ["Wall: Basic: *", "Wall: Basic"])
+        self.assertEqual(object_data_checker.drill_filters({"props": [], "mask": "Wall: Basic"})["value"], "Wall: Basic")
 
     def test_session_projects_are_cleaned(self):
         good = {"conn": "c1", "project": self.P, "projectId": 5, "title": "T", "license": "L", "models": ["1", 2], "ssel": [self.P] * 20, "stamp": self.P,

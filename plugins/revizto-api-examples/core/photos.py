@@ -165,10 +165,12 @@ def store(name, data):
         raise ApiError("%s is not a supported photo type (%s)." % (name, ", ".join(allowed)))
     info = read_photo(data)
     pid = uuid.uuid4().hex
-    path = _dir() / (pid + ".bin")
-    path.write_bytes(data)
-    item = dict(info, id=pid, name=name, size=len(data), path=path)
-    with _LOCK:
+    with _LOCK:  # capacity check, temporary folder, file and registration happen together, so parallel uploads and Clear cannot interleave
+        if len(_STORE["items"]) >= MAX_PHOTOS:
+            raise ApiError("At most %d photos can be held at once. Create issues for these first, or remove some." % MAX_PHOTOS)
+        path = _dir() / (pid + ".bin")
+        path.write_bytes(data)
+        item = dict(info, id=pid, name=name, size=len(data), path=path)
         _STORE["items"][pid] = item
     return public(item)
 
