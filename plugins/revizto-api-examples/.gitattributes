@@ -1,0 +1,6 @@
+# Preserve the reviewed release bytes and hashes on every operating system.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+*.pb binary
+*.vimsst binary
+*.vimctst binary
+*.aptmpl binary

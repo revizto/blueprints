@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-token" content="__TOKEN__">
+<title>Settings · __APP_NAME__</title>
+<link rel="icon" href="/assets/revizto-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<style>
+.cn-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.cn-item{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--teal-wash);border:1px solid var(--teal-light);border-radius:14px}
+.cn-region{margin:14px 0 -4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:10px}
+.cn-region::after{content:"";flex:1;height:1px;background:var(--teal-light)}
+.cn-region:first-child{margin-top:4px}
+.cn-info{min-width:0;flex:1 1 320px}
+.cn-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+.cn-item h4{margin:0;font-size:17px;font-weight:500}
+.cn-meta{color:var(--conc-mid);font-size:13px;margin:0;display:flex;flex-direction:column;gap:3px}
+.cn-line{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.cn-k{min-width:92px;color:var(--teal-mid);color:#5F8585;font-size:12px}
+.cn-meta code{background:var(--white);word-break:break-all}
+.cn-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--teal-mid);color:var(--conc-mid);background:var(--white)}
+.cn-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal-mid)}
+.cn-pill.on{background:#DDF3F3;border-color:var(--teal);color:var(--conc)}
+.cn-pill.on::before{background:var(--teal)}
+.cn-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cn-btn{min-height:34px;padding:0 16px;font-size:14px}
+.cn-btn.danger{border-color:transparent;background:transparent;color:var(--red)}
+.cn-btn.danger:hover{background:var(--red-tint);border-color:var(--red-strong)}
+.cn-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px 16px;align-items:end}
+.cn-result{margin:0;flex-basis:100%}
+.cn-edit{flex-basis:100%;border-top:1px solid var(--teal-light);padding-top:14px}
+.cn-edit .ap-row,#form .ap-row,#prefs .ap-row{margin-top:16px}
+.cn-check{display:flex;gap:10px;align-items:center}
+.cn-check input{accent-color:var(--teal);width:16px;height:16px}
+.cn-narrow{max-width:240px}
+</style>
+</head>
+<body>
+<!--include:header-->
+<main class="ap-main">
+ <h1><span>Settings</span></h1>
+ <p class="ap-msg" id="msg" role="status"></p>
+
+ <section class="ap-card" aria-labelledby="list_h">
+  <h2 id="list_h">Connected Revizto Accounts</h2>
+  <p class="ap-note">The Revizto accounts you can choose in the tools. Each one is connected through a custom app you create in the Revizto Developer Portal, which works on a single account.</p>
+  <div class="cn-list" id="list"></div>
+ </section>
+
+ <section class="ap-card" aria-labelledby="form_h">
+  <h2 id="form_h">Connect a Revizto account</h2>
+  <ol>
+   <li>In Revizto Workspace, open the <b>Tools</b> menu in the top toolbar, choose <b>Manage account info</b>, then click the <b>Developer Portal</b> link.</li>
+   <li>Click the <b>Add custom app</b> button.</li>
+   <li>Fill in the fields:
+    <ul>
+     <li><b>App name</b>: anything that tells you what it is for, for example <code>Revizto API Examples</code>.</li>
+     <li><b>Redirect URIs</b>: <code>http://127.0.0.1/callback</code>. It must be exactly this, so Revizto can send you back to this program after you sign in.</li>
+     <li><b>Description</b>: a short note for yourself and your admins, for example <code>Runs example tools on my computer that read Revizto data through the API</code>.</li>
+     <li><b>API notification contacts</b>: the email address (yours or your team's) that Revizto may contact about changes to the API.</li>
+    </ul></li>
+   <li>The Developer Portal then shows the <b>Client ID</b> and <b>Client Secret</b>. Copy both now: the secret is shown only once. Then click <b>OK</b>.</li>
+   <li>After you click OK, the portal lets you <b>activate</b> the app. Activate it, otherwise sign-in will not work.</li>
+   <li>Come back here, pick the <b>region</b> of your Revizto account, paste the Client ID and Client Secret below, and press <b>Save and sign in</b>.</li>
+  </ol>
+  <form id="form" autocomplete="off" novalidate>
+   <div class="cn-form">
+    <div class="ap-field"><label class="ap-lbl" for="f_region">Region</label><select class="ap-in" id="f_region"></select></div>
+    <div class="ap-field"><label class="ap-lbl" for="f_id">Client ID</label><input class="ap-in" id="f_id" spellcheck="false"></div>
+    <div class="ap-field"><label class="ap-lbl" for="f_secret">Client Secret</label><input class="ap-in" id="f_secret" type="password" spellcheck="false" autocomplete="new-password"></div>
+   </div>
+   <div class="ap-row"><button type="submit" class="ap-btn" id="f_save">Save and sign in</button></div>
+  </form>
+ </section>
+
+ <section class="ap-card" aria-labelledby="prefs_h">
+  <h2 id="prefs_h">Preferences</h2>
+  <form id="prefs" novalidate>
+   <div class="ap-field cn-narrow"><label class="ap-lbl" for="p_port">Port</label><input class="ap-in" id="p_port" type="number" min="1024" max="65535"></div>
+   <p class="ap-note">The program's address is <code>http://127.0.0.1:<i>port</i>/</code>. If the port is busy, a free one is used instead.</p>
+   <label class="cn-check"><input type="checkbox" id="p_open"> Open the home page in my browser when the program starts</label>
+   <p class="ap-note">Changes apply the next time you start the program. Saved in <code id="p_folder"></code>.</p>
+   <div class="ap-row"><button type="submit" class="ap-btn" id="p_save">Save preferences</button></div>
+  </form>
+ </section>
+</main>
+<!--include:footer-->
+<script src="/assets/common.js"></script>
+<script src="/assets/settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-token" content="__TOKEN__">
+<title>__APP_NAME__</title>
+<link rel="icon" href="/assets/revizto-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<!--include:header-->
+<main class="ap-main">
+ <h1>Revizto <span>API Examples</span></h1>
+ <section class="ap-card ap-about" aria-labelledby="about_h">
+  <h2 id="about_h">What is this?</h2>
+  <p>Revizto API Examples is a set of small tools that show what you can do with the Revizto REST API. Each one works with data from your own Revizto account and helps with a real task. The tools only read your data until you untick <b>Read-only</b> in the page header; then the ones that can also create or update things in Revizto, such as issues, are allowed to. The code is open for you to read, change or build on.</p>
+  <ul>
+   <li><b>It runs on your computer.</b> The pages you see are served by a small program on your own machine, and it talks only to Revizto. Nothing is sent anywhere else.</li>
+   <li><b>You stay in control.</b> You connect your own Revizto account with a custom app you create in the Revizto Developer Portal. The tools only read data unless you untick <i>Read-only</i> in the page header, and even then they ask you to confirm each time.</li>
+   <li><b>They are examples.</b> Experimental, not a supported Revizto product, and they may change or stop working. Read the Terms (link in the footer) before relying on them.</li>
+  </ul>
+ </section>
+ <p class="ap-msg" id="msg" role="status"></p>
+ <section class="ap-section" aria-labelledby="tools_h">
+  <h2 id="tools_h">Choose a tool</h2>
+  <div class="ap-grid" id="tools"></div>
+ </section>
+</main>
+<!--include:footer-->
+<script src="/assets/common.js"></script>
+<script src="/assets/home.js"></script>
+</body>
+</html>

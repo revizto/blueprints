@@ -1,0 +1,6 @@
+# Only the Issue Creator from Photos tool needs these. The rest of the program uses just the Python standard library.
+# Install: python -m pip install -r requirements.txt
+Pillow>=9.4
+pyproj>=3.4
+# Optional: lets the tool read HEIC/HEIF photos (the iPhone format). The tool works without it.
+pillow-heif>=0.13

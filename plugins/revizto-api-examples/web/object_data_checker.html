@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-token" content="__TOKEN__">
+<title>Object Data Checker · __APP_NAME__</title>
+<link rel="icon" href="/assets/revizto-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/object_data_checker.css">
+</head>
+<body>
+<!--include:header-->
+<div class="rv" id="rv">
+ <header class="ap-pagehead">
+  <h1 id="title">Object Data <span class="rv-accent">Checker</span></h1>
+  <p class="ap-lede">Checks how complete the object properties in your models are, and lists the objects with gaps.</p>
+  <details class="ap-how">
+   <summary>How it works</summary>
+   <div class="ap-how-b">
+    <ul>
+     <li>It reads every object in the models you choose through the Revizto REST API, so the counts are exact. An object is complete when it has a value for every property you check.</li>
+     <li>Add one project, or several (from any of your connected accounts) to check them together: you get one overall score and can drill down by project.</li>
+     <li>Click any number to list the objects behind it, download them as a CSV, or create a Revizto issue linked to them. Creating issues adds a real issue to each project involved, after you confirm, so try it on a test project first.</li>
+     <li>Figures are read live from Revizto and counted by this tool's own rules (an empty value counts as missing). Before you share them, spot-check a few objects in Revizto and make sure the project's data status says up to date.</li>
+     <li>CSV downloads are saved to your computer and contain project data.</li>
+    </ul>
+   </div>
+  </details>
+ </header>
+ <section class="rv-controls rv-first" id="controls" aria-label="Projects">
+  <h2 class="rv-h2">1. Projects</h2>
+  <div id="added"></div>
+  <h3 class="rv-h3" id="add_h">Add a project</h3>
+  <div class="rv-crow rv-crow4">
+   <div class="rv-field"><label class="rv-lbl" for="sel_conn">Revizto Account</label><select class="dash-select" id="sel_conn"></select></div>
+   <div class="rv-field"><span class="rv-lbl" id="lbl_project">Project</span><div id="proj_pick" aria-labelledby="lbl_project"></div></div>
+   <div class="rv-field"><span class="rv-lbl" id="lbl_stamp">Stamp for issues (optional)</span><div id="stamp_pick" aria-labelledby="lbl_stamp"></div><span class="rv-note">Used when you create issues from this project's objects.</span></div>
+  </div>
+  <div id="signin" class="rv-signin" hidden></div>
+  <div class="rv-crow rv-crow2">
+   <div class="rv-field"><span class="rv-lbl" id="lbl_models">Models (in this project)</span><div id="ms_models" aria-labelledby="lbl_models"></div></div>
+   <div class="rv-field"><span class="rv-lbl" id="lbl_sets">Search Sets (in this project)</span><div id="ms_sets" aria-labelledby="lbl_sets"></div><span class="rv-note">Only the objects in these Search Sets are checked. The score without them is shown once, for comparison.</span></div>
+  </div>
+  <div class="rv-pstat" id="pstat" role="status" aria-live="polite" hidden></div>
+  <div class="rv-row2"><button class="rv-btn" id="btn_add" type="button" disabled>Add project</button><span class="rv-note" id="add_note"></span></div>
+ </section>
+
+ <section class="rv-controls" id="checks" aria-label="What to check">
+  <h2 class="rv-h2">2. What to check</h2>
+  <div class="rv-crow rv-crow2">
+   <div class="rv-field"><span class="rv-lbl" id="lbl_props">Properties to Check</span><div id="ms_props" aria-labelledby="lbl_props"></div><span class="rv-note" id="props_note"></span><span class="rv-note">An empty value counts as missing. You choose up to 8 properties.</span></div>
+   <div class="rv-field"><label class="rv-lbl" for="target">Target (all projects together)</label><div class="rv-numwrap"><input class="rv-num" id="target" type="number" min="1" max="100" step="1" value="90" title="The share of all objects in all the projects that must be complete to meet your target"><span class="rv-note">% complete</span></div><span class="rv-note">Saved in this browser only.</span></div>
+  </div>
+ </section>
+
+ <div class="rv-load" id="loadbar" role="status" aria-live="polite"></div>
+ <p class="rv-msg" id="msg" role="status"></p>
+ <div id="results"></div>
+
+</div>
+<div id="drill"></div>
+<!--include:footer-->
+<script src="/assets/common.js"></script>
+<script src="/assets/object_data_checker.js"></script>
+</body>
+</html>
