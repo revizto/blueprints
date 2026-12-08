@@ -111,6 +111,7 @@ function handleErr(e, what) {
 /* ---------------- loading the cascade (for the project being added) ---------------- */
 async function loadAccount(keep) {  /* keep: the draft already holds a project (Edit), so only the lists are loaded */
   S.accounts = []; S.hiddenAccounts = 0; S.licenses = []; S.projects = []; S.account = '';
+  setBusy('acc'); setBusy('lic');  /* a request still running for the previous account is ignored when it ends, so its "Loading…" must not stay */
   if (!keep) { S.license = S.project = ''; resetDraft(); }
   renderAll();
   if (!signedIn()) return;
@@ -725,7 +726,8 @@ const maskOf = (x) => {
   if (!('category' in x) || !x.category) return '*';
   if (!('family' in x)) return x.category + ': *';
   if (!('type' in x)) return x.family ? x.category + ': ' + x.family + ': *' : x.category + ': *';
-  return x.type ? x.category + ': ' + x.family + ': ' + x.type : x.category + ': ' + x.family;
+  if (x.type) return x.category + ': ' + x.family + ': ' + x.type;
+  return x.family ? x.category + ': ' + x.family : x.category;  /* a plain type such as "Wall" has no family and no type: its full name is just the category */
 };
 const nodeChips = (n) => { const out = []; if ('projectName' in n.fx) out.push(['Project', n.fx.projectName]); if ('modelName' in n.fx) out.push(['Model', n.fx.modelName]); for (const k of ['category', 'family', 'type']) if (k in n.fx) out.push([LEVEL_LBL[k], n.fx[k] || '(none)']); return out; };
 

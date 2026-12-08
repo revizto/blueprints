@@ -56,7 +56,8 @@ function fail(e, what) {
   renderAll();
 }
 async function loadLicenses() {
-  S.licenses = []; S.projects = []; S.license = S.project = S.stamp = ''; S.stamps = null; S.error = ''; renderAll();
+  S.licenses = []; S.projects = []; S.license = S.project = S.stamp = ''; S.stamps = null; S.error = ''; S.loading = false;  /* a request for the previous account is ignored when it ends, so its "Loading…" must not stay */
+  renderAll();
   if (!signedIn()) return;
   const conn = S.conn, stale = () => S.conn !== conn;  /* the user may choose another account while this is loading: such answers are dropped */
   S.loading = true; renderAll();
