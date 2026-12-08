@@ -184,6 +184,17 @@ class Server(unittest.TestCase):
     def test_api_needs_the_token(self):
         self.assertEqual(self.req("GET", "/api/session", token=False)[0], 403)
 
+    def test_a_negative_content_length_is_refused_at_once(self):
+        for ctype in ("application/json", "application/octet-stream"):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)   # a hang (read until end of stream) would end in a timeout here
+            c.putrequest("POST", "/api/terms/accept")
+            c.putheader("Host", "127.0.0.1:%d" % self.port)
+            c.putheader("Content-Type", ctype)
+            c.putheader("Content-Length", "-1")
+            c.endheaders()
+            self.assertEqual(c.getresponse().status, 400, ctype)
+            c.close()
+
     def test_foreign_host_is_refused(self):
         self.assertEqual(self.req("GET", "/", token=False, host="evil.example")[0], 403)
 

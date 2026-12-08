@@ -168,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         try:
             n = int(self.headers.get("Content-Length") or 0)
+            if n < 0:   # read(-1) would wait for the end of the stream and ignore both size limits
+                raise ValueError("negative Content-Length")
             if (self.headers.get("Content-Type") or "").split(";")[0].strip() == "application/octet-stream":  # a file upload: the bytes as they are
                 if n > MAX_UPLOAD:
                     return self._send(413, {"error": "That file is too large."})
