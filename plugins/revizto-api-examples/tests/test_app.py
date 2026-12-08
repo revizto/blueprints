@@ -499,6 +499,31 @@ class SignInAndReplies(unittest.TestCase):
         with self.assertRaises(ApiError):
             revizto_api.call(self.conn, "GET", "/v5/user")
 
+    def test_a_failed_issue_type_lookup_is_raised_and_not_remembered(self):
+        from tools import issue_creator_from_photos as pc
+        tpl = {"uuid": "s" * 36, "role": 1, "abbr": "QA", "type": "Clash"}
+        real = (pc.issues.stamp_templates, pc.issues.issue_types)
+        pc._CACHE.clear()
+        pc.issues.stamp_templates = lambda *a, **k: [tpl]
+
+        def down(*a, **k):
+            raise ApiError("Revizto is busy")
+        pc.issues.issue_types = down
+        try:
+            with self.assertRaises(ApiError):
+                pc._stamp(self.conn, "p" * 36, "s" * 36)
+            self.assertEqual(len(pc._CACHE), 0)   # the failure was not remembered as "no type"
+            pc.issues.issue_types = lambda *a, **k: [{"name": " clash ", "uuid": "t-1"}]
+            self.assertEqual(pc._stamp(self.conn, "p" * 36, "s" * 36)[1:], ("t-1", None))
+            pc._CACHE.clear()
+            pc.issues.issue_types = lambda *a, **k: [{"name": "Other", "uuid": "t-2"}]
+            _, uuid_, warn = pc._stamp(self.conn, "p" * 36, "s" * 36)
+            self.assertIsNone(uuid_)
+            self.assertIn("was not found", warn)   # a type that really is missing is reported once, not silently dropped
+        finally:
+            pc.issues.stamp_templates, pc.issues.issue_types = real
+            pc._CACHE.clear()
+
     def test_property_names_keep_their_spelling(self):
         from core import project_data
         real = project_data.call

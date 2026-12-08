@@ -74,26 +74,26 @@ def _units(v):
 
 
 def _stamp(conn, project, stamp):
-    """The stamp template and its issue type UUID, remembered for a few minutes so a batch asks Revizto once."""
+    """The stamp template, its issue type UUID and a warning if the type was not found, remembered for a few minutes so a batch asks Revizto once.
+    A failed lookup is raised before anything is written and is never remembered."""
     key = (conn.id, project, stamp)
     with _LOCK:
         hit = _CACHE.get(key)
         if hit and time.time() - hit[0] < TEMPLATE_TTL:
-            return hit[1], hit[2]
+            return hit[1], hit[2], hit[3]
     tpl = next((t for t in issues.stamp_templates(conn, project) if t["uuid"] == stamp and t["role"] != 2), None)
     if not tpl:
         raise ApiError("That stamp template was not found in this project.")
     if not tpl["abbr"]:
         raise ApiError("That stamp template has no stamp abbreviation, so an issue cannot be created from it.")
-    type_uuid = None
-    if tpl.get("type"):
-        try:
-            type_uuid = next((t["uuid"] for t in issues.issue_types(conn, project) if t["name"].strip().lower() == str(tpl["type"]).strip().lower()), None)
-        except ApiError:
-            type_uuid = None
+    type_uuid, type_warning = None, None
+    if tpl.get("type"):   # the template names its issue type; if Revizto cannot say which UUID that is, stop here rather than quietly use the default type
+        type_uuid = next((t["uuid"] for t in issues.issue_types(conn, project) if t["name"].strip().lower() == str(tpl["type"]).strip().lower()), None)
+        if not type_uuid:
+            type_warning = 'The template\'s issue type "%s" was not found in this project, so the default type was used.' % tpl["type"]
     with _LOCK:
-        _CACHE[key] = (time.time(), tpl, type_uuid)
-    return tpl, type_uuid
+        _CACHE[key] = (time.time(), tpl, type_uuid, type_warning)
+    return tpl, type_uuid, type_warning
 
 
 @route("POST", BASE + "/create")
@@ -125,7 +125,7 @@ def api_create(req):
         info = photos.epsg_info(epsg)
         code = None if info.get("auto") else info["code"]   # 4326 means the UTM zone of each photo, as in the original script
     item = photos.get(str(b.get("photo", "")))
-    tpl, type_uuid = _stamp(conn, project, stamp)
+    tpl, type_uuid, type_warning = _stamp(conn, project, stamp)
     try:
         who = current_user_email(conn)
     except ApiError:
@@ -140,7 +140,7 @@ def api_create(req):
     fields["reporter"] = {"value": who}
     if "assignee" not in fields:  # the category and stamp name nobody, so the issue goes to the signed-in user
         fields["assignee"] = {"value": who}
-    warnings = []
+    warnings = [type_warning] if type_warning else []
     if "stampColor" not in fields:  # the template gave no usable colour, so Revizto shows the stamp in white
         warnings.append("The stamp template has no colour Revizto's API could read (value: %r), so the stamp has no colour." % (tpl.get("color_raw"),))
     placed = None
