@@ -10,6 +10,11 @@ Claude, an AI subscription, a Revizto MCP connector, or cloud credentials.
 **Status:** experimental, `0.1.0`. See [CHANGELOG.md](CHANGELOG.md) for version
 history and [LIMITS.md](LIMITS.md) for validation rules and constraints.
 
+[Download converter 0.1.0 (ZIP)](https://github.com/revizto/blueprints/releases/download/revizto-json-converter-v0.1.0/revizto-json-converter-0.1.0.zip)
+or read the [release notes](https://github.com/revizto/blueprints/releases/tag/revizto-json-converter-v0.1.0).
+The ZIP includes the converter, schemas, examples, instructions and legal files.
+Python and dependencies must be installed separately as described below.
+
 | Export | Extension | Conversion |
 | --- | --- | --- |
 | Search Sets | `.vimsst` | Revizto file ↔ readable JSON |
@@ -26,13 +31,14 @@ First read the [licence](LICENSE), [notice](NOTICE) and [repository terms](TERMS
 Python 3.10 or later through your organization's approved process. Conversion
 was tested on Windows with Python 3.12.
 
-Clone or download the [Revizto Blueprints repository](https://github.com/revizto/blueprints).
-The converter is published as files in `plugins/revizto-json-converter/`; no
-separate converter archive or build step is needed. From the repository root,
-open a terminal and run:
+Download the converter ZIP linked above and extract it. Open a terminal in the
+extracted `revizto-json-converter` folder. Alternatively, clone or download the
+[Revizto Blueprints repository](https://github.com/revizto/blueprints) and open a
+terminal in `plugins/revizto-json-converter/`. No build step is needed.
+
+From the converter folder, run:
 
 ```powershell
-cd plugins/revizto-json-converter
 python -m venv .venv
 ```
 
