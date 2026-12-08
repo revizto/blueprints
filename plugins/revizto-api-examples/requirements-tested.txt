@@ -1,0 +1,6 @@
+# Exact package set used for the Windows Python 3.14 checks of the Issue Creator from Photos.
+# requirements.txt lists the minimum versions; install this file instead to get exactly what was tested.
+Pillow==13.0.0
+pyproj==3.8.0
+pillow-heif==1.9.0
+certifi==2026.11.20

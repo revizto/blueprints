@@ -1,0 +1,370 @@
+"""Tests for Revizto API Examples. Standard library only; nothing here talks to Revizto.
+
+Run from the tool's folder:   python -m unittest discover tests
+"""
+import sys
+sys.dont_write_bytecode = True
+
+import http.client
+import json
+import os
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+DATA = tempfile.mkdtemp(prefix="revizto-api-examples-test-")
+os.environ["REVIZTO_API_EXAMPLES_DATA"] = DATA   # before the program is imported: tests never touch real user data
+
+import tools  # noqa: E402
+from core import config, issues, server, terms  # noqa: E402
+from core.revizto_api import ApiError, encode_multipart, region_ids, region_name  # noqa: E402
+from core.session import SESSION  # noqa: E402
+from tools import object_data_checker  # noqa: E402
+
+tools.load_all()
+REGION = region_ids()[0]
+
+
+def fresh_data():
+    for name in ("connections.json", "terms-accepted.json", "settings.json"):
+        p = Path(DATA) / name
+        if p.exists():
+            p.unlink()
+
+
+class Connections(unittest.TestCase):
+    def setUp(self):
+        fresh_data()
+
+    def add(self, **kw):
+        a = dict(region=REGION, client_id="id1", client_secret="secret1")
+        a.update(kw)
+        return config.add_connection(a["region"], a["client_id"], a["client_secret"], region_ids())
+
+    def test_add_list_update_secret_delete(self):
+        c = self.add()
+        self.assertEqual([x.id for x in config.load_connections()], [c.id])
+        config.update_secret(c.id, "renewed")
+        self.assertEqual(config.get_connection(c.id).client_secret, "renewed")
+        config.delete_connection(c.id)
+        self.assertEqual(config.load_connections(), [])
+
+    def test_account_names_are_remembered(self):
+        c = self.add()
+        config.set_accounts(c.id, ["Acme Ltd"])
+        self.assertEqual(config.get_connection(c.id).accounts, ["Acme Ltd"])
+        config.update_secret(c.id, "renewed")   # the account stays the same
+        self.assertEqual(config.get_connection(c.id).accounts, ["Acme Ltd"])
+
+    def test_public_form_hides_the_secret(self):
+        pub = self.add().public()
+        self.assertNotIn("client_secret", pub)
+        self.assertNotIn("secret1", json.dumps(pub))
+
+    def test_validation(self):
+        for bad in (dict(region="nowhere"), dict(client_id=""), dict(client_id="a b"), dict(client_secret=""), dict(client_secret="x y")):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                self.add(**bad)
+        c = self.add()
+        with self.assertRaises(config.ConfigError):
+            config.update_secret(c.id, "")
+
+    def test_the_same_app_cannot_be_added_twice(self):
+        self.add()
+        with self.assertRaises(config.ConfigError):
+            self.add(client_secret="another")
+
+    def test_older_files_with_a_name_still_load(self):
+        config.write_json(config.CONNECTIONS_FILE, {"version": 1, "connections": [{"id": "x1", "name": "Old", "region": REGION, "client_id": "id9", "client_secret": "s"}]})
+        c = config.get_connection("x1")
+        self.assertEqual((c.client_id, c.accounts), ("id9", []))
+
+    def test_unknown_connection(self):
+        with self.assertRaises(config.ConfigError):
+            config.get_connection("nope")
+
+    def test_settings_are_validated_and_saved(self):
+        s = config.save_settings("9000", False)
+        self.assertEqual((s["port"], s["open_browser"]), (9000, False))
+        self.assertEqual(config.load_settings()["port"], 9000)
+        for bad in ("80", "99999", "abc", None):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                config.save_settings(bad, True)
+        config.save_settings(8765, True)
+
+
+class Terms(unittest.TestCase):
+    def setUp(self):
+        fresh_data()
+
+    def test_version_and_html(self):
+        self.assertTrue(terms.version().startswith("Version "))
+        self.assertIn("<h2>", terms.terms_html())
+        self.assertNotIn("<script", terms.terms_html().lower())
+
+    def test_accept_records_and_validates(self):
+        self.assertFalse(terms.accepted())
+        with self.assertRaises(config.ConfigError):
+            terms.accept("x")
+        terms.accept("Ada Lovelace")
+        self.assertTrue(terms.accepted())
+        self.assertEqual(terms.record()["name"], "Ada Lovelace")
+
+    def test_new_version_asks_again(self):
+        terms.accept("Ada Lovelace")
+        r = terms.record()
+        r["terms_version"] = "Version 0.0"
+        config.write_json(terms.RECORD_FILE, r)
+        self.assertFalse(terms.accepted())
+
+    def test_the_copy_matches_the_repository(self):
+        repo = ROOT.parent.parent / "TERMS.md"
+        if repo.exists():   # absent when the folder is used on its own
+            self.assertEqual((ROOT / "TERMS.md").read_bytes(), repo.read_bytes())
+
+
+class Server(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        cls.port = cls.httpd.server_address[1]
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+
+    def setUp(self):
+        fresh_data()
+        SESSION["writes_allowed"] = False
+
+    def req(self, method, path, body=None, token=True, host=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        h = {"Host": host or "127.0.0.1:%d" % self.port}
+        if token:
+            h["X-Token"] = SESSION["token"]
+        if body is not None:
+            h["Content-Type"] = "application/json"
+        c.request(method, path, json.dumps(body) if body is not None else None, h)
+        r = c.getresponse()
+        raw = r.read()
+        c.close()
+        try:
+            return r.status, json.loads(raw)
+        except ValueError:
+            return r.status, raw
+
+    def test_every_page_renders_with_the_token(self):
+        for path in ("/", "/settings", "/object-data-checker", "/issue-creator-from-photos"):
+            status, html = self.req("GET", path, token=False)
+            self.assertEqual(status, 200, path)
+            self.assertIn(SESSION["token"].encode(), html)
+            self.assertNotIn(b"__TOKEN__", html)
+            self.assertNotIn(b"<!--include", html)
+
+    def test_api_needs_the_token(self):
+        self.assertEqual(self.req("GET", "/api/session", token=False)[0], 403)
+
+    def test_foreign_host_is_refused(self):
+        self.assertEqual(self.req("GET", "/", token=False, host="evil.example")[0], 403)
+
+    def test_terms_gate_blocks_the_api_until_accepted(self):
+        status, body = self.req("GET", "/api/connections")
+        self.assertEqual((status, body.get("terms")), (403, True))
+        self.assertEqual(self.req("GET", "/api/session")[0], 200)   # public
+        self.assertEqual(self.req("POST", "/api/terms/accept", {"agree": False, "name": "Ada Lovelace"})[0], 400)
+        self.assertEqual(self.req("POST", "/api/terms/accept", {"agree": True, "name": "Ada Lovelace"})[0], 200)
+        self.assertEqual(self.req("GET", "/api/connections")[0], 200)
+
+    def test_connection_api_never_returns_the_secret(self):
+        terms.accept("Ada Lovelace")
+        status, c = self.req("POST", "/api/connections", {"region": REGION, "client_id": "id1", "client_secret": "topsecret"})
+        self.assertEqual(status, 200)
+        self.assertEqual(self.req("GET", "/api/connections")[0], 200)
+        self.assertNotIn(b"topsecret", json.dumps(self.req("GET", "/api/connections")[1]).encode())
+        self.assertNotIn("topsecret", json.dumps(c))
+
+    def test_creating_an_issue_is_refused_while_read_only(self):
+        terms.accept("Ada Lovelace")
+        status, body = self.req("POST", "/api/object-data-checker/issue/create", {"connection": "x"})
+        self.assertEqual(status, 400)
+        self.assertIn("read-only", body["error"])
+
+    def test_writes_switch(self):
+        terms.accept("Ada Lovelace")
+        self.assertEqual(self.req("POST", "/api/session/writes", {"allowed": True})[1], {"writesAllowed": True})
+        self.assertTrue(SESSION["writes_allowed"])
+
+    def test_asset_names_are_checked(self):
+        self.assertEqual(self.req("GET", "/assets/../core/config.py", token=False)[0], 404)
+        self.assertEqual(self.req("GET", "/assets/app.css", token=False)[0], 200)
+
+    def test_home_lists_the_tools(self):
+        status, tl = self.req("GET", "/api/tools")
+        self.assertEqual(status, 200)
+        self.assertEqual({t["id"] for t in tl}, {"object_data_checker", "issue_creator_from_photos"})
+
+    def upload(self, name, data):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("POST", "/api/issue-creator-from-photos/photo?name=" + name, data,
+                  {"Host": "127.0.0.1:%d" % self.port, "X-Token": SESSION["token"], "Content-Type": "application/octet-stream"})
+        r = c.getresponse()
+        body = json.loads(r.read())
+        c.close()
+        return r.status, body
+
+    def test_photo_tool_reports_its_packages_and_refuses_while_read_only(self):
+        terms.accept("Ada Lovelace")
+        status, s = self.req("GET", "/api/issue-creator-from-photos/status")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(s), {"ready", "missing", "heif", "install", "python", "extensions", "maxPhotos", "maxBytes"})
+        self.assertIn("requirements.txt", s["install"])
+        status, body = self.req("POST", "/api/issue-creator-from-photos/create", {"connection": "x"})
+        self.assertEqual(status, 400)
+        self.assertIn("read-only", body["error"])
+
+    def test_photo_upload_needs_the_packages_or_reads_the_photo(self):
+        terms.accept("Ada Lovelace")
+        status, body = self.upload("a.jpg", b"not a photo")
+        self.assertEqual(status, 400)   # missing packages, or not a photo: both are explained, neither crashes
+        self.assertIn("error", body)
+        self.assertEqual(self.req("POST", "/api/issue-creator-from-photos/photos/clear", {})[0], 200)
+
+
+class PhotoMath(unittest.TestCase):
+    def test_utm_zone_is_chosen_from_the_position(self):
+        from core import photos
+        self.assertEqual(photos.auto_epsg(32.0, 35.0), 32636)     # northern hemisphere, zone 36
+        self.assertEqual(photos.auto_epsg(-33.9, 18.4), 32734)    # southern hemisphere, zone 34
+
+    def test_a_photo_with_gps_is_read_and_stored(self):
+        from core import photos
+        if not photos.status()["ready"]:
+            self.skipTest("Pillow and pyproj are not installed")
+        import io
+        from PIL import Image
+        exif = Image.Exif()
+        exif[0x0112] = 6   # needs turning
+        exif[0x8825] = {1: "S", 2: (33.0, 30.0, 0.0), 3: "W", 4: (70.0, 0.0, 36.0), 5: 1, 6: 20.0}
+        buf = io.BytesIO()
+        Image.new("RGB", (80, 60)).save(buf, "JPEG", exif=exif)
+        try:
+            p = photos.store("pic.JPG", buf.getvalue())
+            self.assertEqual((p["lat"], p["lon"], p["alt"]), (-33.5, -70.01, -20.0))   # S and W are negative; below sea level
+            self.assertEqual(Image.open(io.BytesIO(photos.upright_jpeg(photos.get(p["id"])))).size, (60, 80))
+            self.assertTrue(photos.remove(p["id"]))
+            with self.assertRaises(ApiError):
+                photos.get(p["id"])
+            with self.assertRaises(ApiError):
+                photos.store("notes.txt", b"x")
+        finally:
+            photos.clear_all()
+
+    def test_epsg_4326_means_the_utm_zone(self):
+        from core import photos
+        if not photos.status()["ready"]:
+            self.skipTest("Pillow and pyproj are not installed")
+        self.assertTrue(photos.epsg_info(4326)["auto"])
+        self.assertEqual(photos.epsg_info(32636)["code"], 32636)
+        with self.assertRaises(ApiError):
+            photos.epsg_info(4979)   # a 3D geographic system: not usable as a map projection
+
+    def test_photo_position_matches_the_original_formula(self):
+        from core import photos
+        if not photos.status()["ready"]:
+            self.skipTest("Pillow and pyproj are not installed")
+        info = {"lat": 0.0, "lon": 3.0, "alt": 10.0}               # on the central meridian of UTM zone 31: x = 500000 m, y = 0 m
+        pos, code = photos.position(info, None, (0, 0, 0), "meters", 1, "meters")
+        self.assertEqual(code, 32631)
+        t, c = pos["absoluteTargetPosition"], pos["absoluteCameraPosition"]
+        self.assertAlmostEqual(t["x"], -500000 * photos.FEET_PER_METER, places=2)
+        self.assertAlmostEqual(t["z"], 0, places=2)
+        self.assertAlmostEqual(t["y"], 10 * photos.FEET_PER_METER, places=6)
+        self.assertAlmostEqual(c["y"] - t["y"], photos.FEET_PER_METER, places=6)
+        self.assertEqual(pos["absoluteCameraForward"], {"x": 0, "y": -1, "z": 0})
+
+
+class Issues(unittest.TestCase):
+    TPL = {"abbr": "QA", "color": 255, "priority": "major", "tags": ["a"], "assigned": "x@example.com", "watchers": ["y@example.com", "not-an-email"],
+           "deadline_offset": {"units": 0, "value": 3}}
+
+    def test_category_defaults_override_the_stamps(self):
+        def ent(uid, parent, role, fields):
+            return {"uuid": uid, "title": uid, "parentUuid": parent, "nodeRole": role, "fields": json.dumps(fields)}
+        data = {"count": 4, "entities": [
+            ent("outer", "", 2, {"stampColor": 2, "assigned": "outer@example.com", "priority": "minor"}),
+            ent("inner", "outer", 2, {"assigned": "inner@example.com", "tags": []}),
+            ent("stamp", "inner", 1, {"stampAbbr": "QA", "stampColor": 5, "assigned": "stamp@example.com", "priority": "major", "tags": ["t"]}),
+            ent("loose", "", 1, {"stampAbbr": "LS", "stampColor": 7})]}
+        real = issues.call
+        issues.call = lambda *a, **k: data
+        try:
+            by = {t["uuid"]: t for t in issues.stamp_templates(None, "p")}
+        finally:
+            issues.call = real
+        s = by["stamp"]
+        self.assertEqual((s["abbr"], s["color"], s["assigned"], s["priority"], s["tags"]), ("QA", 2, "inner@example.com", "minor", ["t"]))   # nearest category wins; empty values do not override
+        self.assertEqual((by["loose"]["color"], by["loose"]["assigned"]), (7, None))
+
+    def test_stamp_colour_is_read_whatever_its_type(self):
+        self.assertEqual([issues.stamp_color(v) for v in (3, 3.0, "3", " 7 ", None, True, "red", 2.5)], [3, 3, 3, 7, None, None, None, None])
+
+    def test_template_fields_parse(self):
+        self.assertEqual(issues.parse_template_fields('{"stampAbbr": "QA"}'), {"stampAbbr": "QA"})
+        self.assertEqual(issues.parse_template_fields(json.dumps(json.dumps({"a": 1}))), {"a": 1})   # encoded twice
+        self.assertEqual(issues.parse_template_fields("not json"), {})
+        self.assertEqual(issues.parse_template_fields(None), {})
+
+    def test_issue_fields_use_the_template_defaults(self):
+        f = issues.issue_fields("T", self.TPL, ["9007199254740993"], "type-uuid")
+        self.assertEqual(f["title"], {"value": "T"})
+        self.assertEqual(f["selectionObjects"]["value"][0]["entity_id"], 9007199254740993)
+        self.assertEqual(f["watchers"]["value"], ["y@example.com"])
+        self.assertEqual(f["customType"]["value"], "type-uuid")
+        self.assertIn("deadline", f)
+
+    def test_issue_fields_leave_out_what_the_template_lacks(self):
+        f = issues.issue_fields("T", {"abbr": "QA"}, ["1"])
+        self.assertEqual(set(f), {"title", "stampAbbr", "selectionObjects"})
+
+    def test_multipart(self):
+        body, ctype = encode_multipart({"fields": '{"a": 1}'}, {"file_1": ("x.csv", b"a,b\r\n", "text/csv")})
+        boundary = ctype.split("boundary=")[1].encode()
+        self.assertTrue(body.startswith(b"--" + boundary))
+        self.assertTrue(body.endswith(b"--" + boundary + b"--\r\n"))
+        self.assertIn(b'filename="x.csv"', body)
+        self.assertIn(b"a,b\r\n", body)
+
+
+class ObjectDataCheckerParams(unittest.TestCase):
+    P = "0" * 8 + "-0000-0000-0000-" + "0" * 12
+
+    def test_valid(self):
+        p = object_data_checker.clean_params({"project": self.P, "props": [{"c": "Cat", "n": "Prop"}] * 20, "models": [{"scene": "1", "model": "2"}], "sets": [self.P] * 20}, "conn")
+        self.assertEqual((len(p["props"]), len(p["sets"])), (object_data_checker.MAX_PROPS, object_data_checker.MAX_SETS))
+
+    def test_invalid(self):
+        for b in ({"project": "short"}, {"project": self.P, "models": [{"scene": "x", "model": "2"}]}):
+            with self.assertRaises(ApiError):
+                object_data_checker.clean_params(b, "conn")
+
+    def test_session_projects_are_cleaned(self):
+        good = {"conn": "c1", "project": self.P, "projectId": 5, "title": "T", "license": "L", "models": ["1", 2], "ssel": [self.P] * 20, "stamp": self.P,
+                "stampInfo": {"uuid": self.P, "abbr": "AB", "title": "S", "color": 3}, "token": "secret", "objs": [1, 2, 3]}
+        out = object_data_checker.clean_session_projects([good, {"conn": "c1", "project": "short", "models": ["1"]}, {"conn": "c1", "project": self.P, "models": []}, "x", good])
+        self.assertEqual(len(out), 1)  # bad entries dropped, the project saved twice kept once
+        many = [dict(good, project="%036d" % i) for i in range(20)]
+        self.assertEqual(len(object_data_checker.clean_session_projects(many)), object_data_checker.MAX_PROJECTS)  # list capped
+        self.assertEqual(out[0]["models"], ["1", "2"])
+        self.assertEqual(len(out[0]["ssel"]), object_data_checker.MAX_SETS)
+        self.assertNotIn("token", out[0])
+        self.assertNotIn("objs", out[0])
+        self.assertEqual(object_data_checker.clean_session_projects("nope"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

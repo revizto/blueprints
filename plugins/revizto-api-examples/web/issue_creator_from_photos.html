@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-token" content="__TOKEN__">
+<title>Issue Creator from Photos · __APP_NAME__</title>
+<link rel="icon" href="/assets/revizto-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/issue_creator_from_photos.css">
+</head>
+<body>
+<!--include:header-->
+<main class="ap-main">
+ <header class="ap-pagehead">
+  <h1>Issue Creator <span>from Photos</span></h1>
+  <p class="ap-lede">Creates one Revizto issue per photo, placing each one in 3D from its GPS data.</p>
+  <details class="ap-how">
+   <summary>How it works</summary>
+   <div class="ap-how-b">
+    <ul>
+     <li>Each photo becomes the issue's markup image and is also added to the issue as a comment.</li>
+     <li>If a photo has GPS data, the issue is placed in the 3D view where the photo was taken. A photo without GPS data still gets an issue, without a position.</li>
+     <li>These are real issues in Revizto. You confirm before anything is created, so try it on a test project first.</li>
+    </ul>
+   </div>
+  </details>
+ </header>
+
+ <section class="ap-card pc-deps" id="deps" hidden></section>
+
+ <section class="ap-card" aria-labelledby="sel_h">
+  <h2 id="sel_h">1. Where to create the issues</h2>
+  <div class="pc-grid">
+   <div class="ap-field"><label class="ap-lbl" for="sel_conn">Revizto Account</label><select class="ap-in" id="sel_conn"></select></div>
+   <div class="ap-field"><span class="ap-lbl" id="lbl_project">Project</span><div id="proj_pick" aria-labelledby="lbl_project"></div><span class="ap-note" id="proj_note"></span></div>
+   <div class="ap-field"><span class="ap-lbl" id="lbl_stamp">Stamp</span><div class="pc-pick" id="stamp_pick" aria-labelledby="lbl_stamp"></div><span class="ap-note" id="stamp_note"></span></div>
+  </div>
+  <div id="signin" class="pc-signin" hidden></div>
+ </section>
+
+ <section class="ap-card" aria-labelledby="photos_h">
+  <h2 id="photos_h">2. Photos</h2>
+  <input type="file" id="file_in" multiple hidden>
+  <div id="drop" class="ap-drop" role="button" tabindex="0" aria-describedby="drop_help">
+   <svg class="ap-drop-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="4"/><circle cx="17" cy="19" r="3"/><path d="M8 36l10-10 7 7 6-6 9 9"/></svg>
+   <b id="drop_t">Drag and drop photos here, or click to browse</b>
+   <span id="drop_help">Supports standard and 360° photos. Photos are read on your computer and kept in a temporary folder until you clear them or close the program. They are sent to Revizto only when you create the issues.</span>
+  </div>
+  <div class="ap-row pc-photobar"><button class="ap-btn alt" id="btn_clear" type="button" hidden>Remove all</button><span class="ap-note" id="photo_note"></span></div>
+  <div id="photo_list"></div>
+ </section>
+
+ <section class="ap-card" aria-labelledby="opt_h">
+  <h2 id="opt_h">3. Issue settings</h2>
+  <div class="pc-grid">
+   <div class="ap-field"><label class="ap-lbl" for="o_title">Issue title</label><input class="ap-in" id="o_title" value="" maxlength="255">
+    <label class="pc-check"><input type="checkbox" id="o_fname" checked> Use each photo's file name as the title</label></div>
+   <div class="ap-field"><label class="ap-lbl" for="o_epsg">Coordinate system (EPSG code)</label><input class="ap-in" id="o_epsg" placeholder="Automatic (UTM zone)" inputmode="numeric"><span class="ap-note" id="epsg_name">Leave empty for the UTM zone of each photo, or enter the EPSG code your project uses.</span></div>
+   <div class="ap-field"><span class="ap-lbl">Position adjustment (X, Y, Z)</span>
+    <div class="pc-xyz"><input class="ap-in" id="o_ax" type="number" step="any" value="0" aria-label="X"><input class="ap-in" id="o_ay" type="number" step="any" value="0" aria-label="Y"><input class="ap-in" id="o_az" type="number" step="any" value="0" aria-label="Z">
+    <select class="ap-in" id="o_au" aria-label="Units"><option value="meters">meters</option><option value="feet">feet</option></select></div>
+    <span class="ap-note">Moves every pin by this much, for a model that has an offset. GPS data gives the position.</span></div>
+   <div class="ap-field"><span class="ap-lbl">Camera height above the issue pin</span>
+    <div class="pc-xyz"><input class="ap-in" id="o_cam" type="number" step="any" min="0" value="1" aria-label="Camera height"><select class="ap-in" id="o_cu" aria-label="Units"><option value="meters">meters</option><option value="feet">feet</option></select></div>
+    <span class="ap-note">How far above the pin the camera looks from in the 3D view.</span></div>
+  </div>
+ </section>
+
+ <div class="ap-actionbar" id="actionbar">
+  <div class="ap-ab-l">
+   <span class="ap-ro" id="ro_note" hidden>Read-only mode is on. Untick Read-only in the header to create live issues.</span>
+   <p class="ap-msg" id="msg" role="status"></p>
+   <div id="progress" class="pc-progress" hidden><div><i id="bar"></i></div></div>
+  </div>
+  <div class="ap-ab-r"><button class="ap-btn alt" id="btn_stop" type="button" hidden>Stop after this photo</button><button class="ap-btn" id="btn_go" type="button" disabled>Create issues</button></div>
+ </div>
+</main>
+<!--include:footer-->
+<script src="/assets/common.js"></script>
+<script src="/assets/issue_creator_from_photos.js"></script>
+</body>
+</html>
