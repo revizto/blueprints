@@ -13,7 +13,7 @@
     "core/photos.py": "a2e91726a6439d3f5a04b7ff9f382474cb22682bf0f3c5d899ce30192d0c62b2",
     "core/project_data.py": "2295a378dd3afb002cbd4a0ccb7e929934df6639dae82c89ffc48586a679e47c",
     "core/revizto_api.py": "49b4e860f841598b98e53f5919abfa45c3e0b28b0fa68e2542b8b5ecd6bbb6ee",
-    "core/server.py": "1ab83e4bbbf939442dcecf5f0e1360c60eff84f62a75e374ce4fab6da49101e9",
+    "core/server.py": "cdb69ece1af217474fdde9fa45e3d742bd7e3f817dc969e89ff9005c3222cb5a",
     "core/session.py": "c918dbc0803b363a1e8d98d9888e4d9349fec26b1c733aeca942c2053acae2f3",
     "core/terms.py": "5711ccb431f1e609c8f74ae4c04a317c16fd6ca7a56b37b82bdcdd820de55af3",
     "LICENSE": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
