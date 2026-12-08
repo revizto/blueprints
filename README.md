@@ -14,6 +14,7 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) �
 | [Revizto Project Intelligence Carbon Blueprint](mcp-blueprints/revizto-carbon/) | `1.0.0` | Embodied carbon: an A1–A3 screening of a project's materials, read through the Revizto MCP Server and priced against cited factor libraries. Read-only; ships no sample data. | Required |
 | [Revizto Project Intelligence Classification Blueprint](mcp-blueprints/revizto-classification/) | `1.0.0` | Classification: map model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto's custom property import. No classification text ships. | Optional |
 | [Revizto Project Intelligence Change Tracker](mcp-blueprints/revizto-change-tracker/) | `1.0.0` | Change tracking: compare two Revizto object-property exports and write the changes back with a custom property import. Offline. | Not used |
+| [Revizto API Examples](plugins/revizto-api-examples/) | `0.1.0` | Experimental local Python tools that call the Revizto REST API from your own computer: Object Data Checker and Issue Creator from Photos. | Not used (REST API) |
 
 Each plugin installs on its own. Install any of them.
 
@@ -22,6 +23,9 @@ The **JSON Converter Blueprint** runs separately through Python.
 and follow its
 [own setup instructions](plugins/revizto-json-converter/README.md#install-and-check);
 the Claude installation steps below apply to the Claude plugins only.
+
+The **API Examples** also run separately through Python, on your own computer against the Revizto REST API; follow
+their [own setup instructions](plugins/revizto-api-examples/README.md#install-and-check).
 
 ---
 
@@ -70,7 +74,8 @@ author and export clash tests.
 - **Classification Blueprint:** only for its live-read source; the export-CSV route needs no connector.
 - **Change Tracker:** not used — it compares two exported files.
 
-Add the **Revizto MCP** connector for your region as a custom connector under **Customize → Connectors**,
+Add the **Revizto MCP** connector for your region as a custom connector under **Plugins → Connectors** (**Customize → Connectors** on older layouts) →
+**Add** → **Add custom connector**,
 then sign in with your Revizto account and approve the tool access it requests. One connector per region
 serves every plugin. If your organisation manages your Claude account, an owner must add the connector once
 from **Organization settings → Connectors** before members can add it.
@@ -79,6 +84,7 @@ from **Organization settings → Connectors** before members can add it.
 |---|---|
 | Type / transport | Streamable HTTP (remote MCP server) |
 | URL | `https://api.<region>.revizto.com/mcp` |
+| Sign-in method | OAuth → **Your own OAuth client** |
 | OAuth Client ID | `revizto-mcp` |
 | OAuth Client Secret | leave blank |
 
@@ -95,8 +101,10 @@ region can you access?"*
 
 ### Step 3 — Add the marketplace and install
 
-In Claude: **Directory → Plugins → Personal → +** → enter `revizto/blueprints` → turn **"Sync
-automatically" OFF** → **Sync**. Then install any of them:
+In Claude's sidebar open **Plugins** (named **Customize** until your account gets the new Plugins page) →
+**Add** → **Add marketplace** → enter `revizto/blueprints`. If the dialog offers **Sync automatically**, turn it
+off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
+Then install any of them:
 
 | Plugin | Install | The install detail should list |
 |---|---|---|
@@ -113,8 +121,9 @@ automatically" OFF** → **Sync**. Then install any of them:
 
 ### Step 4 — Enable the install skills 🔴
 
-**Installing a plugin does not enable its skills.** They arrive switched off, and the install action is
-one of them. Under **Directory → Skills**, switch on:
+**Check each plugin's skills are switched on.** They can arrive switched off, and the install action is
+one of them. Open each plugin under **Plugins** (or **Customize → Skills**; **Directory → Skills** on older
+layouts) and switch on:
 
 - Blueprint: **`project-intelligence-dashboard`** — required. Optionally `skill-aeco-innovation-revizto`
   and `skill-aeco-innovation-revizto-api` (Revizto platform and API reference), and `aeco-explorer` (AECO roles,
@@ -169,7 +178,8 @@ point into either folder. Standalone tools have no marketplace entry.
 
 Each plugin carries its own changelog, connector notes and a byte-identical copy of the root licence,
 because Claude installs a plugin from its own folder. Release tags name the plugin: the Blueprint keeps its
-`vX.Y.Z` tags; the Matrix is tagged `matrix-vX.Y.Z`. Repository-level changes are in
+`vX.Y.Z` tags; the others are tagged `matrix-vX.Y.Z`, `carbon-vX.Y.Z`, `classification-vX.Y.Z`,
+`change-tracker-vX.Y.Z` and `revizto-json-converter-vX.Y.Z`. Repository-level changes are in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence

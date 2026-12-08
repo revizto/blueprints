@@ -6,7 +6,17 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [JSON Converter](plugins/revizto-json-converter/CHANGELOG.md) ·
 [Carbon](mcp-blueprints/revizto-carbon/CHANGELOG.md) ·
 [Classification](mcp-blueprints/revizto-classification/CHANGELOG.md) ·
-[Change Tracker](mcp-blueprints/revizto-change-tracker/CHANGELOG.md).
+[Change Tracker](mcp-blueprints/revizto-change-tracker/CHANGELOG.md) ·
+[API Examples](plugins/revizto-api-examples/CHANGELOG.md).
+
+## 9 December 2026 — install steps follow Claude's new Plugins page; API Examples listed
+
+- **Install steps** in the README and every plugin README now follow Claude's current layout: **Plugins** in the
+  sidebar (formerly **Customize**) → **Add** → **Add marketplace** for the marketplace, the plugin's own page for its
+  skills, and **Add custom connector** with sign-in method *Your own OAuth client* for the Revizto MCP connector. The
+  older Cowork paths (**Directory → Plugins → Personal**, **Directory → Skills**) are kept as fallbacks.
+- **Revizto API Examples 0.1.0** (added 8 December) is listed in the README with the other items, and the release-tag
+  names for every item are written down.
 
 ## 2 December 2026 — Blueprint 2.0.1 and Matrix 1.0.2 (fix for the Revizto MCP server's output-format check)
 

@@ -51,7 +51,8 @@ the cloud."** The skill tells you which way it is installing.
 
 ### Step 2 — Connect the Revizto MCP connector (required)
 
-Add the **Revizto MCP** connector for your region as a custom connector under **Customize → Connectors**,
+Add the **Revizto MCP** connector for your region as a custom connector under **Plugins → Connectors** (**Customize → Connectors** on older layouts) →
+**Add** → **Add custom connector**,
 then sign in with your Revizto account and approve the tool access it requests. One connector per region.
 If your organisation manages your Claude account, an owner must add the connector once from
 **Organization settings → Connectors** before members can add it.
@@ -60,6 +61,7 @@ If your organisation manages your Claude account, an owner must add the connecto
 |---|---|
 | Type / transport | Streamable HTTP (remote MCP server) |
 | URL | `https://api.<region>.revizto.com/mcp` |
+| Sign-in method | OAuth → **Your own OAuth client** |
 | OAuth Client ID | `revizto-mcp` |
 | OAuth Client Secret | leave blank |
 
@@ -76,8 +78,10 @@ add a second one.
 
 ### Step 3 — Install the plugin
 
-**Add the marketplace by URL.** In Claude: **Directory → Plugins → Personal → +** → `revizto/blueprints`
-→ turn **"Sync automatically" off** → **Sync** → install **revizto-project-intelligence-carbon**.
+**Add the marketplace by URL.** In Claude's sidebar open **Plugins** (named **Customize** until your account gets the new Plugins page) →
+**Add** → **Add marketplace** → enter `revizto/blueprints`. If the dialog offers **Sync automatically**, turn it
+off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
+Then install **revizto-project-intelligence-carbon**.
 
 The install detail should list **1 skill** at version **1.0.0**.
 
@@ -86,7 +90,8 @@ The install detail should list **1 skill** at version **1.0.0**.
 
 ### Step 4 — Enable the plugin's skill 🔴
 
-**Installing the plugin does not enable its skill.** Under **Directory → Skills**, switch on
+**Check the plugin's skill is switched on** — it can arrive switched off. Open the plugin under **Plugins**
+(or **Customize → Skills**; **Directory → Skills** on older layouts) and switch on
 **`project-intelligence-carbon`** — this is the install action. Confirm with *"list your available skills"* before continuing.
 
 ### Step 5 — Open the Carbon Blueprint
