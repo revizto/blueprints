@@ -111,7 +111,7 @@
     const grp = mk('div', 'ap-grp'), sub = mk('div', 'ap-sub'); sub.hidden = true; sub.setAttribute('role', 'group');
     for (const t of tools) link(t.path, t.title, sub);
     if (!tools.length) sub.append(mk('span', 'ap-mi ap-note', 'No tools yet'));
-    const place = () => { sub.classList.remove('left'); if (!sub.hidden && sub.getBoundingClientRect().right > document.documentElement.clientWidth - 8) sub.classList.add('left'); };
+    const place = () => { sub.classList.remove('left'); if (window.matchMedia('(max-width: 640px)').matches) return;  /* narrow screens stack the list inside the menu (app.css) */ if (!sub.hidden &&sub.getBoundingClientRect().right > document.documentElement.clientWidth - 8) sub.classList.add('left'); };
     const showSub = (on) => { sub.hidden = !on; tb.setAttribute('aria-expanded', String(on)); if (on) place(); };
     tb.addEventListener('click', () => showSub(true));  /* hovering also opens it, so a click must not toggle it shut again */
     grp.addEventListener('mouseenter', () => { if (!panel.hidden) showSub(true); });

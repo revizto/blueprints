@@ -5,6 +5,7 @@ connection, and are never written to disk. Standard library only.
 """
 import base64
 import hashlib
+import http.client
 import json
 import re
 import secrets
@@ -102,6 +103,7 @@ class Auth:
         self.lock = threading.RLock()
         self.pending = {}
         self.tokens = {}
+        self.gen = {}  # connection id -> number that grows at every sign-out, so a sign-in begun earlier can be told apart and refused
 
     def signed_in(self, conn_id):
         t = self.tokens.get(conn_id)
@@ -117,7 +119,7 @@ class Auth:
         with self.lock:
             now = time.time()
             self.pending = {k: v for k, v in self.pending.items() if v["t"] > now - 600}
-            self.pending[state] = {"verifier": verifier, "conn": conn, "t": now, "redirect": self.redirect_uri()}
+            self.pending[state] = {"verifier": verifier, "conn": conn, "t": now, "redirect": self.redirect_uri(), "gen": self.gen.get(conn.id, 0)}
         q = {"response_type": "code", "client_id": conn.client_id, "redirect_uri": self.redirect_uri(), "state": state,
              "code_challenge": challenge, "code_challenge_method": "S256"}
         return "%s/v5/oauth2/authorize?%s" % (base_url(conn.region), urllib.parse.urlencode(q))
@@ -128,11 +130,11 @@ class Auth:
         if not p:
             raise ApiError("This sign-in link is no longer valid. Start the sign-in again.")
         conn = p["conn"]
-        self._token(conn, {"grant_type": "authorization_code", "code": code, "redirect_uri": p["redirect"], "code_verifier": p["verifier"]})
+        self._token(conn, {"grant_type": "authorization_code", "code": code, "redirect_uri": p["redirect"], "code_verifier": p["verifier"]}, p["gen"])
         USER_EMAIL.pop(conn.id, None)  # a new sign-in may be a different user
         return conn.id
 
-    def _token(self, conn, form):
+    def _token(self, conn, form, gen=None):
         form = dict(form, client_id=conn.client_id, client_secret=conn.client_secret)
         req = urllib.request.Request(base_url(conn.region) + "/v5/oauth2/token", data=urllib.parse.urlencode(form).encode(),
                                      headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}, method="POST")
@@ -151,6 +153,8 @@ class Auth:
         if body.get("result", 0) != 0:
             raise ApiError("Sign-in failed: %s" % body.get("message"), body.get("result"))
         with self.lock:
+            if gen is not None and self.gen.get(conn.id, 0) != gen:  # signed out (or the connection changed) while the exchange was running
+                raise ApiError("You signed out while this sign-in was in progress. Start the sign-in again.")
             old = self.tokens.get(conn.id, {})
             self.tokens[conn.id] = {"access_token": body["access_token"], "refresh_token": body.get("refresh_token", old.get("refresh_token")),
                                     "expires_at": time.time() + int(body.get("expires_in", 3600)) - 60}
@@ -166,7 +170,7 @@ class Auth:
             if not t.get("refresh_token"):
                 raise AuthRequired()
             try:
-                self._token(conn, {"grant_type": "refresh_token", "refresh_token": t["refresh_token"]})
+                self._token(conn, {"grant_type": "refresh_token", "refresh_token": t["refresh_token"]}, self.gen.get(conn.id, 0))
             except ApiError as e:
                 if e.transient:  # an outage is not a rejection: keep the session and let the caller try again
                     raise ApiError("Could not renew your Revizto session just now (%s). Try again in a moment." % e)
@@ -177,6 +181,8 @@ class Auth:
     def sign_out(self, conn_id):
         with self.lock:
             self.tokens.pop(conn_id, None)
+            self.gen[conn_id] = self.gen.get(conn_id, 0) + 1   # sign-in links and token exchanges begun before now can no longer sign this connection in
+            self.pending = {k: v for k, v in self.pending.items() if v["conn"].id != conn_id}
         USER_EMAIL.pop(conn_id, None)
 
 
@@ -219,7 +225,12 @@ def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(
         req = urllib.request.Request(base_url(conn.region) + path + qs, data=data, headers=headers, method=method)
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
-                payload = json.loads(r.read())
+                try:
+                    payload = json.loads(r.read())
+                    if not isinstance(payload, dict):
+                        raise ValueError("not a JSON object")
+                except (ValueError, http.client.IncompleteRead) as e:   # an empty, cut-off or odd reply: never retried for a write
+                    raise ApiError("Revizto returned an invalid or incomplete response for %s.%s" % (path, " The change may or may not have been made, so check Revizto before trying again." if write else "")) from e
         except urllib.error.HTTPError as e:
             if write and e.code >= 500:
                 raise ApiError("Revizto returned an error (HTTP %s). The change may or may not have been made, so check Revizto before trying again." % e.code)

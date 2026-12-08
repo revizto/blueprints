@@ -421,5 +421,94 @@ class ObjectDataCheckerParams(unittest.TestCase):
         self.assertEqual(object_data_checker.clean_session_projects("nope"), [])
 
 
+class _Reply:
+    """A stand-in for what urlopen returns."""
+    def __init__(self, raw, on_read=None):
+        self.raw, self.on_read = raw, on_read
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        if self.on_read:
+            self.on_read()
+        return self.raw
+
+
+class SignInAndReplies(unittest.TestCase):
+    def setUp(self):
+        self.conn = config.Connection("c-test", region_ids()[0], "id", "secret")
+        SESSION.setdefault("port", 8000)
+        self.real = revizto_api.urllib.request.urlopen
+        revizto_api.AUTH.sign_out(self.conn.id)
+
+    def tearDown(self):
+        revizto_api.urllib.request.urlopen = self.real
+        revizto_api.AUTH.sign_out(self.conn.id)
+
+    def _token_reply(self, on_read=None):
+        return _Reply(json.dumps({"result": 0, "access_token": "a", "refresh_token": "r", "expires_in": 3600}).encode(), on_read)
+
+    def test_signing_out_cancels_a_sign_in_that_was_already_open(self):
+        url = revizto_api.AUTH.start(self.conn)
+        state = url.split("state=")[1].split("&")[0]
+        revizto_api.AUTH.sign_out(self.conn.id)   # the user signs out after the sign-in tab was opened
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        with self.assertRaises(ApiError):
+            revizto_api.AUTH.finish(state, "code")
+        self.assertFalse(revizto_api.AUTH.signed_in(self.conn.id))
+
+    def test_signing_out_during_the_token_exchange_wins(self):
+        url = revizto_api.AUTH.start(self.conn)
+        state = url.split("state=")[1].split("&")[0]
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply(lambda: revizto_api.AUTH.sign_out(self.conn.id))
+        with self.assertRaises(ApiError):
+            revizto_api.AUTH.finish(state, "code")
+        self.assertFalse(revizto_api.AUTH.signed_in(self.conn.id))
+
+    def test_a_normal_sign_in_still_works(self):
+        url = revizto_api.AUTH.start(self.conn)
+        state = url.split("state=")[1].split("&")[0]
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        self.assertEqual(revizto_api.AUTH.finish(state, "code"), self.conn.id)
+        self.assertTrue(revizto_api.AUTH.signed_in(self.conn.id))
+
+    def test_an_empty_or_cut_off_reply_is_an_api_error_and_a_write_is_not_retried(self):
+        url = revizto_api.AUTH.start(self.conn)
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        revizto_api.AUTH.finish(url.split("state=")[1].split("&")[0], "code")
+        calls = []
+
+        def bad(*a, **k):
+            calls.append(1)
+            return _Reply(b"")
+        revizto_api.urllib.request.urlopen = bad
+        with self.assertRaises(ApiError) as cm:
+            revizto_api.call(self.conn, "POST", "/v5/comment/add", form={"a": "b"})
+        self.assertIn("check Revizto", str(cm.exception))
+        self.assertEqual(len(calls), 1)
+
+        def cut(*a, **k):
+            def boom():
+                raise http.client.IncompleteRead(b"{")
+            return _Reply(b"", boom)
+        revizto_api.urllib.request.urlopen = cut
+        with self.assertRaises(ApiError):
+            revizto_api.call(self.conn, "GET", "/v5/user")
+
+    def test_property_names_keep_their_spelling(self):
+        from core import project_data
+        real = project_data.call
+        project_data.call = lambda *a, **k: [{"categoryDisplayName": "Item ", "displayName": "Code ", "valueType": "string"}, {"categoryDisplayName": " ", "displayName": "x"}]
+        try:
+            out = project_data.property_definitions(None, "p")
+        finally:
+            project_data.call = real
+        self.assertEqual([(p["c"], p["n"]) for p in out], [("Item ", "Code ")])   # blank names are skipped, the others are not trimmed
+
+
 if __name__ == "__main__":
     unittest.main()

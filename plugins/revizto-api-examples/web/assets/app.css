@@ -31,6 +31,8 @@ a.ap-mi:hover,button.ap-mi:hover{background:var(--teal-wash)}
 .ap-sub.left{left:auto;right:100%;margin:0 4px 0 0}
 .ap-sub::before{content:"";position:absolute;top:0;bottom:0;left:-6px;width:6px}
 .ap-sub.left::before{left:auto;right:-6px}
+/* narrow screens: two 230px menus do not fit side by side, so the tool list opens inside the main menu, under Tools */
+@media (max-width:640px){.ap-sub,.ap-sub.left{position:static;left:auto;right:auto;margin:2px 0 4px 10px;min-width:0;box-shadow:none;border:0;border-left:2px solid var(--teal-light);border-radius:0;padding:2px 0 2px 6px}.ap-sub::before,.ap-sub.left::before{display:none}}
 .ap-sep{border:0;border-top:1px solid var(--teal-light);margin:6px 4px}
 .ap-mode{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;padding:6px 14px 6px 10px;border-radius:999px;border:1px solid var(--teal);background:var(--white);color:#00706F;cursor:pointer;user-select:none}
 .ap-mode input{width:16px;height:16px;margin:0;accent-color:var(--red);cursor:pointer}

@@ -52,8 +52,8 @@ def property_definitions(conn, project):
     d = call(conn, "GET", "/v5/project/%s/object-properties/get-all-properties" % project)
     seen, out = set(), []
     for p in (d if isinstance(d, list) else []):
-        c, n = str(p.get("categoryDisplayName") or "").strip(), str(p.get("displayName") or "").strip()
-        if c and n and (c, n) not in seen:
+        c, n = str(p.get("categoryDisplayName") or ""), str(p.get("displayName") or "")
+        if c.strip() and n.strip() and (c, n) not in seen:   # trimming only tests for blank: the names stay as Revizto spells them, so lookups find them
             seen.add((c, n))
             out.append({"c": c, "n": n, "custom": 1 if p.get("isCustom") else 0, "t": p.get("valueType")})
     return out

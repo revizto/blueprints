@@ -3,7 +3,7 @@ const $ = (s) => document.querySelector(s);
 const mk = RV.mk;
 const BASE = '/api/issue-creator-from-photos';
 const TOKEN = (document.querySelector('meta[name="rv-token"]') || {}).content || '';
-const S = {conns: [], conn: '', licenses: [], license: '', projects: [], project: '', stamps: null, stamp: '', photos: [], deps: null, running: false, stop: false, error: '', notice: '', epsgOk: true};
+const S = {conns: [], conn: '', licenses: [], license: '', projects: [], project: '', stamps: null, stamp: '', photos: [], deps: null, running: false, stop: false, epoch: 0, error: '', notice: '', epsgOk: true};
 const curConn = () => S.conns.find((c) => c.id === S.conn) || null;
 const signedIn = () => { const c = curConn(); return !!(c && c.signedIn); };
 const canCreate = () => !!(RV.session && RV.session.writesAllowed);
@@ -37,7 +37,7 @@ function renderSignin() {
   const b = mk('button', 'ap-btn', 'Sign in to Revizto'); b.type = 'button';
   b.addEventListener('click', async () => {
     const w = window.open('about:blank', '_blank');
-    try { const r = await RV.api('/api/connections/signin', {id: S.conn}); if (w) w.location.href = r.url; S.notice = 'Finish signing in in the new browser tab. This page continues on its own.'; renderMsg(); waitForSignin(); }
+    try { const r = await RV.api('/api/connections/signin', {id: S.conn}); if (!w) throw new Error('Your browser blocked the sign-in tab. Allow pop-ups for this page, then press Sign in again.'); w.location.href = r.url; S.notice = 'Finish signing in in the new browser tab. This page continues on its own.'; renderMsg(); waitForSignin(); }
     catch (e) { if (w) w.close(); S.error = e.message; renderMsg(); }
   });
   el.append(b);
@@ -51,8 +51,9 @@ function waitForSignin() {
     else if (Date.now() - t0 > 300000) { clearInterval(signinTimer); S.notice = ''; renderMsg(); }
   }, 1500);
 }
-function fail(e, what) {
-  if (e.auth) { const c = curConn(); if (c) c.signedIn = false; S.error = 'Your Revizto session ended. Sign in again.'; } else S.error = what + ': ' + e.message;
+function signedOut(connId) { const c = S.conns.find((x) => x.id === connId); if (c) c.signedIn = false; }  /* the account the failed request used, not whichever is selected now */
+function fail(e, what, connId) {
+  if (e.auth) { signedOut(connId || S.conn); if (!connId || connId === S.conn) S.error = 'Your Revizto session ended. Sign in again.'; } else S.error = what + ': ' + e.message;
   renderAll();
 }
 async function loadLicenses() {
@@ -72,8 +73,8 @@ async function loadLicenses() {
 async function loadStamps() {
   S.stamp = ''; S.stamps = null; renderAll();
   if (!S.project) return;
-  const key = S.project;
-  try { const list = await RV.api('/api/stamps?connection=' + S.conn + '&project=' + S.project); if (key === S.project) S.stamps = list; } catch (e) { return fail(e, 'Stamps'); }
+  const conn = S.conn, project = S.project, stale = () => S.conn !== conn || S.project !== project;  /* answers (and failures) for an earlier choice are dropped */
+  try { const list = await RV.api('/api/stamps?connection=' + conn + '&project=' + project); if (stale()) return; S.stamps = list; } catch (e) { if (stale()) return; return fail(e, 'Stamps', conn); }
   renderAll();
 }
 
@@ -81,16 +82,22 @@ async function loadStamps() {
 const ext = (n) => (n.lastIndexOf('.') >= 0 ? n.slice(n.lastIndexOf('.')).toLowerCase() : '');
 async function addFiles(files) {
   if (!S.deps || !S.deps.ready) return;
-  const list = Array.from(files), allowed = S.deps.extensions, skipped = [];
+  const list = Array.from(files), allowed = S.deps.extensions, skipped = [], epoch = S.epoch;
   S.error = '';
   for (const f of list) {
+    if (epoch !== S.epoch) return;   /* Remove all was pressed meanwhile: the rest of this batch is dropped */
     if (!allowed.includes(ext(f.name))) { skipped.push(f.name); continue; }
     if (S.photos.length >= S.deps.maxPhotos) { S.error = 'At most ' + S.deps.maxPhotos + ' photos can be held at once.'; break; }
     S.notice = 'Reading ' + f.name + '…'; renderMsg();
-    try { const p = await upload(f); S.photos.push(Object.assign(p, {url: URL.createObjectURL(f), state: '', msg: ''})); }
-    catch (e) { S.error = f.name + ': ' + e.message; }
+    try {
+      const p = await upload(f);
+      if (epoch !== S.epoch) { try { await RV.api(BASE + '/photo/remove', {id: p.id}); } catch (e) { /* already gone */ } return; }   /* stored after Remove all: delete it again instead of listing it */
+      S.photos.push(Object.assign(p, {url: URL.createObjectURL(f), state: '', msg: ''}));
+    }
+    catch (e) { if (epoch !== S.epoch) return; S.error = f.name + ': ' + e.message; }
     renderPhotos();
   }
+  if (epoch !== S.epoch) return;
   S.notice = skipped.length ? 'Skipped (not a supported photo type): ' + skipped.join(', ') : ''; renderAll();
 }
 async function removePhoto(p) {
@@ -99,13 +106,14 @@ async function removePhoto(p) {
   S.photos = S.photos.filter((x) => x !== p); renderAll();
 }
 async function clearPhotos() {
+  S.epoch++;   /* uploads still running from before this click are undone when they finish */
   try { await RV.api(BASE + '/photos/clear', {}); } catch (e) { /* nothing held */ }
   for (const p of S.photos) if (p.url) URL.revokeObjectURL(p.url);
   S.photos = []; renderAll();
 }
 function renderPhotos() {
   const host = $('#photo_list'); host.replaceChildren();
-  $('#btn_clear').hidden = !S.photos.length; $('#btn_clear').disabled = S.running;  /* clearing mid-batch would delete the files still waiting to be sent */
+  $('#btn_clear').hidden = false; $('#btn_clear').disabled = S.running;  /* always available, so photos left on the server by a page reload can be cleared; never mid-batch, it would delete the files still waiting to be sent */
   const gps = S.photos.filter((p) => p.lat !== null).length;
   $('#photo_note').textContent = S.photos.length ? S.photos.length + ' photo' + (S.photos.length === 1 ? '' : 's') + ' · ' + gps + ' with GPS' : '';
   if (!S.photos.length) return;
@@ -191,7 +199,7 @@ async function go() {
       done++;
     } catch (e) {
       p.state = 'err'; p.msg = e.message; S.error = 'Stopped at ' + p.name + ': ' + e.message + ' Check the project in Revizto before trying this photo again.';
-      if (e.auth) { const c = curConn(); if (c) c.signedIn = false; }
+      if (e.auth) signedOut(dest.connection);   /* the account the batch used, even if another one is selected now */
       break;
     }
     $('#bar').style.width = Math.round(100 * (S.photos.filter((x) => x.state === 'ok').length) / S.photos.length) + '%';
