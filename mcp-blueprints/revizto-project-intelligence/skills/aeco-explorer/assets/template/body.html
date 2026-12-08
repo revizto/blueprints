@@ -1,0 +1,126 @@
+<a class="sr-only" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top" id="top">
+  <div class="brandrow">
+    <span class="orgmark" title="__ORG__">__ORG__</span>
+    <div class="dv" aria-hidden="true"></div>
+    <div class="brandttl"><h1>AECO <span class="brandword">Explorer</span></h1><span class="brandcred">Personas · Lifecycle · Revizto 5.18</span></div>
+  </div>
+  <div class="badges"><span class="badge live" data-tip="Every Revizto claim was checked on this date against Revizto-authored pages: the Help Centre, revizto.com, Revizto press releases and Revizto's App Store listing."><span class="dot" aria-hidden="true"></span><span id="verBadge"></span></span></div>
+  <button class="prodlink prodmore" id="btnMore" type="button" aria-expanded="false" aria-controls="prodnav">More</button>
+  <div class="prodnav" id="prodnav">
+    <button class="prodlink" id="btnAbout" type="button">About</button>
+    <button class="prodlink" id="btnTour" type="button">Tour</button>
+    <button class="prodlink" id="btnGloss" type="button">Glossary</button>
+  </div>
+</header>
+<nav class="tabrow" id="tabrow" aria-label="Explorer views">
+  <div class="tabs" role="tablist" aria-label="Explorer views">
+    <button class="tab" role="tab" id="tab-personas" data-v="personas" aria-controls="v-personas" aria-selected="true"><span class="tnum">01</span> Personas</button>
+    <button class="tab" role="tab" id="tab-lifecycle" data-v="lifecycle" aria-controls="v-lifecycle" aria-selected="false"><span class="tnum">02</span> Lifecycle</button>
+    <button class="tab" role="tab" id="tab-revizto" data-v="revizto" aria-controls="v-revizto" aria-selected="false"><span class="tnum">03</span> Revizto</button>
+    <button class="tab" role="tab" id="tab-new" data-v="new" aria-controls="v-new" aria-selected="false"><span class="tnum">04</span> What's new · 5.18</button>
+  </div>
+  <div class="xsearchwrap">
+    <label class="xsearch"><span class="lbl">Find</span><input id="q" type="search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" autocomplete="off" placeholder="A role, stage, feature or term" aria-label="Search personas, stages, Revizto features and the glossary" aria-controls="sres" aria-expanded="false"><kbd aria-hidden="true">/</kbd></label>
+    <div class="sres" id="sres" role="listbox" aria-label="Search results" hidden></div>
+  </div>
+</nav>
+<div class="obstatus" id="obStatus" role="status" hidden><span id="obTxt"></span><button class="btn" id="obDismiss" type="button">Dismiss</button></div>
+<main id="main">
+<section class="view" id="v-personas" role="tabpanel" aria-labelledby="tab-personas">
+  <div class="card hero">
+    <div class="answer">
+      <div>
+        <div class="eyebrow">Start Here</div>
+        <h2>Who is on your project?</h2>
+        <p>Pick a role. You get what they're accountable for, when in the project they matter, and where Revizto fits. Every Revizto claim links to its Revizto source.</p>
+        <div class="doors">
+          <button class="door" type="button" data-jumpv="grid"><span class="dn" aria-hidden="true">01</span><b>I'm working with a new role</b><span>Open a role brief</span></button>
+          <button class="door" type="button" data-jumpv="lifecycle"><span class="dn" aria-hidden="true">02</span><b>I need the project context</b><span>Walk the lifecycle</span></button>
+          <button class="door" type="button" data-jumpv="new"><span class="dn" aria-hidden="true">03</span><b>What changed in 5.18?</b><span>See who it matters to</span></button>
+        </div>
+      </div>
+      <div class="trust"><b>How to trust what you read here</b>Revizto claims use Revizto's own feature names, say which app they work in (or that Revizto doesn't state it), and link their source among Revizto-authored pages: the Help Centre, revizto.com, Revizto press releases and Revizto's App Store listing. Workflows are labelled as workflows. Country-specific content is tagged NZ, UK, AU or US. There are no invented people, quotes or figures.
+        <ul><li id="trustDate"></li><li>Release covered: Revizto 5.18 (13 Oct 2026)</li><li>Spot an error? __CONTACT__</li></ul></div>
+    </div>
+  </div>
+  <div class="card" id="gridCard">
+    <div class="eyebrow" id="pCount"></div>
+    <div class="grpbar" id="grp" role="group" aria-label="Filter personas by group"></div>
+    <div class="keybar" id="keybar"><b>Stage strip</b><span>Each square is a RIBA stage, 0–7</span><span><span class="mk l" aria-hidden="true">L</span>Leads</span><span><span class="mk c" aria-hidden="true">C</span>Contributes</span><span><span class="mk a" aria-hidden="true">A</span>Advises</span><span><span class="mk n" aria-hidden="true">·</span>Not involved</span><button class="lnkb" type="button" data-jumpv="lifecycle">See the full map</button></div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+</section>
+<section class="view" id="v-lifecycle" role="tabpanel" aria-labelledby="tab-lifecycle" hidden>
+  <div class="card">
+    <div class="eyebrow">Who Leads When</div>
+    <h2 style="font-size:var(--fs-4);margin:0 0 var(--s1)">Roles across the project lifecycle</h2>
+    <p style="color:var(--muted);margin:0 0 var(--s4)">One map for a typical building project on a traditional procurement route. Switch framework to match the market you're in: the rows and marks stay the same, the stage labels change. Select a stage, a persona or a cell to go deeper.</p>
+    <div class="ctrl">
+      <span class="lbl">Framework</span>
+      <div class="seg" id="fw" role="group" aria-label="Stage framework"><button type="button" aria-pressed="true" data-fw="riba">RIBA 2020</button><button type="button" aria-pressed="false" data-fw="nzcic">NZCIC</button><button type="button" aria-pressed="false" data-fw="aia">AIA</button></div>
+      <label class="tgl"><input type="checkbox" id="iso"> ISO 19650 information overlay</label>
+    </div>
+    <div class="howto" id="howto">
+      <b>How to read this map</b>Each row is a persona, each column a project stage. The square shows how involved that persona typically is:
+      <div class="keyrow"><span><span class="mk l" aria-hidden="true">L</span>Leads</span><span><span class="mk c" aria-hidden="true">C</span>Contributes</span><span><span class="mk a" aria-hidden="true">A</span>Advises</span><span><span class="mk n" aria-hidden="true">·</span>Not typically involved</span></div>
+      <p>A typical building project on a traditional procurement route. Design and build or early contractor involvement bring some roles in earlier; each persona's stage notes say how. Select any square, stage or persona for detail.</p>
+    </div>
+    <div class="flt" id="flt" role="group" aria-label="Filter the map by involvement">
+      <span class="lbl">Filter</span>
+      <button class="fchip all" type="button" data-k="all" aria-pressed="true">All</button>
+      <button class="fchip" type="button" data-k="l" aria-pressed="false"><span class="ico ico-check" aria-hidden="true"></span>Leads only</button>
+      <button class="fchip" type="button" data-k="c" aria-pressed="false"><span class="ico ico-check" aria-hidden="true"></span>Contributes only</button>
+      <button class="fchip" type="button" data-k="a" aria-pressed="false"><span class="ico ico-check" aria-hidden="true"></span>Advises only</button>
+    </div>
+    <div class="mxs"><table class="xm" id="xm"></table></div>
+    <p class="mapnote" id="mapnote"></p>
+  </div>
+</section>
+<section class="view" id="v-revizto" role="tabpanel" aria-labelledby="tab-revizto" hidden>
+  <div class="card">
+    <div class="eyebrow">Feature Truth Table</div>
+    <h2 style="font-size:var(--fs-4);margin:0 0 var(--s1)">What Revizto does, where it works, and where it's documented</h2>
+    <p style="color:var(--muted);margin:0 0 var(--s4)">Revizto's own feature names. "Not available" means a Revizto source says so; "not stated" means no source says either way. Select a row for who uses it and why.</p>
+    <div class="notice caution" id="licNote"></div>
+    <div class="ctrl">
+      <span class="lbl">App</span>
+      <div class="seg" id="appf" role="group" aria-label="Filter by app"><button type="button" aria-pressed="true" data-a="all">All</button><button type="button" aria-pressed="false" data-a="Desktop">Desktop</button><button type="button" aria-pressed="false" data-a="Workspace">Workspace</button><button type="button" aria-pressed="false" data-a="Tablet">Tablet</button><button type="button" aria-pressed="false" data-a="Site">Site</button></div>
+      <label class="tgl"><input type="checkbox" id="only518"> New in 5.18 only</label>
+    </div>
+    <div class="catbar" id="catf" role="group" aria-label="Filter by category"></div>
+    <div class="mxs"><table class="ftab" id="ftab"></table></div>
+    <p class="mapnote" id="fhid" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <div class="eyebrow">Not Documented</div>
+    <h2 style="font-size:var(--fs-4);margin:0 0 var(--s1)">Things people assume Revizto does, but no Revizto source says it does</h2>
+    <p style="color:var(--muted);margin:0 0 var(--s4)">Checked against the Help Centre and revizto.com. Absence here means it isn't documented, so don't plan on it.</p>
+    <div class="nf" id="nf"></div>
+  </div>
+</section>
+<section class="view" id="v-new" role="tabpanel" aria-labelledby="tab-new" hidden>
+  <div class="card">
+    <div class="answer">
+      <div><div class="eyebrow">Revizto 5.18 · Released 13 Oct 2026</div>
+      <h2>Draft first, decide later.</h2>
+      <p>5.18 lets reviewers work privately before anything becomes a tracked issue, makes 2D faster to move around, and, by Revizto's figure, loads complex models four times faster than 5.17. Seven changes, each mapped to the personas it matters to and why.</p></div>
+      <div class="trust"><b>Sources</b>Revizto's What's new page, the 5.18 launch blog and press release (13 Oct 2026), and the Help Centre article on Draft Mode. Which persona each change matters to is the Explorer's own mapping, drawn from each persona brief.</div>
+    </div>
+  </div>
+  <div class="newgrid" id="newgrid"></div>
+</section>
+</main>
+<footer class="footer"><div class="fchrome">AECO Explorer · __ORG__ · Read-only</div>
+<div class="pills" id="fpills"></div>
+<p>Built for __ORG__ with the Revizto AECO Explorer skill. It explains the AECO industry and where Revizto fits. Confirm what your Revizto plan includes with your Revizto account team.</p></footer>
+</div>
+<div class="scrimx" id="scrim"></div>
+<aside class="dossier" id="doss" role="dialog" aria-modal="false" aria-labelledby="dT" hidden>
+  <div style="display:flex;gap:var(--s3);align-items:flex-start"><div style="flex:1;min-width:0"><nav class="crumbs" id="crumbs" aria-label="You are here"></nav><h3 id="dT" tabindex="-1"></h3></div><button class="btn" id="dClose" type="button">Close</button></div>
+  <div id="dBody"></div>
+</aside>
+<div class="modal" id="mAbout" role="dialog" aria-modal="true" aria-labelledby="mAboutH" hidden><div class="modalcard"><div id="mAboutBody"></div><div class="confirm-actions"><button class="btn" type="button" data-close>Close</button></div></div></div>
+<div class="modal" id="mGloss" role="dialog" aria-modal="true" aria-labelledby="mGlossH" hidden><div class="modalcard"><h2 class="confirm-h" id="mGlossH">Glossary</h2><label class="xsearch" style="margin:0 0 var(--s3)"><span class="lbl">Filter</span><input id="gq" type="search" aria-label="Filter glossary"></label><div class="catbar" id="gcat"></div><div class="glist" id="glist"></div><div class="confirm-actions"><button class="btn" type="button" data-close>Close</button></div></div></div>
+<div class="modal" id="mCopy" role="dialog" aria-modal="true" aria-labelledby="mCopyH" hidden><div class="modalcard"><h2 class="confirm-h" id="mCopyH">Copy this text</h2><p class="confirm-sum">Your browser blocked automatic copying. The text is selected: press Cmd+C or Ctrl+C.</p><textarea class="cp" id="cpTa" readonly></textarea><div class="confirm-actions"><button class="btn" type="button" data-close>Close</button></div></div></div>

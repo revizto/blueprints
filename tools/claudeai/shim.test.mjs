@@ -16,7 +16,7 @@ async function run(product, file, table, tableDecl) {
   const mcp = { callTool: async (server, tool, args) => { calls.push([server, tool, args]);
     if (tool === 'list_projects') { const e = new Error('nope'); e.code = 'not_granted'; throw e; }
     if (tool === 'list_licenses') { const e = new Error('not connected'); e.code = 'server_not_connected'; throw e; }
-    if (tool === 'list_clash_tests') { const e = new Error('no answer in 30 s'); e.code = 'timeout'; throw e; }
+    if (tool === 'list_clash_tests' || tool === 'list_model_objects') { const e = new Error('no answer in 30 s'); e.code = 'timeout'; throw e; }
     return { payload: { ok: true, tool } }; } };
   const sample = Object.assign(async (input, opts) => ({ text: 'ANSWER:' + JSON.stringify(input).length }), {});
   const body = { classList: { add(){} } };
@@ -38,12 +38,12 @@ async function run(product, file, table, tableDecl) {
   ok(product + ': a connector the viewer has not connected is its own kind, never the removed-connector signature',
      r4.isError && /connector not connected for this viewer/.test(r4.content[0].text) && !/Failed to parse SSE/.test(r4.content[0].text), JSON.stringify(r4));
   let threw = '', r5 = null; try { r5 = await B.callMcpTool('mcp__' + id + '__list_projects', {}); } catch (e) { threw = e.message; }
-  if (product === 'matrix') ok(product + ': declined consent surfaces as no bridge', /not granted/.test(threw), threw);
+  if (product === 'matrix' || product === 'carbon' || product === 'classification') ok(product + ': declined consent surfaces as no bridge', /not granted/.test(threw), threw);
   else ok(product + ': declined consent is the not-connected-for-you kind with the Permissions remedy, not a generic failure',
     !threw && r5 && r5.isError && /connector not connected for this viewer/.test(r5.content[0].text) && /Permissions menu/.test(r5.content[0].text), threw || JSON.stringify(r5));
-  const r6 = await B.callMcpTool('mcp__' + id + '__list_clash_tests', {});
+  const r6 = await B.callMcpTool('mcp__' + id + (product === 'carbon' || product === 'classification' ? '__list_model_objects' : '__list_clash_tests'), {});
   // each product's own classifier: the Blueprint's mcpFailKind matches /timeout/i, the Matrix's /timeout|timed out|abort/i
-  const TIMEOUT = product === 'matrix' ? /timeout|timed out|abort/i : /timeout/i;
+  const TIMEOUT = product === 'matrix' || product === 'carbon' || product === 'classification' ? /timeout|timed out|abort/i : /timeout/i;
   ok(product + ': a platform timeout is classified as a timeout by its own classifier', r6.isError && TIMEOUT.test(r6.content[0].text), JSON.stringify(r6));
   return w;
 }
@@ -52,6 +52,12 @@ const Bp = path.join(REPO, 'mcp-blueprints/revizto-project-intelligence/skills/p
 const entry = '{prefix:"mcp__' + ID + '__",name:"Revizto Sydney MCP"}';
 await run('matrix', M, 'CONNECTORS', 'var CONNECTORS=[' + entry + '];');
 const wb = await run('blueprint', Bp, 'CONFIG', 'var CONFIG={connectors:[' + entry + ']};');
+// Carbon: the Matrix's shim on conn-standard, so the Matrix's branches
+const C = path.join(REPO, 'mcp-blueprints/revizto-carbon/skills/project-intelligence-carbon/assets/carbon-claudeai.html');
+await run('carbon', C, 'CONNECTORS', 'var CONNECTORS=[' + entry + '];');
+// Classification: the Matrix's shim on conn-standard, as Carbon, so Carbon's branches
+const F = path.join(REPO, 'mcp-blueprints/revizto-classification/skills/project-intelligence-classification/assets/classification-claudeai.html');
+await run('classification', F, 'CONNECTORS', 'var CONNECTORS=[' + entry + '];');
 const a = await wb.RVZ_BRIDGE.askClaude('SYS', [{ request: 'q' }]);
 ok('blueprint: askClaude answers through sample', typeof a === 'string' && /^ANSWER:\d+$/.test(a), JSON.stringify(a));
 // a viewer whose mcp capability resolves null: the Blueprint withdraws the bridge and shows its no-bridge state

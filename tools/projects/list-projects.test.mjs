@@ -13,6 +13,11 @@
  *   E    a refusal that names no row is a failure, never an empty licence
  *   UI   prjEmptyCopy, the one writer of every empty state: an incomplete read is never told as "no projects"
  *   W    every place the page writes an empty state calls prjEmptyCopy with the read's unreadable count and limit flag
+ *   R    Re-check asks for every refused extra again (prjExtrasReset, and every Re-check path calls it)
+ *   S    the connection core's reset is not shadowed by a same-named function elsewhere in the page
+ *   L    no picker branch still writes a hard-coded empty-state label of its own
+ *   Q    every Re-check path reads the selected licence's projects again after its sweep (projectsRecheck, or the
+ *        Blueprint's single-flight refresh): clearing the refused extras alone changes nothing on screen
  *
  * No dependencies and no DOM: the functions are cut out of the page by name (the end of each is found by asking the
  * JavaScript parser, so strings, regexes and comments cannot confuse it) and run in this process. Every check is then
@@ -44,12 +49,12 @@ function cut(src, name, kind) {
 }
 const PARTS = [['SCHEMA_RE', 'const'], ['MCP_PAGE_MAX', 'const'], ['PRJ_PAGE_CAP', 'const'], ['PRJ_ISOLATE_MAX', 'const'],
   ['PRJ_EXTRA_OFF', 'const'], ['isSchemaRejection', 'fn'], ['schemaPointers', 'fn', true], ['schemaRowFields', 'fn'],
-  ['localErr', 'fn', true], ['prjExtrasOff', 'fn', true], ['listProjectsAll', 'fn'], ['prjEmptyCopy', 'fn']];
+  ['localErr', 'fn', true], ['prjExtrasOff', 'fn', true], ['prjExtrasReset', 'fn'], ['listProjectsAll', 'fn'], ['prjEmptyCopy', 'fn']];
 function load(src) {
   const body = []; for (const [n, k, optional] of PARTS) { const c = cut(src, n, k);
     if (c.err) { if (optional && /not found/.test(c.err)) continue; throw new Error('cannot cut ' + c.err); } body.push(c.text); }
   const mk = new Function('call', 'callOn', 'console', 'let reqSeq = 0;\n' + body.join('\n') +
-    '\nreturn { listProjectsAll, prjEmptyCopy, PRJ_ISOLATE_MAX };');
+    '\nreturn { listProjectsAll, prjEmptyCopy, prjExtrasReset, PRJ_ISOLATE_MAX };');
   return server => {
     const calls = [];
     const send = (tool, a) => { calls.push({ tool, a: JSON.parse(JSON.stringify(a || {})) });
@@ -141,10 +146,42 @@ CHECKS.push(['W every call of prjEmptyCopy passes the read\'s unreadable count a
     return bad.length ? bad.length + ' of ' + calls.length + ' calls omit unreadable or capped: ' + bad[0].slice(0, 80) : true; },
   sub(/(prjEmptyCopy\s*\(\s*\{[^}]*?)capped\s*:\s*[^,}]+,?/, '$1')]);
 
+CHECKS.push(['R Re-check asks again: after prjExtrasReset the refused extra is requested once more',
+  async mk => { const api = mk(server({ n: 25, revision: true }));
+    await api.listProjectsAll(PFX, 'L', null); api.prjExtrasReset(); const b = await api.listProjectsAll(PFX, 'L', null);
+    const asked = api.calls.filter(c => (c.a.include || []).includes('revision')).length;
+    return asked === 2 && b.arr.length === 25 && (b.droppedExtras || []).includes('revision') ? true : 'revision asked ' + asked + ' times (want 2: once per load around the reset)'; },
+  sub(/function prjExtrasReset\s*\(\s*\)\s*\{/, 'function prjExtrasReset(){return;')]);
+CHECKS.push(['R every Re-check path (each call of connGoneReset) resets the refused extras with it',
+  async (mk, src) => { const at = [...src.matchAll(/(?<!function\s)\b(?:c\.)?connGoneReset\(\)/g)].map(m => m.index);
+    if (!at.length) return 'no Re-check path calls connGoneReset()';
+    const bad = at.filter(i => !/prjExtrasReset\(\)/.test(src.slice(Math.max(0, i - 200), i + 300)));
+    return bad.length ? bad.length + ' of ' + at.length + ' Re-check paths leave refused extras off: …' + src.slice(Math.max(0, bad[0] - 80), bad[0] + 40).replace(/\s+/g, ' ') : true; },
+  sub(/(?:c\.)?prjExtrasReset\(\);\s*(?:\/\*[^*]*\*\/)?(?=\s*(?:if\s*\(typeof connGoneReset[^)]*\))?(?:c\.)?connGoneReset\(\))/, '')]);
+CHECKS.push(['S the connection reset and its helpers are each declared once (a later same-named function would shadow them)',
+  async (mk, src) => { const n = k => [...src.matchAll(new RegExp('(?:^|[^.\\w$])function\\s+' + k + '\\s*\\(', 'g'))].length;
+    const over = ['resetCache', 'connGoneReset', 'prjExtrasReset', 'listProjectsAll', 'prjEmptyCopy'].filter(k => n(k) > 1);
+    return over.length ? 'declared more than once: ' + over.join(', ') : true; },
+  sub(/function prjEmptyCopy\s*\(/, 'function resetCache(){}\nfunction resetCache(){ CACHE={}; }\nfunction prjEmptyCopy(')]);
+CHECKS.push(['L no picker branch writes its own empty-state label (they all go through prjEmptyCopy)',
+  async (mk, src) => { const legacy = [/<option value=''>No projects in this licence/, /No active projects — tick Include archived<\/option>/, /"That licence has " \+ all\.length/];
+    const hit = legacy.filter(r => r.test(src));
+    return hit.length ? 'hard-coded empty state still in the page: ' + hit.map(String).join(' | ') : true; },
+  sub(/function prjEmptyCopy\s*\(/, 'var __legacyPicker = "<option value=\'\'>No projects in this licence</option>";\nfunction prjEmptyCopy(')]);
+
+const RECHECK_RELOAD = /(?:c\.|CONN_CORE\.)?projectsRecheck\(\)|\brefresh\(\)/;
+CHECKS.push(['Q every Re-check path reads the licence\'s projects again after its sweep',
+  async (mk, src) => { const at = [...src.matchAll(/Re-checking…/g)].map(m => m.index);
+    if (!at.length) return 'no Re-check path ("Re-checking…") in the page';
+    const bad = at.filter(i => !RECHECK_RELOAD.test(src.slice(i, i + 900)));
+    return bad.length ? bad.length + ' of ' + at.length + ' Re-check paths never read the projects again: …' + src.slice(bad[0], bad[0] + 160).replace(/\s+/g, ' ') : true; },
+  s => { const i = s.indexOf('Re-checking…'); if (i < 0) return s; const seg = s.slice(i, i + 900);
+    return s.slice(0, i) + seg.replace(new RegExp(RECHECK_RELOAD.source, 'g'), 'void 0') + s.slice(i + 900); }]);
+
 async function run(src) {
-  let mk; try { mk = load(src); } catch (e) { return CHECKS.map(() => 'load: ' + e.message); }
-  const out = [];
-  for (const [, check] of CHECKS) { let r; try { r = await check(mk, src); } catch (e) { r = 'threw: ' + (e && e.message); } out.push(r); }
+  let mk = null, loadErr = ''; try { mk = load(src); } catch (e) { loadErr = 'load: ' + e.message; }
+  const out = [];   /* the page-text checks (W, R wiring, S, L) still run when a function cannot be cut out */
+  for (const [, check] of CHECKS) { let r; try { r = await check(mk, src); } catch (e) { r = mk ? 'threw: ' + (e && e.message) : loadErr; } out.push(r); }
   return out;
 }
 
