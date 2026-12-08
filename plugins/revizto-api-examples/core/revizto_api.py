@@ -130,11 +130,10 @@ class Auth:
         if not p:
             raise ApiError("This sign-in link is no longer valid. Start the sign-in again.")
         conn = p["conn"]
-        self._token(conn, {"grant_type": "authorization_code", "code": code, "redirect_uri": p["redirect"], "code_verifier": p["verifier"]}, p["gen"])
-        USER_EMAIL.pop(conn.id, None)  # a new sign-in may be a different user
+        self._token(conn, {"grant_type": "authorization_code", "code": code, "redirect_uri": p["redirect"], "code_verifier": p["verifier"]}, p["gen"], new_session=True)
         return conn.id
 
-    def _token(self, conn, form, gen=None):
+    def _token(self, conn, form, gen=None, new_session=False):
         form = dict(form, client_id=conn.client_id, client_secret=conn.client_secret)
         req = urllib.request.Request(base_url(conn.region) + "/v5/oauth2/token", data=urllib.parse.urlencode(form).encode(),
                                      headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}, method="POST")
@@ -155,6 +154,9 @@ class Auth:
         with self.lock:
             if gen is not None and self.gen.get(conn.id, 0) != gen:  # signed out (or the connection changed) while the exchange was running
                 raise ApiError("You signed out while this sign-in was in progress. Start the sign-in again.")
+            if new_session:   # a new sign-in may be a different user: lookups that began before now must not leave their answer behind
+                self.gen[conn.id] = self.gen.get(conn.id, 0) + 1
+                USER_EMAIL.pop(conn.id, None)
             old = self.tokens.get(conn.id, {})
             self.tokens[conn.id] = {"access_token": body["access_token"], "refresh_token": body.get("refresh_token", old.get("refresh_token")),
                                     "expires_at": time.time() + int(body.get("expires_in", 3600)) - 60}
@@ -269,9 +271,13 @@ def current_user_email(conn):
     """The email address of the user who is signed in on this connection (GET /v5/user)."""
     if conn.id in USER_EMAIL:
         return USER_EMAIL[conn.id]
+    gen = AUTH.gen.get(conn.id, 0)   # which sign-in this lookup belongs to
     d = call(conn, "GET", "/v5/user") or {}
     email = d.get("email") if isinstance(d, dict) else None
     if is_email(email):
-        USER_EMAIL[conn.id] = email
+        with AUTH.lock:
+            if AUTH.gen.get(conn.id, 0) != gen:   # signed out, or signed in again, while the request ran: that answer may belong to the previous user
+                raise ApiError("Your Revizto sign-in changed while this was running. Try again.")
+            USER_EMAIL[conn.id] = email
         return email
     return None

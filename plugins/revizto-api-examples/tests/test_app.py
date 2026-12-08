@@ -480,6 +480,35 @@ class SignInAndReplies(unittest.TestCase):
             revizto_api.AUTH.finish(state, "code")
         self.assertFalse(revizto_api.AUTH.signed_in(self.conn.id))
 
+    def test_a_user_lookup_started_before_a_sign_out_or_new_sign_in_is_discarded(self):
+        def signed_in():
+            url = revizto_api.AUTH.start(self.conn)
+            revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+            revizto_api.AUTH.finish(url.split("state=")[1].split("&")[0], "code")
+        signed_in()
+        revizto_api.USER_EMAIL.pop(self.conn.id, None)
+
+        def user_reply(then):
+            return _Reply(json.dumps({"result": 0, "data": {"email": "old@example.com"}}).encode(), then)
+        for again in (False, True):   # the user signs out during the lookup; or signs out and in as someone else
+            def then():
+                revizto_api.AUTH.sign_out(self.conn.id)
+                if again:
+                    signed_in()
+            revizto_api.urllib.request.urlopen = lambda *a, **k: user_reply(then)
+            if not again:
+                signed_in()
+                revizto_api.USER_EMAIL.pop(self.conn.id, None)
+                revizto_api.urllib.request.urlopen = lambda *a, **k: user_reply(then)
+            with self.assertRaises(ApiError):
+                revizto_api.current_user_email(self.conn)
+            self.assertNotIn(self.conn.id, revizto_api.USER_EMAIL)
+            if not again:
+                signed_in()
+        revizto_api.urllib.request.urlopen = lambda *a, **k: user_reply(None)   # nothing changed: the email is returned and remembered
+        self.assertEqual(revizto_api.current_user_email(self.conn), "old@example.com")
+        self.assertEqual(revizto_api.USER_EMAIL[self.conn.id], "old@example.com")
+
     def test_a_normal_sign_in_still_works(self):
         url = revizto_api.AUTH.start(self.conn)
         state = url.split("state=")[1].split("&")[0]
