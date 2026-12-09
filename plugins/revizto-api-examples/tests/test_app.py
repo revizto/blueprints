@@ -524,6 +524,27 @@ class SignInAndReplies(unittest.TestCase):
         self.assertEqual(revizto_api.call(self.conn, "POST", "/v5/tree", body={"a": 1}), 1)   # a read that uses POST still works in Read-only mode
         self.assertEqual(revizto_api.call(self.conn, "POST", "/v5/tree", body={"a": 1}, write=False), 1)
 
+    def test_a_write_waiting_to_retry_is_refused_if_read_only_is_switched_on(self):
+        SESSION["writes_allowed"] = True
+        url = revizto_api.AUTH.start(self.conn)
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        revizto_api.AUTH.finish(url.split("state=")[1].split("&")[0], "code")
+        calls = []
+
+        def busy(*a, **k):
+            calls.append(1)
+            raise revizto_api.urllib.error.HTTPError("u", 429, "Too Many Requests", {"Retry-After": "1"}, None)
+        revizto_api.urllib.request.urlopen = busy
+        real_sleep = revizto_api.time.sleep
+        revizto_api.time.sleep = lambda s: SESSION.__setitem__("writes_allowed", False)   # Read-only is switched on during the wait
+        try:
+            with self.assertRaises(ApiError) as cm:
+                revizto_api.call(self.conn, "POST", "/v5/comment/add", form={"a": "b"})
+        finally:
+            revizto_api.time.sleep = real_sleep
+        self.assertIn("read-only", str(cm.exception))
+        self.assertEqual(len(calls), 1)   # the retry was never sent
+
     def test_a_photo_without_altitude_gets_a_warning(self):
         from tools import issue_creator_from_photos as pc
         self.assertEqual(pc.position_warnings({"lat": 1.0, "alt": 12.0}), [])

@@ -226,6 +226,8 @@ def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(
     renewed = False  # a refused token is renewed once; if the new one is refused too, the problem is access, not expiry
     for attempt in range(8):
         token = AUTH.access_token(conn, bad)
+        if write and not SESSION["writes_allowed"]:   # checked again before every send: Read-only may have been switched on during a retry wait
+            raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header to allow changes in Revizto.")
         headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
         data = None
         if body is not None:

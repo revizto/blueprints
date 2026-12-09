@@ -141,7 +141,7 @@ function renderDeps() {
   $('#drop_t').textContent = ready ? 'Drag and drop photos here, or click to browse' : 'Adding photos is switched off until the setup at the top of this page is done';
   if (!show) return;
   el.append(mk('h2', '', 'Setup needed first: ' + d.missing.join(' and ') + (d.missing.length > 1 ? ' are' : ' is') + ' not installed'));
-  el.append(mk('p', '', 'Until then you cannot add photos. This tool reads photo files and converts GPS positions to map coordinates, and it needs ' + d.missing.join(' and ') + ' for that. Nothing is installed automatically. Close this program, run this command in a terminal, then start the program again:'));
+  el.append(mk('p', '', 'Until then you cannot add photos. This tool reads photo files and converts GPS positions to map coordinates, and it needs ' + d.missing.join(' and ') + ' for that. Nothing is installed automatically. Close this program, then open Command Prompt (not PowerShell: click the address bar in File Explorer, type cmd and press Enter), paste this command, and start the program again:'));
   el.append(mk('code', '', d.install));
   el.append(mk('p', 'ap-note', 'Python in use: ' + d.python + ' · If your IT team controls software installs, ask them first.'));
 }
