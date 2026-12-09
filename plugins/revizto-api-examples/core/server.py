@@ -165,6 +165,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._host_ok() or not self.path.startswith("/api/"):
             return self._send(403, {"error": "forbidden"})
+        if self.headers.get("X-Token") != SESSION["token"]:   # before anything is read: a request without the key never gets its body read
+            self.close_connection = True
+            return self._send(403, {"error": "forbidden"})
         u = urllib.parse.urlparse(self.path)
         try:
             n = int(self.headers.get("Content-Length") or 0)

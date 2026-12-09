@@ -2,7 +2,7 @@
 
 ## 0.1.0 — 2 December 2026
 
-- First release of Revizto API Examples: a local, standard-library Python program that opens a home page with a page per tool.
+- First release of Revizto API Examples: a local Python program (standard library only, except Pillow and pyproj for the photo tool) that opens a home page with a page per tool.
 - Terms gate: the Terms must be accepted before anything works; acceptance is recorded with the Terms version.
 - Home page that explains the examples and lists the tools. Each tool has a Revizto Account dropdown, grouped by region.
 - Settings page: connect Revizto accounts (region, Client ID and Client Secret, saved in `user-data/`), see the account name and the signed-in
