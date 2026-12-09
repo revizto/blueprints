@@ -42,8 +42,10 @@ The Change Tracker reads no connector. Nothing to do in this step.
 
 ### Step 3 — Install the plugin
 
-**Add the marketplace by URL.** In Claude: **Directory → Plugins → Personal → +** → `revizto/blueprints`
-→ turn **"Sync automatically" off** → **Sync** → install **revizto-project-intelligence-change-tracker**.
+**Add the marketplace by URL.** In Claude's sidebar open **Plugins** (named **Customize** until your account gets the new Plugins page) →
+**Add** → **Add marketplace** → enter `revizto/blueprints`. If the dialog offers **Sync automatically**, turn it
+off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
+Then install **revizto-project-intelligence-change-tracker**.
 
 The install detail should list **1 skill** at version **1.0.0**.
 
@@ -52,7 +54,8 @@ The install detail should list **1 skill** at version **1.0.0**.
 
 ### Step 4 — Enable the plugin's skill 🔴
 
-**Installing the plugin does not enable its skill.** Under **Directory → Skills**, switch on
+**Check the plugin's skill is switched on** — it can arrive switched off. Open the plugin under **Plugins**
+(or **Customize → Skills**; **Directory → Skills** on older layouts) and switch on
 **`project-intelligence-change-tracker`** — this is the install action. Confirm with *"list your available skills"* before continuing.
 
 ### Step 5 — Open the Change Tracker

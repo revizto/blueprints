@@ -63,7 +63,8 @@ installing.
 
 ### Step 2 — Connect the Revizto MCP connector
 
-Add the **Revizto MCP** connector for your region as a custom connector under **Customize → Connectors**,
+Add the **Revizto MCP** connector for your region as a custom connector under **Plugins → Connectors** (**Customize → Connectors** on older layouts) →
+**Add** → **Add custom connector**,
 then sign in with your Revizto account and approve the tool access it requests. One connector per region;
 most customers use one. If your organisation manages your Claude account, an owner must add the connector
 once from **Organization settings → Connectors** before members can add it.
@@ -72,6 +73,7 @@ once from **Organization settings → Connectors** before members can add it.
 |---|---|
 | Type / transport | Streamable HTTP (remote MCP server) |
 | URL | `https://api.<region>.revizto.com/mcp` |
+| Sign-in method | OAuth → **Your own OAuth client** |
 | OAuth Client ID | `revizto-mcp` |
 | OAuth Client Secret | leave blank |
 
@@ -89,12 +91,14 @@ region can you access?"*
 
 ### Step 3 — Install the plugin
 
-**Add the marketplace by URL.** **+** → `revizto/blueprints` → turn **"Sync automatically" off** →
-**Sync** → install **revizto-project-intelligence**. The same marketplace also lists the Revizto Project
+**Add the marketplace by URL.** In Claude's sidebar open **Plugins** (named **Customize** until your account gets the new Plugins page) →
+**Add** → **Add marketplace** → enter `revizto/blueprints`. If the dialog offers **Sync automatically**, turn it
+off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
+Then install **revizto-project-intelligence**. The same marketplace also lists the Revizto Project
 Intelligence Matrix; install it too if you want it — each installs on its own.
 
 **Or upload the package.** If you were supplied `revizto-project-intelligence-v2.1.0.plugin` (also
-attached to the GitHub release), use **Directory → Plugins → Personal → Local uploads**. No repository
+attached to the GitHub release), upload it from **Plugins → Add** (older layouts: **Directory → Plugins → Personal → Local uploads**). No repository
 access needed.
 
 Either way the install detail should list **4 skills** at version **2.1.0**.
@@ -110,7 +114,8 @@ Either way the install detail should list **4 skills** at version **2.1.0**.
 **Installing the plugin does not enable its skills.** They arrive switched off, and the install action is
 one of them — so skipping this step means asking Claude to open the Blueprint does nothing.
 
-Under **Directory → Skills**, switch on:
+Check these skills are switched on — they can arrive switched off. Open the plugin under **Plugins** (or
+**Customize → Skills**; **Directory → Skills** on older layouts):
 
 - **`project-intelligence-dashboard`** — required. This is the install action.
 - `skill-aeco-innovation-revizto` — optional, Revizto platform knowledge.

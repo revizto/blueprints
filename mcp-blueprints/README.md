@@ -16,11 +16,12 @@ plus the Change Tracker, which completes the Project Intelligence Blueprints fro
 Each blueprint's README states its exact prerequisites and install steps — follow it from Step 1. For the
 Project Intelligence Blueprint they are, in outline:
 
-- the Claude desktop app with Cowork, with the task set to run **on your computer**;
+- Claude with artifacts switched on (**Settings → Capabilities → "Create and edit files"**). A task needs to run
+  **on your computer** only if your organisation still uses Cowork live artifacts (Step 1 of the README);
 - a Revizto licence you administer (Administrator or Owner role), with the **Revizto MCP Server** app
   switched on for that Revizto account;
 - the Revizto MCP connector added in Claude for each region you use (`https://api.<region>.revizto.com/mcp`);
-- on Team/Enterprise, the region domains allowlisted by your Claude admin.
+- on Team/Enterprise, the region domains and `cdn.jsdelivr.net` allowlisted by your Claude admin.
 
 Other items that work without an MCP connection belong in [`../plugins/`](../plugins/) — the Change Tracker is
 the one exception; see the rule in the [repository README](../README.md).
