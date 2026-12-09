@@ -1,4 +1,5 @@
-"""Tests for Revizto API Examples. Standard library only; nothing here talks to Revizto.
+"""Tests for Revizto API Examples. Standard library only, except the photo tests, which need Pillow and pyproj and are skipped
+without them. Nothing here talks to Revizto.
 
 Run from the tool's folder:   python -m unittest discover tests
 """
@@ -139,7 +140,8 @@ class Terms(unittest.TestCase):
     def test_the_copy_matches_the_repository(self):
         repo = ROOT.parent.parent / "TERMS.md"
         if repo.exists():   # absent when the folder is used on its own
-            self.assertEqual((ROOT / "TERMS.md").read_bytes(), repo.read_bytes())
+            # same text; line endings are ignored because a Windows checkout may turn the repository's copy into CRLF (the CI job compares the bytes)
+            self.assertEqual((ROOT / "TERMS.md").read_bytes().replace(b"\r\n", b"\n"), repo.read_bytes().replace(b"\r\n", b"\n"))
 
 
 class Server(unittest.TestCase):
@@ -191,9 +193,20 @@ class Server(unittest.TestCase):
             c.putheader("Host", "127.0.0.1:%d" % self.port)
             c.putheader("Content-Type", ctype)
             c.putheader("Content-Length", "-1")
+            c.putheader("X-Token", SESSION["token"])
             c.endheaders()
             self.assertEqual(c.getresponse().status, 400, ctype)
             c.close()
+
+    def test_a_post_without_the_key_is_refused_before_its_body_is_read(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)   # the body is announced (30 MB) but never sent: reading it would hang
+        c.putrequest("POST", "/api/issue-creator-from-photos/photo?name=a.jpg")
+        c.putheader("Host", "127.0.0.1:%d" % self.port)
+        c.putheader("Content-Type", "application/octet-stream")
+        c.putheader("Content-Length", str(30 * 1024 * 1024))
+        c.endheaders()
+        self.assertEqual(c.getresponse().status, 403)
+        c.close()
 
     def test_foreign_host_is_refused(self):
         self.assertEqual(self.req("GET", "/", token=False, host="evil.example")[0], 403)
@@ -262,6 +275,28 @@ class Server(unittest.TestCase):
 
 
 class PhotoMath(unittest.TestCase):
+    def test_the_install_command_works_whatever_is_on_the_path(self):
+        from core import photos
+        real = (photos.sys.platform, photos.shutil.which, photos.subprocess.run)
+        saved = dict(photos._LAUNCHER)
+        try:
+            def ask(this_python):
+                photos._LAUNCHER.clear()
+                photos.subprocess.run = lambda *a, **k: type("R", (), {"returncode": 0, "stdout": (photos.sys.executable if this_python else "C:\\Other\\python.exe") + "\n"})()
+                return photos.install_command()
+            photos.sys.platform, photos.shutil.which = "win32", lambda name: "C:\\Windows\\py.exe"
+            self.assertTrue(ask(True).startswith('py -m pip install -r "'))                      # py starts this very Python: the short form
+            self.assertTrue(ask(False).startswith('"%s" -m pip install' % photos.sys.executable))  # py would start another Python: the full path
+            photos.shutil.which = lambda name: None                                              # no launcher at all
+            self.assertTrue(ask(True).startswith('"%s" -m pip install' % photos.sys.executable))
+            photos.sys.platform, photos.shutil.which = "linux", lambda name: "/usr/bin/py"       # other systems never use py
+            self.assertTrue(ask(True).startswith('"%s" -m pip install' % photos.sys.executable))
+        finally:
+            photos.sys.platform, photos.shutil.which, photos.subprocess.run = real
+            photos._LAUNCHER.clear()
+            photos._LAUNCHER.update(saved)
+        self.assertIn("requirements.txt", photos.install_command())
+
     def test_utm_zone_is_chosen_from_the_position(self):
         from core import photos
         self.assertEqual(photos.auto_epsg(32.0, 35.0), 32636)     # northern hemisphere, zone 36
@@ -454,11 +489,67 @@ class SignInAndReplies(unittest.TestCase):
         self.conn = config.Connection("c-test", region_ids()[0], "id", "secret")
         SESSION.setdefault("port", 8000)
         self.real = revizto_api.urllib.request.urlopen
+        self.writes = SESSION["writes_allowed"]
         revizto_api.AUTH.sign_out(self.conn.id)
 
     def tearDown(self):
         revizto_api.urllib.request.urlopen = self.real
+        SESSION["writes_allowed"] = self.writes
         revizto_api.AUTH.sign_out(self.conn.id)
+
+    def test_a_sign_in_link_expires_after_ten_minutes(self):
+        url = revizto_api.AUTH.start(self.conn)
+        state = url.split("state=")[1].split("&")[0]
+        revizto_api.AUTH.pending[state]["t"] -= revizto_api.PENDING_SECONDS + 1   # nothing else cleared it out: only the age can stop it
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        with self.assertRaises(ApiError):
+            revizto_api.AUTH.finish(state, "code")
+        self.assertFalse(revizto_api.AUTH.signed_in(self.conn.id))
+
+    def test_nothing_is_written_while_read_only_is_on(self):
+        seen = []
+        revizto_api.urllib.request.urlopen = lambda *a, **k: seen.append(1) or _Reply(b"{}")
+        SESSION["writes_allowed"] = False
+        for kw in ({"form": {"a": "b"}}, {"files": {"f": ("a.txt", b"x", "text/plain")}}, {"body": {"a": 1}, "write": True}):
+            with self.assertRaises(ApiError):
+                revizto_api.call(self.conn, "POST", "/v5/anything", **kw)
+        self.assertEqual(seen, [])   # nothing was even sent
+        SESSION["writes_allowed"] = True
+        url = revizto_api.AUTH.start(self.conn)
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        revizto_api.AUTH.finish(url.split("state=")[1].split("&")[0], "code")
+        revizto_api.urllib.request.urlopen = lambda *a, **k: _Reply(b'{"result": 0, "data": 1}')
+        self.assertEqual(revizto_api.call(self.conn, "POST", "/v5/anything", form={"a": "b"}), 1)   # allowed once Read-only is off
+        SESSION["writes_allowed"] = False
+        self.assertEqual(revizto_api.call(self.conn, "POST", "/v5/tree", body={"a": 1}), 1)   # a read that uses POST still works in Read-only mode
+        self.assertEqual(revizto_api.call(self.conn, "POST", "/v5/tree", body={"a": 1}, write=False), 1)
+
+    def test_a_write_waiting_to_retry_is_refused_if_read_only_is_switched_on(self):
+        SESSION["writes_allowed"] = True
+        url = revizto_api.AUTH.start(self.conn)
+        revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
+        revizto_api.AUTH.finish(url.split("state=")[1].split("&")[0], "code")
+        calls = []
+
+        def busy(*a, **k):
+            calls.append(1)
+            raise revizto_api.urllib.error.HTTPError("u", 429, "Too Many Requests", {"Retry-After": "1"}, None)
+        revizto_api.urllib.request.urlopen = busy
+        real_sleep = revizto_api.time.sleep
+        revizto_api.time.sleep = lambda s: SESSION.__setitem__("writes_allowed", False)   # Read-only is switched on during the wait
+        try:
+            with self.assertRaises(ApiError) as cm:
+                revizto_api.call(self.conn, "POST", "/v5/comment/add", form={"a": "b"})
+        finally:
+            revizto_api.time.sleep = real_sleep
+        self.assertIn("read-only", str(cm.exception))
+        self.assertEqual(len(calls), 1)   # the retry was never sent
+
+    def test_a_photo_without_altitude_gets_a_warning(self):
+        from tools import issue_creator_from_photos as pc
+        self.assertEqual(pc.position_warnings({"lat": 1.0, "alt": 12.0}), [])
+        self.assertEqual(pc.position_warnings({"lat": None, "alt": None}), [])   # no position at all: nothing was placed
+        self.assertIn("no altitude", pc.position_warnings({"lat": 1.0, "alt": None})[0])
 
     def _token_reply(self, on_read=None):
         return _Reply(json.dumps({"result": 0, "access_token": "a", "refresh_token": "r", "expires_in": 3600}).encode(), on_read)
@@ -517,6 +608,7 @@ class SignInAndReplies(unittest.TestCase):
         self.assertTrue(revizto_api.AUTH.signed_in(self.conn.id))
 
     def test_an_empty_or_cut_off_reply_is_an_api_error_and_a_write_is_not_retried(self):
+        SESSION["writes_allowed"] = True   # the write is attempted here; tearDown puts Read-only back
         url = revizto_api.AUTH.start(self.conn)
         revizto_api.urllib.request.urlopen = lambda *a, **k: self._token_reply()
         revizto_api.AUTH.finish(url.split("state=")[1].split("&")[0], "code")

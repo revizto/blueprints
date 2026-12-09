@@ -24,17 +24,18 @@ def main():
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError("File has changed: %s" % name)
 
-    os.environ["REVIZTO_API_EXAMPLES_DATA"] = tempfile.mkdtemp(prefix="revizto-api-examples-check-")   # the tests never touch your saved connections
-    sys.path.insert(0, str(ROOT))
-    from core import VERSION
-    if VERSION != manifest["version"]:
-        raise ValueError("Version mismatch: core/__init__.py says %s, MANIFEST.json says %s" % (VERSION, manifest["version"]))
+    with tempfile.TemporaryDirectory(prefix="revizto-api-examples-check-") as scratch:   # removed again when the check ends
+        os.environ["REVIZTO_API_EXAMPLES_DATA"] = scratch   # the tests never touch your saved connections
+        sys.path.insert(0, str(ROOT))
+        from core import VERSION
+        if VERSION != manifest["version"]:
+            raise ValueError("Version mismatch: core/__init__.py says %s, MANIFEST.json says %s" % (VERSION, manifest["version"]))
 
-    result = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.discover(str(ROOT / "tests")))
-    if not result.wasSuccessful():
-        raise ValueError("Tests failed")
-    print("Check passed. %d files verified, version %s, %d tests." % (len(manifest["files"]), VERSION, result.testsRun))
-    print("Signing in to Revizto still needs your own custom app: see README.md.")
+        result = unittest.TextTestRunner(verbosity=0).run(unittest.defaultTestLoader.discover(str(ROOT / "tests")))
+        if not result.wasSuccessful():
+            raise ValueError("Tests failed")
+        print("Check passed. %d files verified, version %s, %d tests." % (len(manifest["files"]), VERSION, result.testsRun))
+        print("Signing in to Revizto still needs your own custom app: see README.md.")
 
 
 if __name__ == "__main__":

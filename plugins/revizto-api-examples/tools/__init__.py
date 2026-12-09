@@ -10,7 +10,7 @@ TOOLS = []
 
 
 def register_tool(tool_id, title, path, summary):
-    """Put a tool's card on the home page. (Settings is not a tool: it is reached from the page header.)"""
+    """Put a tool's card on the home page. (Settings is not a tool: it is reached from the Menu.)"""
     TOOLS.append({"id": tool_id, "title": title, "path": path, "summary": summary})
 
 

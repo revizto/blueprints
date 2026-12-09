@@ -83,6 +83,32 @@ jobs:
               assert (root / name).read_bytes() == (root.parents[1] / name).read_bytes(), name
           print("Release inventory, version and licence copies verified.")
           PY
+  api-examples:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: plugins/revizto-api-examples
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - name: verify the files, the version and the tests (nothing to install; the photo tests are skipped without Pillow and pyproj)
+        run: python3 -B check_bundle.py
+      - name: release inventory and repository licence copies
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path.cwd()
+          manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
+          tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "."]).decode().split("\0")) - {""}
+          assert tracked == set(manifest["files"]) | {"MANIFEST.json"}, "Unexpected or missing API Examples files"
+          assert manifest["version"] == "0.1.0"
+          for name in ("LICENSE", "NOTICE", "TERMS.md"):
+              assert (root / name).read_bytes() == (root.parents[1] / name).read_bytes(), name
+          print("Release inventory, version and licence copies verified.")
+          PY
   carbon:
     runs-on: ubuntu-26.04
     defaults:

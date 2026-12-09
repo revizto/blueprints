@@ -7,7 +7,8 @@ Examples that call the Revizto REST API from your own computer. Run this file an
 
     python revizto_api_examples.py
 
-Standard library only (Python 3.10 or newer). Nothing is sent anywhere except to Revizto. Read README.md and TERMS.md first.
+Python 3.10 or newer. Standard library only, except that Issue Creator from Photos also needs Pillow and pyproj (see
+requirements.txt). Nothing is sent anywhere except to Revizto. Read README.md and TERMS.md first.
 """
 import sys
 

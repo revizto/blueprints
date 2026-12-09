@@ -18,7 +18,7 @@ from tools import register_tool
 
 page("/issue-creator-from-photos", "issue_creator_from_photos")
 register_tool("issue_creator_from_photos", "Issue Creator from Photos", "/issue-creator-from-photos",
-              "Create a Revizto issue for each photo, with the photo attached and the issue placed where the photo was taken (from its GPS data). Works with 360 photos too.")
+              "Create a Revizto issue for each photo, with the photo attached and the issue placed where the photo was taken (from its GPS data). Works with 360° photos too.")
 
 BASE = "/api/issue-creator-from-photos"
 TEMPLATE_TTL = 300
@@ -96,6 +96,13 @@ def _stamp(conn, project, stamp):
     return tpl, type_uuid, type_warning
 
 
+def position_warnings(item):
+    """Things the user should know about where the issue was placed."""
+    if item["lat"] is not None and item["alt"] is None:
+        return ["This photo has no altitude, so its height was taken as 0 (plus your adjustment and the camera height). Check the issue's height in the 3D view."]
+    return []
+
+
 @route("POST", BASE + "/create")
 def api_create(req):
     if not SESSION["writes_allowed"]:
@@ -147,6 +154,7 @@ def api_create(req):
     if item["lat"] is not None:
         pos, placed = photos.position(item, code, adjust, adjust_units, camera, camera_units)
         fields["positionPropertiesJson"] = pos
+        warnings.extend(position_warnings(item))
     issue_uuid = str(uuid.uuid4())
     call(conn, "POST", "/v5/issue/add", form={"project_id": str(project_id), "uuid": issue_uuid, "fields": json.dumps(fields)},
          files={"preview": (jpg_name, jpeg, "image/jpeg")})

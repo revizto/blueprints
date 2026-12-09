@@ -95,6 +95,9 @@ def base_url(region):
 
 
 # ------------------------------------------------------------------------------------------ sign-in and tokens
+PENDING_SECONDS = 600   # how long a sign-in link stays valid
+
+
 class Auth:
     """OAuth 2.0 Authorization Code + PKCE (loopback redirect). Tokens are kept per connection, in memory only
     (never written to disk) and rotated safely. Closing the program signs you out."""
@@ -118,7 +121,7 @@ class Auth:
         state = secrets.token_urlsafe(24)
         with self.lock:
             now = time.time()
-            self.pending = {k: v for k, v in self.pending.items() if v["t"] > now - 600}
+            self.pending = {k: v for k, v in self.pending.items() if v["t"] > now - PENDING_SECONDS}
             self.pending[state] = {"verifier": verifier, "conn": conn, "t": now, "redirect": self.redirect_uri(), "gen": self.gen.get(conn.id, 0)}
         q = {"response_type": "code", "client_id": conn.client_id, "redirect_uri": self.redirect_uri(), "state": state,
              "code_challenge": challenge, "code_challenge_method": "S256"}
@@ -127,7 +130,7 @@ class Auth:
     def finish(self, state, code):
         with self.lock:
             p = self.pending.pop(state, None)
-        if not p:
+        if not p or time.time() - p["t"] > PENDING_SECONDS:   # a sign-in link only works for ten minutes, even if nothing cleared it out
             raise ApiError("This sign-in link is no longer valid. Start the sign-in again.")
         conn = p["conn"]
         self._token(conn, {"grant_type": "authorization_code", "code": code, "redirect_uri": p["redirect"], "code_verifier": p["verifier"]}, p["gen"], new_session=True)
@@ -207,22 +210,30 @@ def encode_multipart(form, files=None):
     return b"".join(out), "multipart/form-data; boundary=" + boundary
 
 
-def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(0,)):
+def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(0,), write=None):
     """One Revizto API call for a connection. Returns the `data` of the response. Handles expired tokens and rate limits.
     `form` / `files` send multipart/form-data (used for writes). A write is never retried after a server error or a lost
-    connection, because the request may already have been carried out. `ok` lists the `result` codes that count as success."""
+    connection, because the request may already have been carried out, and it is refused while Read-only is on. `ok` lists the
+    `result` codes that count as success.
+    `write` says whether the call changes data in Revizto. Leave it out and multipart/form-data means a write; pass it when that
+    is not so: write=True for a change sent as JSON, write=False for a read that uses POST (such as get-tree)."""
     qs = ("?" + urllib.parse.urlencode(params)) if params else ""
-    write = form is not None or files is not None
+    if write is None:
+        write = form is not None or files is not None
+    if write and not SESSION["writes_allowed"]:   # the last line of defence: whatever tool calls this, nothing is written in Read-only mode
+        raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header to allow changes in Revizto.")
     bad = None
     renewed = False  # a refused token is renewed once; if the new one is refused too, the problem is access, not expiry
     for attempt in range(8):
         token = AUTH.access_token(conn, bad)
+        if write and not SESSION["writes_allowed"]:   # checked again before every send: Read-only may have been switched on during a retry wait
+            raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header to allow changes in Revizto.")
         headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
         data = None
         if body is not None:
             data = json.dumps(body).encode()
             headers["Content-Type"] = "application/json"
-        elif write:
+        elif form is not None or files is not None:
             data, headers["Content-Type"] = encode_multipart(form, files)
         req = urllib.request.Request(base_url(conn.region) + path + qs, data=data, headers=headers, method=method)
         try:

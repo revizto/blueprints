@@ -9,6 +9,7 @@ import io
 import math
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -23,10 +24,29 @@ MAX_PHOTO = 38 * 1024 * 1024       # Revizto accepts attachments up to 38 MB
 MAX_PHOTOS = 200                   # most photos held at once
 EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".gif", ".tif", ".tiff", ".heic", ".heif")
 REQUIREMENTS = config.ROOT / "requirements.txt"
+_LAUNCHER = {}                     # remembers whether `py` runs this Python (see install_command)
+
+
+def _py_launcher_is_this_python():
+    """True when the Windows `py` launcher exists and starts the very Python that is running this program (asked once, then remembered)."""
+    if "answer" not in _LAUNCHER:
+        ok = False
+        if sys.platform == "win32" and shutil.which("py"):
+            try:
+                r = subprocess.run(["py", "-c", "import sys; print(sys.executable)"], capture_output=True, text=True, timeout=10)
+                ok = r.returncode == 0 and Path(r.stdout.strip()).resolve() == Path(sys.executable).resolve()
+            except Exception:  # noqa  (a launcher that cannot be run is as good as none)
+                ok = False
+        _LAUNCHER["answer"] = ok
+    return _LAUNCHER["answer"]
 
 
 def install_command():
-    return 'python -m pip install -r "%s"' % REQUIREMENTS
+    """The command the page shows for installing the packages: the short `py` form when `py` runs this Python, otherwise the
+    full path of this Python, which works whatever is on the PATH and puts the packages where this program looks for them."""
+    if _py_launcher_is_this_python():
+        return 'py -m pip install -r "%s"' % REQUIREMENTS
+    return '"%s" -m pip install -r "%s"' % (sys.executable, REQUIREMENTS)
 
 
 def packages():
