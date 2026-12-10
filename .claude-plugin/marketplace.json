@@ -56,6 +56,16 @@
         "name": "Revizto"
       },
       "keywords": ["revizto", "bim", "change-tracking", "custom-properties", "model-comparison", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-issue-migrator",
+      "source": "./mcp-blueprints/revizto-issue-migrator",
+      "description": "Issue migration for Revizto: copy selected issues from one project to another over the Revizto MCP Server, filtered with the Issues API's own fields, mapped into the target and read back. Opens read-only; writes only a run you sign off.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "issues", "issue-migration", "coordination", "mcp", "aeco"]
     }
   ]
 }

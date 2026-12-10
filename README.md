@@ -14,6 +14,7 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) �
 | [Revizto Project Intelligence Carbon Blueprint](mcp-blueprints/revizto-carbon/) | `1.0.0` | Embodied carbon: an A1–A3 screening of a project's materials, read through the Revizto MCP Server and priced against cited factor libraries. Read-only; ships no sample data. | Required |
 | [Revizto Project Intelligence Classification Blueprint](mcp-blueprints/revizto-classification/) | `1.0.0` | Classification: map model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto's custom property import. No classification text ships. | Optional |
 | [Revizto Project Intelligence Change Tracker](mcp-blueprints/revizto-change-tracker/) | `1.0.0` | Change tracking: compare two Revizto object-property exports and write the changes back with a custom property import. Offline. | Not used |
+| [Revizto Project Intelligence Issue Migrator](mcp-blueprints/revizto-issue-migrator/) | `1.0.0` | Issue migration: copy selected issues from one Revizto project to another, filtered with the Issues API's own fields, mapped into the target and read back. Opens read-only; writes only a run you sign off. | Required |
 | [Revizto API Examples](plugins/revizto-api-examples/) | `0.1.0` | Experimental local Python tools that call the Revizto REST API from your own computer: Object Data Checker and Issue Creator from Photos. | Not used (REST API) |
 
 Each plugin installs on its own. Install any of them.
@@ -37,13 +38,14 @@ troubleshooting: [Blueprint](mcp-blueprints/revizto-project-intelligence/README.
 [Matrix](plugins/revizto-pi-matrix/README.md) ·
 [Carbon](mcp-blueprints/revizto-carbon/README.md) ·
 [Classification](mcp-blueprints/revizto-classification/README.md) ·
-[Change Tracker](mcp-blueprints/revizto-change-tracker/README.md).
+[Change Tracker](mcp-blueprints/revizto-change-tracker/README.md) ·
+[Issue Migrator](mcp-blueprints/revizto-issue-migrator/README.md).
 
 ### Prerequisites
 
 - **Claude with artifacts switched on.** Every plugin installs as an artifact. Artifacts need **Settings →
   Capabilities → "Create and edit files"** (on Team and Enterprise an owner sets it).
-- **For live Revizto data** (always for the Blueprint and Carbon; optional for the Matrix and Classification; never
+- **For live Revizto data** (always for the Blueprint, Carbon and the Issue Migrator; optional for the Matrix and Classification; never
   needed for the Change Tracker or the JSON Converter): a Revizto licence the
   MCP Server accepts. Three things must all be true: the **Revizto MCP Server** app is activated on the
   organisation account, your licence role is **Administrator or Owner**, and that account is authorised
@@ -63,7 +65,8 @@ allowlist, which only the install skill fills, and only when it runs **locally**
 artifact opens but cannot read Revizto. Use the run-location control at the top-right of the Claude
 window → **"On your computer"** (the header then shows a laptop icon). To make it the default:
 **Settings → Cowork → turn off "Run new tasks in the cloud."** The skill tells you which way it is
-installing.
+installing. The Issue Migrator is the exception: it installs with the Artifact tool only, because a live artifact
+can use only the tools its install has called, and calling its write tools at install would write to Revizto.
 
 ### Step 2 — Connect the Revizto MCP connector
 
@@ -73,6 +76,7 @@ author and export clash tests.
 - **Carbon Blueprint:** required; it ships no sample data and reads each project's materials live.
 - **Classification Blueprint:** only for its live-read source; the export-CSV route needs no connector.
 - **Change Tracker:** not used — it compares two exported files.
+- **Issue Migrator:** required; it reads issues from one project and writes copies into another, on the same connection.
 
 Add the **Revizto MCP** connector for your region as a custom connector under **Plugins → Connectors** (**Customize → Connectors** on older layouts) →
 **Add** → **Add custom connector**,
@@ -113,6 +117,7 @@ Then install any of them:
 | Carbon | **revizto-project-intelligence-carbon** | 1 skill at version 1.0.0 |
 | Classification | **revizto-project-intelligence-classification** | 1 skill at version 1.0.0 |
 | Change Tracker | **revizto-project-intelligence-change-tracker** | 1 skill at version 1.0.0 |
+| Issue Migrator | **revizto-project-intelligence-issue-migrator** | 1 skill at version 1.0.0 |
 
 > **Added this marketplace before the rename?** It was previously published as `revizto/project-intelligence-blueprint`.
 > Remove that marketplace and add `revizto/blueprints` instead. The Blueprint now lives in
@@ -132,6 +137,7 @@ layouts) and switch on:
 - Carbon: **`project-intelligence-carbon`** — required.
 - Classification: **`project-intelligence-classification`** — required.
 - Change Tracker: **`project-intelligence-change-tracker`** — required.
+- Issue Migrator: **`project-intelligence-issue-migrator`** — required.
 
 Confirm with *"list your available skills"* before continuing.
 
@@ -144,6 +150,7 @@ In a Claude task, say:
 - *Open the Revizto Project Intelligence Carbon Blueprint — follow the `project-intelligence-carbon` skill.*
 - *Open the Revizto Project Intelligence Classification Blueprint — follow the `project-intelligence-classification` skill.*
 - *Open the Revizto Project Intelligence Change Tracker — follow the `project-intelligence-change-tracker` skill.*
+- *Open the Revizto Project Intelligence Issue Migrator — follow the `project-intelligence-issue-migrator` skill.*
 
 Each skill copies its bundled file, checks it against its manifest and publishes it as an artifact. With
 the Artifact tool it makes no Revizto calls: the artifact asks you to allow its Revizto tools the first time
@@ -156,7 +163,8 @@ Then verify each one against its own README:
 [Matrix → Verify](plugins/revizto-pi-matrix/README.md#verify) ·
 [Carbon → Verify](mcp-blueprints/revizto-carbon/README.md#verify) ·
 [Classification → Verify](mcp-blueprints/revizto-classification/README.md#verify) ·
-[Change Tracker → Verify](mcp-blueprints/revizto-change-tracker/README.md#verify).
+[Change Tracker → Verify](mcp-blueprints/revizto-change-tracker/README.md#verify) ·
+[Issue Migrator → Verify](mcp-blueprints/revizto-issue-migrator/README.md#verify).
 
 **Upgrading any plugin?** Updating the plugin does not update an artifact you have already opened —
 re-run its install skill (Step 5).
@@ -179,7 +187,7 @@ point into either folder. Standalone tools have no marketplace entry.
 Each plugin carries its own changelog, connector notes and a byte-identical copy of the root licence,
 because Claude installs a plugin from its own folder. Release tags name the plugin: the Blueprint keeps its
 `vX.Y.Z` tags; the others are tagged `matrix-vX.Y.Z`, `carbon-vX.Y.Z`, `classification-vX.Y.Z`,
-`change-tracker-vX.Y.Z` and `revizto-json-converter-vX.Y.Z`. Repository-level changes are in
+`change-tracker-vX.Y.Z`, `issue-migrator-vX.Y.Z` and `revizto-json-converter-vX.Y.Z`. Repository-level changes are in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence

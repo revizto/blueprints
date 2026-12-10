@@ -7,7 +7,21 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [Carbon](mcp-blueprints/revizto-carbon/CHANGELOG.md) ·
 [Classification](mcp-blueprints/revizto-classification/CHANGELOG.md) ·
 [Change Tracker](mcp-blueprints/revizto-change-tracker/CHANGELOG.md) ·
+[Issue Migrator](mcp-blueprints/revizto-issue-migrator/CHANGELOG.md) ·
 [API Examples](plugins/revizto-api-examples/CHANGELOG.md).
+
+## 11 December 2026 — new blueprint: Issue Migrator 1.0.0
+
+- **Revizto Project Intelligence Issue Migrator 1.0.0** (`mcp-blueprints/revizto-issue-migrator/`): copy selected
+  issues from one Revizto project to another over the Revizto MCP Server, filtered with the Issues API's own fields,
+  mapped into the target and read back. It is the first item here that writes as its main job: it opens read-only
+  every session and writes only a run the user signs off, through a single-use write gate.
+- **Gates for an item that writes.** Its `tools/verify.mjs` requires the manifest's write tools to be exactly
+  `create_issue` and `update_issues`, the build to open read-only and every write to pass its write gate, each check
+  proven able to fail. Its install skill uses Claude's Artifact tool only and never calls a write tool.
+- **Tests:** CI runs `tools/projects/list-projects.test.mjs` and `tools/claudeai/install-helper.test.py` for it, and
+  `tools/claudeai/port.mjs` derives its claude.ai build. `NOTICE` lists it with the items that embed Geist; the copies
+  in every folder, and the JSON Converter's and API Examples' manifest hashes, follow.
 
 ## 9 December 2026 — install steps follow Claude's new Plugins page; API Examples listed
 
