@@ -29,6 +29,13 @@
   watchers is read again rather than counted. The provenance comment is marked as tried before it is sent, so a
   reload never sends it twice. **Open the report** keeps the run and its checkpoint, and Stop during a step ends
   stopped.
+- **Approval waits for a complete picture.** A run can be approved only once the target's workflow, members and
+  existing copies are fully read and every value is mapped, checked again when the plan is staged and when it starts.
+  A duplicate check cut short blocks approval. Nothing that cannot be repeated (a create, the provenance comment, the
+  source issue's comment) is sent unless the run's progress was saved first; if the browser cannot save it, the run
+  pauses. A run that still tracks unconfirmed creates blocks a new plan; **Done** on it asks first and unticks those
+  issues. A run cannot be dismissed while it is still waiting on Revizto. A failed search stays visible and is never
+  shown as an empty result.
 - **Filters are never widened.** If a server refuses one of the search filters, the search stops and says so; it is
   never re-sent without the filter (conn-standard 1.2.3, `CONN_HOST.meaningArgs`).
 - **Every region, one connection per run.** Source and target are read and written through the same Revizto MCP
