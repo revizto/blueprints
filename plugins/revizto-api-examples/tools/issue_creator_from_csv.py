@@ -1,0 +1,282 @@
+"""Issue Creator from CSV: create many Revizto issues from a CSV file (origin None, placed on a 2D sheet, or placed in 3D).
+
+The page downloads a CSV template made for the chosen project and origin of issue, then uploads the filled-in file. The program checks every row and keeps the
+result as an import plan in memory (the preview). Creating then works from that plan only: the page sends an import ID and a row number, never an
+issue or a file path of its own. The page drives the run one row at a time, so closing the page stops it; nothing keeps running in the background.
+Creating issues is a change in Revizto, so it needs Read-only to be unticked.
+"""
+import json
+import os
+import threading
+import time
+import uuid
+
+from core import config, csv_issues as ci, csv_progress, issues
+from core.revizto_api import ApiError, AuthRequired, call, current_user_email
+from core.server import connection_of, page, route
+from core.session import SESSION
+from tools import register_tool
+
+page("/issue-creator-from-csv", "issue_creator_from_csv")
+register_tool("issue_creator_from_csv", "Issue Creator from CSV", "/issue-creator-from-csv",
+              "Create many Revizto issues from a CSV file: with no position (issue origin None), placed on a 2D sheet, or placed in 3D. Download a CSV template made for your project, fill it in, check the preview, then create the issues.")
+
+BASE = "/api/issue-creator-from-csv"
+_LOCK = threading.RLock()
+PLANS = {}              # import id -> plan (kept in memory only)
+MAX_PLANS = 3
+RUN = {"id": None, "last": 0.0}   # the one import that is running, and when it last did anything
+RUN_IDLE = 180          # a run whose page went quiet for this many seconds no longer blocks a new one
+
+
+def _project(req):
+    p = str(req.query.get("project") or req.body.get("project") or "")
+    if len(p) != 36:
+        raise ApiError("Choose a project first.")
+    return p
+
+
+def _origin(v):
+    if v not in ci.ORIGINS:
+        raise ApiError("Choose the issue origin: None, 2D or 3D.")
+    return v
+
+
+def _unit(v):
+    if v not in ("feet", "meters"):
+        raise ApiError("Choose feet or meters.")
+    return v
+
+
+@route("GET", BASE + "/status")
+def api_status(req):
+    return {"maxIssues": ci.MAX_ISSUES, "maxCsvMb": ci.MAX_CSV_BYTES // 1048576}
+
+
+@route("GET", BASE + "/template")
+def api_template(req):
+    conn, project, origin = connection_of(req), _project(req), _origin(req.query.get("origin"))
+    unit = _unit(req.query.get("unit") or "meters")
+    sep = str(req.query.get("separator") or "comma")
+    if sep not in ci.SEPARATORS:
+        raise ApiError("Choose comma, semicolon or tab.")
+    sheets = None
+    if origin == "2d":
+        sheets = issues.project_sheets(conn, project)
+        if not sheets:
+            raise ApiError("This project has no 2D sheets, so there is nothing to place issues on.")
+    text = ci.make_template(origin, unit, sep, project, sheets)
+    return {"filename": "issue-creator-csv-template-%s.csv" % origin, "text": text, "rows": len(sheets) if sheets is not None else 0}
+
+
+def _lookups(conn, project, origin):
+    ws = issues.workflow_settings(conn, project)
+    return {"stamps": issues.stamp_templates(conn, project), "types": ws["types"], "statuses": ws["statuses"], "workflows": ws["workflows"],
+            "sheets": issues.project_sheets(conn, project) if origin == "2d" else []}
+
+
+def _public(plan):
+    p = plan["plan"]
+    return {"import": plan["id"], "delimiter": p["delimiter"], "counts": p["counts"], "extra": p["extra"], "name": plan["name"],
+            "rows": [{"row": e["row"], "state": e["state"], "title": e["title"], "errors": e["errors"], "warnings": e["warnings"], "resolved": e["resolved"],
+                      "previous": e.get("previous")} for e in p["rows"]],
+            "files": [{"name": a["name"], "path": a["path"], "size": a["size"]} for a in p["files"]],
+            "previous": plan["previous"]}
+
+
+@route("POST", BASE + "/preview")
+def api_preview(req):
+    """Check an uploaded CSV (the raw file as the request body) without changing anything in Revizto, and keep the result as the import plan."""
+    if not req.raw:
+        raise ApiError("No file was received.")
+    conn, project, origin = connection_of(req), _project(req), _origin(req.query.get("origin"))
+    unit = _unit(req.query.get("unit") or "meters")
+    try:
+        project_id = int(req.query.get("project_id"))
+    except (TypeError, ValueError):
+        project_id = 0
+    if project_id <= 0:
+        raise ApiError("This project's numeric ID is missing. Reload the project list and try again.")
+    camera_ft = 0.0
+    if origin == "3d":
+        try:
+            cam = float(req.query.get("camera") or 0)
+        except ValueError:
+            cam = 0
+        if not 0 < cam <= 100000:
+            raise ApiError("The camera height must be a positive number.")
+        camera_ft = cam * (ci.FEET_PER_METER if unit == "meters" else 1.0)
+    built = ci.build_plan(req.raw, project, origin, unit, camera_ft, _lookups(conn, project, origin), req.query.get("folder"))
+    fp = csv_progress.fingerprint(req.raw, project, origin)
+    before = csv_progress.rows(fp)
+    previous = {"created": 0, "unknown": 0}
+    for e in built["rows"]:
+        p = before.get(e["row"])
+        if p and p.get("state") in ("created", "created_warn", "sending"):
+            e["previous"] = "unknown" if p["state"] == "sending" else p["state"]
+            previous["unknown" if e["previous"] == "unknown" else "created"] += 1
+    plan = {"id": uuid.uuid4().hex, "conn": conn.id, "project": project, "project_id": project_id, "origin": origin, "unit": unit, "fp": fp, "plan": built,
+            "results": {}, "busy": False, "previous": previous, "name": os.path.basename(str(req.query.get("name") or "file.csv"))[:120], "made": time.time()}
+    with _LOCK:
+        PLANS[plan["id"]] = plan
+        for old in sorted(PLANS.values(), key=lambda p: p["made"])[:-MAX_PLANS]:
+            if RUN["id"] != old["id"]:
+                PLANS.pop(old["id"], None)
+    return _public(plan)
+
+
+def _plan(req):
+    pid = str(req.body.get("import") or req.query.get("import") or "")
+    plan = PLANS.get(pid)
+    if not plan:
+        raise ApiError("This preview is out of date. Upload the file again.")
+    config.get_connection(plan["conn"])   # the account must still be saved
+    return plan
+
+
+@route("POST", BASE + "/run/start")
+def api_run_start(req):
+    plan = _plan(req)
+    if not SESSION["writes_allowed"]:
+        raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header before creating issues.")
+    with _LOCK:
+        now = time.time()
+        if RUN["id"] and RUN["id"] != plan["id"] and now - RUN["last"] < RUN_IDLE:
+            raise ApiError("Another import is still running. Wait for it to finish or stop it first.")
+        RUN.update(id=plan["id"], last=now)
+    skip = bool(req.body.get("skip_created", True))
+    todo = []
+    for e in plan["plan"]["rows"]:
+        if e["state"] == "error":
+            continue
+        res = plan["results"].get(e["row"])
+        if res and res["state"] in ("created", "created_warn", "unknown"):
+            continue
+        if skip and e.get("previous"):
+            continue
+        todo.append(e["row"])
+    return {"rows": todo, "total": len(todo)}
+
+
+@route("POST", BASE + "/run/end")
+def api_run_end(req):
+    with _LOCK:
+        if RUN["id"] == str(req.body.get("import") or ""):
+            RUN.update(id=None, last=0.0)
+    return {"ok": True}
+
+
+def _read(a):
+    """The bytes of a file the preview approved, after checking again that it is still the same file."""
+    try:
+        if ci._is_link(a["path"]) or os.stat(a["path"]).st_size != a["size"]:
+            raise OSError("changed")
+        with open(a["path"], "rb") as f:
+            data = f.read()
+    except OSError:
+        raise ApiError("The file %s changed or disappeared after the preview. Preview the file again." % a["name"])
+    if len(data) != a["size"]:
+        raise ApiError("The file %s changed after the preview. Preview the file again." % a["name"])
+    return data
+
+
+def _record(plan, row, state, number=None, issue_uuid=None, message=""):
+    res = {"row": row, "state": state, "number": number, "uuid": issue_uuid, "message": message}
+    plan["results"][row] = res
+    csv_progress.mark(plan["fp"], plan["project"], plan["origin"], row, state, issue_uuid, number)
+    return res
+
+
+@route("POST", BASE + "/create-row")
+def api_create_row(req):
+    plan = _plan(req)
+    try:
+        row = int(req.body.get("row"))
+    except (TypeError, ValueError):
+        raise ApiError("No row was given.")
+    with _LOCK:
+        if RUN["id"] != plan["id"]:
+            raise ApiError("Start the import first.")
+        if plan["busy"]:
+            raise ApiError("A row is already being created.")
+        plan["busy"] = True
+        RUN["last"] = time.time()
+    try:
+        return _create_row(plan, row)
+    finally:
+        with _LOCK:
+            plan["busy"] = False
+            RUN["last"] = time.time()
+
+
+def _create_row(plan, row):
+    entry = next((e for e in plan["plan"]["rows"] if e["row"] == row), None)
+    if not entry or entry["state"] == "error":
+        raise ApiError("That row cannot be created.")
+    done = plan["results"].get(row)
+    if done and done["state"] in ("created", "created_warn", "unknown"):
+        return done
+    if not SESSION["writes_allowed"]:
+        raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header before creating issues.")
+    conn = config.get_connection(plan["conn"])
+    try:
+        image = _read(entry["image"]) if entry["image"] else None
+        files = [(a, _read(a)) for a in entry["attachments"]]
+    except ApiError as e:
+        return _record(plan, row, "failed", message=str(e) + " Nothing was sent for this row.")
+    issue_uuid = str(uuid.uuid4())
+    csv_progress.mark(plan["fp"], plan["project"], plan["origin"], row, "sending", issue_uuid)   # written before the request, so a crash leaves a trace
+    try:
+        created = call(conn, "POST", "/v5/issue/add", form={"project_id": str(plan["project_id"]), "uuid": issue_uuid, "fields": json.dumps(entry["fields"])},
+                       files={"preview": (entry["image"]["name"], image, entry["image"]["type"])} if image else None)
+    except AuthRequired:
+        csv_progress.clear_row(plan["fp"], row)
+        raise
+    except ApiError as e:
+        return _record(plan, row, "unknown" if e.unknown else "failed", issue_uuid=issue_uuid, message=str(e))
+    number = created.get("id") if isinstance(created, dict) else None
+    warnings, items = [], []
+    if entry["comment"]:
+        items.append({"kind": "text", "text": entry["comment"]})
+    if image:
+        items.append({"kind": "markup", "bytes": image, "filename": entry["image"]["name"], "content_type": entry["image"]["type"]})
+    for a, data in files:
+        items.append({"kind": "file", "bytes": data, "filename": a["name"], "content_type": a["type"]})
+    if items:   # the issue exists now: a problem here is a warning, so the row is never created twice
+        who = entry["reporter"]
+        if not who:
+            try:
+                who = current_user_email(conn)
+            except (ApiError, AuthRequired):
+                who = None
+        if not who:
+            warnings.append("The comment, picture and files could not be added because the email address of the signed-in user could not be read.")
+        else:
+            try:
+                warnings += issues.post_comments(conn, plan["project_id"], issue_uuid, who, items)
+            except ApiError as e:
+                warnings.append("The comments and files could not be added: %s" % e)
+            except AuthRequired:
+                warnings.append("The comments and files could not be added because your Revizto sign-in ended.")
+    return _record(plan, row, "created_warn" if warnings else "created", number, issue_uuid, "; ".join(warnings))
+
+
+@route("GET", BASE + "/report")
+def api_report(req):
+    plan = _plan(req)
+    which = str(req.query.get("which") or "full")
+    if which not in ("full", "failed", "attention"):
+        raise ApiError("Choose a report.")
+    head, rows = ci.report_rows(plan["plan"], plan["results"], which)
+    names = {"full": "import-report", "failed": "failed-rows", "attention": "needs-attention"}
+    return {"filename": "issue-creator-%s.csv" % names[which], "text": ci.write_csv([head] + rows, plan["plan"]["delimiter"]), "rows": len(rows)}
+
+
+@route("POST", BASE + "/forget")
+def api_forget(req):
+    plan = _plan(req)
+    csv_progress.forget(plan["fp"])
+    for e in plan["plan"]["rows"]:
+        e.pop("previous", None)
+    plan["previous"] = {"created": 0, "unknown": 0}
+    return _public(plan)

@@ -22,10 +22,11 @@ EXPIRED = (-21, -22, -206)   # invalid / expired access token: renew once and re
 
 
 class ApiError(Exception):
-    def __init__(self, message, code=None, transient=False):
+    def __init__(self, message, code=None, transient=False, unknown=False):
         super().__init__(message)
         self.code = code
         self.transient = transient  # True for outages and timeouts that are worth retrying, False for a definite "no"
+        self.unknown = unknown      # True when a write may or may not have been carried out (the reply was lost, cut off or an error from the server)
 
 
 class AuthRequired(Exception):
@@ -243,10 +244,10 @@ def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(
                     if not isinstance(payload, dict):
                         raise ValueError("not a JSON object")
                 except (ValueError, http.client.IncompleteRead) as e:   # an empty, cut-off or odd reply: never retried for a write
-                    raise ApiError("Revizto returned an invalid or incomplete response for %s.%s" % (path, " The change may or may not have been made, so check Revizto before trying again." if write else "")) from e
+                    raise ApiError("Revizto returned an invalid or incomplete response for %s.%s" % (path, " The change may or may not have been made, so check Revizto before trying again." if write else ""), unknown=bool(write)) from e
         except urllib.error.HTTPError as e:
             if write and e.code >= 500:
-                raise ApiError("Revizto returned an error (HTTP %s). The change may or may not have been made, so check Revizto before trying again." % e.code)
+                raise ApiError("Revizto returned an error (HTTP %s). The change may or may not have been made, so check Revizto before trying again." % e.code, unknown=True)
             if e.code == 429 or e.code >= 500:
                 wait = e.headers.get("Retry-After") if e.headers else None
                 time.sleep(min(float(wait) if wait and wait.isdigit() else 2 ** attempt, 30))
@@ -259,7 +260,7 @@ def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(
             raise ApiError("HTTP %s for %s" % (e.code, path))
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             if write:
-                raise ApiError("Lost the connection to Revizto (%s). The change may or may not have been made, so check Revizto before trying again." % e)
+                raise ApiError("Lost the connection to Revizto (%s). The change may or may not have been made, so check Revizto before trying again." % e, unknown=True)
             if attempt >= 3:
                 raise ApiError("Could not reach Revizto (%s)." % e)
             time.sleep(1 + attempt)

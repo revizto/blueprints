@@ -35,6 +35,12 @@
 .cn-check{display:flex;gap:10px;align-items:center}
 .cn-check input{accent-color:var(--teal);width:16px;height:16px}
 .cn-narrow{max-width:240px}
+.cn-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;align-items:start;max-width:820px}
+@media(max-width:640px){.cn-two{grid-template-columns:1fr}}
+.cn-sub{font-size:16px;margin:20px 0 6px;color:var(--conc-dark,inherit)}
+.cn-sub:first-of-type{margin-top:6px}
+.cn-lead{margin:0 0 12px}
+.cn-wide{max-width:820px;margin-top:16px}
 </style>
 </head>
 <body>
@@ -78,10 +84,30 @@
  <section class="ap-card" aria-labelledby="prefs_h">
   <h2 id="prefs_h">Preferences</h2>
   <form id="prefs" novalidate>
-   <div class="ap-field cn-narrow"><label class="ap-lbl" for="p_port">Port</label><input class="ap-in" id="p_port" type="number" min="1024" max="65535"></div>
-   <p class="ap-note">The program's address is <code>http://127.0.0.1:<i>port</i>/</code>. If the port is busy, a free one is used instead.</p>
-   <label class="cn-check"><input type="checkbox" id="p_open"> Open the home page in my browser when the program starts</label>
-   <p class="ap-note">Changes apply the next time you start the program. Saved in <code id="p_folder"></code>.</p>
+   <h3 class="cn-sub">The program</h3>
+   <div class="cn-two">
+    <div class="ap-field"><label class="ap-lbl" for="p_port">Port</label><input class="ap-in" id="p_port" type="number" min="1024" max="65535">
+     <span class="ap-note">The program's address is <code>http://127.0.0.1:<i>port</i>/</code>. If the port is busy, a free one is used instead. Applies the next time you start the program.</span></div>
+    <div class="ap-field"><span class="ap-lbl">Browser</span><label class="cn-check"><input type="checkbox" id="p_open"> Open the home page when the program starts</label>
+     <span class="ap-note">Applies the next time you start the program.</span></div>
+   </div>
+
+   <h3 class="cn-sub">Defaults for the tools</h3>
+   <p class="ap-note cn-lead">These are what the tool pages start with, and you can still change them on each page. They apply the next time you open a tool page.</p>
+   <div class="cn-two">
+    <div class="ap-field"><label class="ap-lbl" for="p_unit">Unit</label><select class="ap-in" id="p_unit"><option value="meters">meters</option><option value="feet">feet</option></select>
+     <span class="ap-note">Issue Creator from Photos (position adjustment and camera height) and Issue Creator from CSV (coordinate unit).</span></div>
+    <div class="ap-field"><label class="ap-lbl" for="p_cam">Camera height</label><input class="ap-in" id="p_cam" type="number" step="any" min="0" max="1000">
+     <span class="ap-note">In the unit chosen under Unit. Issue Creator from Photos and Issue Creator from CSV (3D).</span></div>
+    <div class="ap-field"><label class="ap-lbl" for="p_sep">CSV separator</label><select class="ap-in" id="p_sep"><option value="comma">Comma (,)</option><option value="semicolon">Semicolon (;)</option><option value="tab">Tab</option></select>
+     <span class="ap-note">Issue Creator from CSV, for the CSV template. Choose the one your Excel uses.</span></div>
+    <div class="ap-field"><label class="ap-lbl" for="p_epsg">Coordinate system (EPSG code)</label><input class="ap-in" id="p_epsg" inputmode="numeric" placeholder="Automatic (UTM zone)">
+     <span class="ap-note">Issue Creator from Photos. Leave empty for the UTM zone of each photo.</span></div>
+   </div>
+   <div class="ap-field cn-wide"><label class="ap-lbl" for="p_dir">Pictures and Attachments Folder</label><input class="ap-in" id="p_dir" placeholder="For example C:\Migration\Files" autocomplete="off" spellcheck="false">
+    <span class="ap-note">Issue Creator from CSV. The folder that the picture and attachment paths in the CSV are relative to.</span></div>
+
+   <p class="ap-note">Preferences are saved in <code id="p_folder"></code>.</p>
    <div class="ap-row"><button type="submit" class="ap-btn" id="p_save">Save preferences</button></div>
   </form>
  </section>

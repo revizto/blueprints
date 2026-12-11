@@ -90,6 +90,29 @@ class Connections(unittest.TestCase):
         with self.assertRaises(config.ConfigError):
             config.get_connection("nope")
 
+    def test_unit_and_separator_default_to_meters_and_comma_and_are_validated(self):
+        config.SETTINGS_FILE.unlink(missing_ok=True)
+        s = config.load_settings()
+        self.assertEqual((s["unit"], s["separator"]), ("meters", "comma"))
+        s = config.save_settings(8765, True, "feet", "tab")
+        self.assertEqual((s["unit"], s["separator"]), ("feet", "tab"))
+        s = config.save_settings(8765, True)   # not given: kept
+        self.assertEqual((s["unit"], s["separator"]), ("feet", "tab"))
+        for unit, sep in (("yards", None), (None, "pipe")):
+            with self.assertRaises(config.ConfigError):
+                config.save_settings(8765, True, unit, sep)
+        s = config.save_settings(8765, True, camera_height='2.5', csv_folder='  C:\\Migration\\Files ', photo_epsg='32636')
+        self.assertEqual((s['camera_height'], s['csv_folder'], s['photo_epsg']), (2.5, 'C:\\Migration\\Files', '32636'))
+        s = config.save_settings(8765, True, photo_epsg='')   # empty clears the EPSG code
+        self.assertEqual((s['photo_epsg'], s['camera_height']), ('', 2.5))
+        for kw in ({'camera_height': '-1'}, {'camera_height': 'abc'}, {'camera_height': '5000'}, {'photo_epsg': '32 6'}, {'csv_folder': 'a\nb'}):
+            with self.assertRaises(config.ConfigError, msg=kw):
+                config.save_settings(8765, True, **kw)
+        config.SETTINGS_FILE.write_text('{"unit": "x", "separator": 5, "camera_height": "x", "photo_epsg": "abc", "csv_folder": 7}', encoding="utf-8")   # a damaged file falls back to the defaults
+        s = config.load_settings()
+        self.assertEqual((s["unit"], s["separator"], s["camera_height"], s["csv_folder"], s["photo_epsg"]), ("meters", "comma", 1.0, "", ""))
+        config.SETTINGS_FILE.unlink(missing_ok=True)
+
     def test_settings_are_validated_and_saved(self):
         s = config.save_settings("9000", False)
         self.assertEqual((s["port"], s["open_browser"]), (9000, False))
@@ -245,7 +268,7 @@ class Server(unittest.TestCase):
     def test_home_lists_the_tools(self):
         status, tl = self.req("GET", "/api/tools")
         self.assertEqual(status, 200)
-        self.assertEqual({t["id"] for t in tl}, {"object_data_checker", "issue_creator_from_photos"})
+        self.assertEqual({t["id"] for t in tl}, {"object_data_checker", "issue_creator_from_photos", "issue_creator_from_csv"})
 
     def upload(self, name, data):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)

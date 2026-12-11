@@ -17,7 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 USER_DATA = Path(os.environ.get("REVIZTO_API_EXAMPLES_DATA") or (ROOT / "user-data"))
 CONNECTIONS_FILE = USER_DATA / "connections.json"
 SETTINGS_FILE = USER_DATA / "settings.json"
-DEFAULT_SETTINGS = {"port": 8765, "open_browser": True}
+UNITS = ("meters", "feet")
+SEPARATORS = ("comma", "semicolon", "tab")
+DEFAULT_SETTINGS = {"port": 8765, "open_browser": True, "unit": "meters", "separator": "comma",
+                    "camera_height": 1.0, "csv_folder": "", "photo_epsg": ""}
 _LOCK = threading.RLock()
 
 
@@ -67,6 +70,19 @@ def load_settings():
     except (TypeError, ValueError):
         s["port"] = DEFAULT_SETTINGS["port"]
     s["open_browser"] = bool(s.get("open_browser", True))
+    if s.get("unit") not in UNITS:
+        s["unit"] = DEFAULT_SETTINGS["unit"]
+    if s.get("separator") not in SEPARATORS:
+        s["separator"] = DEFAULT_SETTINGS["separator"]
+    try:
+        h = float(s.get("camera_height"))
+        s["camera_height"] = h if 0 <= h <= 1000 and h == h else DEFAULT_SETTINGS["camera_height"]
+    except (TypeError, ValueError):
+        s["camera_height"] = DEFAULT_SETTINGS["camera_height"]
+    folder = s.get("csv_folder")
+    s["csv_folder"] = folder.strip() if isinstance(folder, str) and len(folder) <= 1000 and not re.search(r"[\x00-\x1f]", folder) else ""
+    epsg = str(s.get("photo_epsg") or "").strip()
+    s["photo_epsg"] = epsg if re.fullmatch(r"[0-9]{3,6}", epsg) else ""
     return s
 
 
@@ -174,8 +190,28 @@ def delete_connection(cid):
         _save(keep)
 
 
-def save_settings(port, open_browser):
-    """Preferences the user can change on the Settings page. They apply from the next start."""
+def save_settings(port, open_browser, unit=None, separator=None, camera_height=None, csv_folder=None, photo_epsg=None):
+    """Preferences the user can change on the Settings page. The port and the browser choice apply from the next start; the unit and the
+    CSV separator are the defaults the tool pages show the next time they open. `unit` and `separator` are left as they are when not given."""
+    if unit is not None and unit not in UNITS:
+        raise ConfigError("The unit must be meters or feet.")
+    if separator is not None and separator not in SEPARATORS:
+        raise ConfigError("The CSV separator must be comma, semicolon or tab.")
+    if camera_height is not None:
+        try:
+            camera_height = float(camera_height)
+        except (TypeError, ValueError):
+            camera_height = -1
+        if not 0 <= camera_height <= 1000:
+            raise ConfigError("The camera height must be a number from 0 to 1000.")
+    if csv_folder is not None:
+        csv_folder = str(csv_folder).strip()
+        if len(csv_folder) > 1000 or re.search(r"[\x00-\x1f]", csv_folder):
+            raise ConfigError("The Pictures and Attachments Folder is not a usable path.")
+    if photo_epsg is not None:
+        photo_epsg = str(photo_epsg).strip()
+        if photo_epsg and not re.fullmatch(r"[0-9]{3,6}", photo_epsg):
+            raise ConfigError("The EPSG code must be a number such as 32636, or empty for the UTM zone of each photo.")
     try:
         port = int(port)
     except (TypeError, ValueError):
@@ -188,5 +224,12 @@ def save_settings(port, open_browser):
         except ConfigError:
             s = {}
         s.update({"port": port, "open_browser": bool(open_browser)})
+        if unit is not None:
+            s["unit"] = unit
+        if separator is not None:
+            s["separator"] = separator
+        for key, value in (("camera_height", camera_height), ("csv_folder", csv_folder), ("photo_epsg", photo_epsg)):
+            if value is not None:
+                s[key] = value
         write_json(SETTINGS_FILE, s)
     return load_settings()

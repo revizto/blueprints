@@ -9,6 +9,16 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [Change Tracker](mcp-blueprints/revizto-change-tracker/CHANGELOG.md) ·
 [API Examples](plugins/revizto-api-examples/CHANGELOG.md).
 
+## 11 December 2026 — API Examples 0.2.0: Issue Creator from CSV
+
+- **Revizto API Examples 0.2.0** adds **Issue Creator from CSV**: create many issues from a filled-in CSV template, with the issue origin
+  None, 2D (on a sheet) or 3D, including stamp defaults, status, pictures and file attachments. Every row is checked before anything is sent.
+- **Settings** now lets you choose the default unit (meters or feet), CSV separator, camera height, the coordinate system (EPSG code) for photos,
+  and the Pictures and Attachments Folder for CSV files.
+- **Issue Creator from Photos** now places issues with Revizto's own X, Y, Z coordinates, with the camera above the issue.
+- The README tables list API Examples as `0.2.0`, and the repository check expects that version.
+- Details are in the [API Examples changelog](plugins/revizto-api-examples/CHANGELOG.md).
+
 ## 9 December 2026 — install steps follow Claude's new Plugins page; API Examples listed
 
 - **Install steps** in the README and every plugin README now follow Claude's current layout: **Plugins** in the

@@ -21,7 +21,7 @@ ROUTES = {}   # (method, "/api/...") -> (function, public)
 PAGES = {}    # "/path" -> html file name in web/ (without .html)
 SERVER = {"httpd": None}
 MAX_BODY = 30 * 1024 * 1024   # the biggest JSON the page sends is a CSV attached to an issue
-MAX_UPLOAD = 40 * 1024 * 1024  # one photo (Revizto accepts attachments up to 38 MB)
+MAX_UPLOAD = 40 * 1024 * 1024  # one photo (Revizto accepts attachments up to 38 MB); a CSV file for Issue Creator from CSV is far smaller (5 MB)
 CONTENT_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
                  ".ico": "image/x-icon", ".json": "application/json; charset=utf-8"}
 # the page loads nothing from anywhere else; inline script and style are used by the pages themselves

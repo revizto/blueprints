@@ -69,10 +69,11 @@ def api_connection_test(req):
 @route("GET", "/api/settings")
 def api_settings(req):
     s = config.load_settings()
-    return {"port": s["port"], "openBrowser": s["open_browser"], "dataFolder": str(config.USER_DATA)}
+    return {"port": s["port"], "openBrowser": s["open_browser"], "unit": s["unit"], "separator": s["separator"], "cameraHeight": s["camera_height"], "csvFolder": s["csv_folder"], "photoEpsg": s["photo_epsg"], "dataFolder": str(config.USER_DATA)}
 
 
 @route("POST", "/api/settings")
 def api_settings_save(req):
-    s = config.save_settings(req.body.get("port"), req.body.get("openBrowser"))
-    return {"port": s["port"], "openBrowser": s["open_browser"], "dataFolder": str(config.USER_DATA)}
+    s = config.save_settings(req.body.get("port"), req.body.get("openBrowser"), req.body.get("unit"), req.body.get("separator"),
+                             req.body.get("cameraHeight"), req.body.get("csvFolder"), req.body.get("photoEpsg"))
+    return {"port": s["port"], "openBrowser": s["open_browser"], "unit": s["unit"], "separator": s["separator"], "cameraHeight": s["camera_height"], "csvFolder": s["csv_folder"], "photoEpsg": s["photo_epsg"], "dataFolder": str(config.USER_DATA)}

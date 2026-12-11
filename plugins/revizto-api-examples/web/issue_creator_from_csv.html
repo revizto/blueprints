@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="rv-token" content="__TOKEN__">
+<title>Issue Creator from CSV · __APP_NAME__</title>
+<link rel="icon" href="/assets/revizto-logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/issue_creator_from_csv.css">
+</head>
+<body>
+<!--include:header-->
+<main class="ap-main">
+ <header class="ap-pagehead">
+  <h1>Issue Creator <span>from CSV</span></h1>
+  <p class="ap-lede">Creates many Revizto issues from a spreadsheet: with no position, placed on a 2D sheet, or placed in 3D.</p>
+  <details class="ap-how">
+   <summary>How it works</summary>
+   <div class="ap-how-b">
+    <ul>
+     <li>Choose the project and the issue origin (None, 2D or 3D). Download the CSV template made for that project, fill it in (Excel works), and upload it.</li>
+     <li>Nothing is created yet. You first see a preview of every row, with the values Revizto will receive and anything that needs fixing.</li>
+     <li>Then you confirm, and the issues are created one by one. Keep this page open while it runs: closing it stops the run.</li>
+     <li>Rows that failed can be downloaded, corrected and uploaded again. Issues that were already created are skipped the second time.</li>
+     <li>These are real issues in Revizto. Try a small file on a test project first.</li>
+    </ul>
+   </div>
+  </details>
+ </header>
+
+ <section class="ap-card" aria-labelledby="sel_h">
+  <h2 id="sel_h">1. Where to create the issues</h2>
+  <div class="cv-grid">
+   <div class="ap-field"><label class="ap-lbl" for="sel_conn">Revizto Account</label><select class="ap-in" id="sel_conn"></select></div>
+   <div class="ap-field"><span class="ap-lbl" id="lbl_project">Project</span><div id="proj_pick" aria-labelledby="lbl_project"></div><span class="ap-note" id="proj_note"></span></div>
+  </div>
+  <div id="signin" class="cv-signin" hidden></div>
+ </section>
+
+ <section class="ap-card" aria-labelledby="origin_h">
+  <h2 id="origin_h">2. What is the origin of the issues</h2>
+  <fieldset class="cv-origins">
+   <legend class="ap-lbl">Issue origin</legend>
+   <label class="cv-origin"><input type="radio" name="origin" value="none"><span><b>None</b><i>No position. The issues appear in the Issue Tracker only.</i></span></label>
+   <label class="cv-origin"><input type="radio" name="origin" value="2d"><span><b>2D</b><i>Placed on a sheet. The CSV template lists every sheet of the project.</i></span></label>
+   <label class="cv-origin"><input type="radio" name="origin" value="3d"><span><b>3D</b><i>Placed at coordinates in the model (Revizto X, Y, Z).</i></span></label>
+  </fieldset>
+ </section>
+
+ <section class="ap-card" aria-labelledby="tpl_h">
+  <h2 id="tpl_h">3. Download the CSV template</h2>
+  <div class="cv-grid cv-two" id="origin_opts">
+   <div class="ap-field"><label class="ap-lbl" for="o_sep">Separator</label><select class="ap-in" id="o_sep"><option value="comma">Comma (,)</option><option value="semicolon">Semicolon (;)</option><option value="tab">Tab</option></select>
+    <span class="ap-note">Pick the one your Excel uses when it saves CSV files. An uploaded file is read whichever separator it has.</span></div>
+   <div class="ap-field" id="f_unit" hidden><label class="ap-lbl" for="o_unit">Coordinate unit</label><select class="ap-in" id="o_unit"><option value="meters">meters</option><option value="feet">feet</option></select>
+    <span class="ap-note">Shown in the column names of the CSV template. Revizto works in feet; meters are converted.</span></div>
+  </div>
+  <div class="ap-row cv-tpl"><button class="ap-btn alt" id="btn_tpl" type="button" disabled>Download CSV template</button><span class="ap-note" id="tpl_note"></span></div>
+ </section>
+
+ <section class="ap-card" aria-labelledby="fill_h">
+  <h2 id="fill_h">4. Fill the CSV file</h2>
+  <div class="cv-grid cv-two">
+   <div class="ap-field"><label class="ap-lbl" for="o_folder">Pictures and Attachments Folder (optional)</label><input class="ap-in" id="o_folder" placeholder="For example C:\Migration\Files" autocomplete="off" spellcheck="false">
+    <span class="ap-note">Needed only if the CSV names picture or attachment files. File names in the CSV are relative to this folder, such as <code>photos\001.jpg</code>. Only files inside it can be used. Several files in one cell are separated with <code>|</code>.</span></div>
+   <div class="ap-field" id="f_cam" hidden><label class="ap-lbl" for="o_cam">Camera height above the issue</label><input class="ap-in" id="o_cam" type="number" step="any" min="0" value="1"><span class="ap-note" id="cam_note">In meters, the unit chosen in step 3. The camera looks straight down at the issue.</span></div>
+  </div>
+  <details class="ap-how cv-cols"><summary>What goes in each column</summary><div class="ap-how-b" id="col_help"></div></details>
+ </section>
+
+ <section class="ap-card" aria-labelledby="file_h">
+  <h2 id="file_h">5. Upload your filled CSV file</h2>
+  <input type="file" id="file_in" accept=".csv,text/csv" hidden>
+  <div id="drop" class="ap-drop" role="button" tabindex="0" aria-describedby="drop_help">
+   <svg class="ap-drop-ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8M18 24h12M18 30h12M18 36h8"/></svg>
+   <b id="drop_t">Drag and drop the filled-in CSV here, or click to browse</b>
+   <span id="drop_help">The file is checked on your computer and nothing is created until you confirm. Up to <span id="lim_n">1,000</span> issues in one file.</span>
+  </div>
+  <div id="notice" class="cv-notice" hidden></div>
+  <div id="preview"></div>
+ </section>
+ <div class="ap-actionbar" id="actionbar">
+  <div class="ap-ab-l">
+   <span class="ap-ro" id="ro_note" hidden>Read-only mode is on. Untick Read-only in the header to create live issues.</span>
+   <p class="ap-msg" id="msg" role="status"></p>
+   <div id="progress" class="cv-progress" hidden><div><i id="bar"></i></div><span class="ap-note" id="eta"></span></div>
+  </div>
+  <div class="ap-ab-r"><button class="ap-btn alt" id="btn_stop" type="button" hidden>Stop after this issue</button><button class="ap-btn" id="btn_go" type="button" disabled>Create issues</button></div>
+ </div>
+</main>
+<!--include:footer-->
+<script src="/assets/common.js"></script>
+<script src="/assets/issue_creator_from_csv.js"></script>
+</body>
+</html>

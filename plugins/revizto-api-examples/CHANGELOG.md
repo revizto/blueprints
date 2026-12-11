@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 11 December 2026
+
+- New tool, Issue Creator from CSV: creates issues from a filled-in CSV template (issue origin None, 2D on a sheet, or 3D), with stamp defaults, issue type, status, priority,
+  assignee, reporter, deadline, tags, watchers, a comment, a picture and file attachments from a chosen folder. Every row is checked before anything is sent;
+  progress is saved so a file can be run again without duplicates, and reports list failed rows and rows to check. A title is optional, and a status with no
+  issue type uses the project's "Standard issue" type.
+- Settings: choose the default unit (meters or feet; meters at first) and the default CSV separator (comma at first). Issue Creator from Photos uses the unit for its position adjustment and camera height, and Issue Creator from CSV uses both. Also default camera height (both tools), coordinate system (EPSG code) for photos, and the Pictures and Attachments Folder for CSV files.
+- Issue Creator from Photos now places issues with Revizto's own X, Y, Z coordinates in feet (no axis swap), with the camera above the issue.
+
 ## 0.1.0 — 2 December 2026
 
 - First release of Revizto API Examples: a local Python program (standard library only, except Pillow and pyproj for the photo tool) that opens a home page with a page per tool.

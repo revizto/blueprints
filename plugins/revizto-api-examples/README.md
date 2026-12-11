@@ -9,9 +9,20 @@ a home page opens in your web browser, with a page for each tool. Nothing is sen
 | Page | What it does |
 |---|---|
 | **Home** | What API Examples is, and the list of tools to choose from. |
-| **Settings** | In the **Menu** at the top right. Connect your Revizto accounts (region, Client ID and Client Secret), see who is signed in, and change preferences such as the port. |
+| **Settings** | In the **Menu** at the top right. Connect your Revizto accounts (region, Client ID and Client Secret), see who is signed in, and change preferences such as the port, the default unit (meters or feet) and the default CSV separator (comma, semicolon or tab), the default camera height, the coordinate system (EPSG code) for photos and the Pictures and Attachments Folder for CSV files. The first time you run the program they are meters, comma, a camera height of 1, the UTM zone of each photo and no folder. |
 | **Object Data Checker** | Checks how complete the properties you choose are across your models (for example before a hand-over or a review): the share of objects that have a value for every property you check, where the gaps are, and the objects behind them. Download them as a CSV, or create a Revizto issue linked to them. Can check several projects (from any connected account) together: you then get a ZIP with one CSV per project, and one issue per project. |
 | **Issue Creator from Photos** | Creates one Revizto issue for each photo you add, with the photo attached and the issue placed in the 3D view where the photo was taken (from its GPS data). Works with 360° photos too. Changes data in Revizto, so it needs **Read-only** unticked. Needs two extra add-ons (step 3 below). |
+| **Issue Creator from CSV** | Creates Revizto issues from a CSV file you fill in: issues with no position (issue origin **None**), issues placed on a **2D** sheet, or issues placed in the **3D** view. You download a CSV template for the project, fill it in (for example in Excel), check it on the page, and create the issues. Changes data in Revizto, so it needs **Read-only** unticked. |
+
+## Using Issue Creator from CSV
+
+1. **Where to create the issues:** choose the Revizto account and the project.
+2. **What is the origin of the issues:** choose **None**, **2D** or **3D**. One file holds one issue origin.
+3. **Download the CSV template:** choose the separator your Excel uses (and, for 3D, the coordinate unit, meters by default), then press **Download CSV template**. The CSV template has the columns for that issue origin and project. For 2D it lists every sheet of the project, one row each (fill in the rows you want and leave the others empty).
+4. **Fill the CSV file.** Do not rename or remove columns, and keep the first columns marked **(do not edit)**: they tie the file to the project and issue origin, and (for 2D) to the sheet. When you copy a row or add one, copy these cells too. Nothing else is required (a blank title is allowed). A status with no issue type uses the project's **Standard issue** type. A **Stamp** (its abbreviation, capitals and spaces ignored) fills the blank cells with the stamp template's defaults; write `[none]` in a cell to clear one. Separate several values in **Tags**, **Watchers** and **Attachment files** with a vertical bar `|`. 3D coordinates are in the unit you chose in step 3, and the camera sits above each 3D issue by the **Camera height** you set (1 by default, in that unit). 2D positions are 0 to 1 across the sheet, from the bottom left. To add pictures or files, put them in one folder, choose it as the **Pictures and Attachments Folder** and write each path relative to it (for example `photos\door.jpg`); only files inside that folder are read. **What goes in each column** on the page explains every column.
+5. **Upload your filled CSV file:** drop it on the page. Every row is checked and nothing is sent yet. Press **Create** to send the rows with no errors; you can **Stop** at any time. Do not close the page or put the computer to sleep while it runs.
+6. Download the **Full report**, the **Failed rows** (fix them and upload that file again) or **Needs attention** (rows whose outcome is unknown or that were created with a warning: check these in Revizto before sending them again).
+Rows already created from the same file are remembered in `user-data/csv-issue-runs.json` and are skipped if you upload the file again. Only one import runs at a time.
 
 ## Get started
 
@@ -82,7 +93,7 @@ each version. To update:
 2. Rename your current program folder, for example to `revizto-api-examples-old`.
 3. Download and extract the new ZIP, as in step 2 of "Get started".
 4. **Keep your saved accounts:** copy the folder named `user-data` from the old program folder into the new one. Your
-   connected accounts and your agreement to the Terms live there. If you skip this, you will have to connect your accounts and
+   connected accounts, your preferences and your agreement to the Terms live there. If you skip this, you will have to connect your accounts and
    agree to the Terms again, and you will need each account's Client Secret again.
 5. Start the program from the new folder. When it works, you can delete the old folder.
 
@@ -117,7 +128,7 @@ folder next to the program, so you do this once. You can connect several, in dif
 ## Creating things in Revizto is off by default
 
 The programs only read data. A tool that can create something in Revizto (for example **Create issue** in Object Data
-Checker, or Issue Creator from Photos) is switched off every time the program starts. Untick **Read-only** in the page header to allow it for this run (you are asked to confirm first);
+Checker, Issue Creator from Photos or Issue Creator from CSV) is switched off every time the program starts. Untick **Read-only** in the page header to allow it for this run (you are asked to confirm first);
 every creation still asks you to confirm.
 
 ## Your data and privacy
@@ -131,6 +142,7 @@ every creation still asks you to confirm.
 - Sign-in tokens and the signed-in email are kept in memory only and are gone when you close the program. On a shared computer, remember that saved Client Secrets are available to anyone who can open the program folder.
 - CSV files you download contain project data and are saved wherever your browser saves downloads.
 - Photos you add to Issue Creator from Photos are copied into a temporary folder on your computer so they can be read and sent to Revizto. They are deleted when you remove them, press **Remove all**, or close the program.
+- Issue Creator from CSV reads only the CSV you drop on it and the files inside the Pictures and Attachments Folder you choose, and sends them to Revizto. It keeps a progress record (row numbers and the issue it created for each, no file contents) in `user-data/csv-issue-runs.json` for 90 days.
 - To start from scratch, stop the program and delete the `user-data` folder.
 
 ## Troubleshooting
@@ -148,6 +160,9 @@ every creation still asks you to confirm.
 - **Sign-in tab shows an error:** check the custom app is **Active**, the redirect URI is exactly `http://127.0.0.1/callback`, and the region matches where your Revizto account lives.
 - **"Not authorized for any account":** authorize the custom app on the account in Revizto Workspace.
 - **Port in use:** the program picks a free port and prints the address. Choose a port in **Settings > Preferences** (it applies from the next start).
+- **Issue Creator from CSV says the file was made for another project or issue origin:** the first column of the CSV template ties it to one project and one issue origin (None, 2D or 3D). Download a new CSV template for the project and issue origin chosen on the page, and copy your rows into it.
+- **Issue Creator from CSV says a row names a file but no folder is set, or a file is not inside the folder:** choose the Pictures and Attachments Folder (a full path such as `C:\Migration\Files`) in step 4, and write each file's path relative to it. Files outside that folder, network paths and web addresses are refused.
+- **A row is marked "Unknown outcome" after an Issue Creator from CSV run:** the connection to Revizto was lost while the issue was being created, so the program cannot tell whether it exists. Look for it in Revizto before creating it again; the **Needs attention** download lists these rows.
 - **Photo add-ons fail to install or the photo tool misbehaves with the newest versions:** install the exact versions the tool
   was tested with: `py -m pip install -r requirements-tested.txt`.
 

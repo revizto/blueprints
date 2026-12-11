@@ -115,10 +115,10 @@
   });
 
   /* preferences */
-  try { const s = await api('/api/settings'); $('#p_port').value = s.port; $('#p_open').checked = s.openBrowser; $('#p_folder').textContent = s.dataFolder; } catch (e) { say(e.message, 'err'); }
+  try { const s = await api('/api/settings'); $('#p_port').value = s.port; $('#p_open').checked = s.openBrowser; $('#p_unit').value = s.unit; $('#p_sep').value = s.separator; $('#p_cam').value = s.cameraHeight; $('#p_epsg').value = s.photoEpsg; $('#p_dir').value = s.csvFolder; $('#p_folder').textContent = s.dataFolder; } catch (e) { say(e.message, 'err'); }
   $('#prefs').addEventListener('submit', async (ev) => {
     ev.preventDefault(); say('');
-    try { const s = await api('/api/settings', {port: $('#p_port').value, openBrowser: $('#p_open').checked}); $('#p_port').value = s.port; say('Preferences saved. They apply the next time you start the program.', 'ok'); }
+    try { const s = await api('/api/settings', {port: $('#p_port').value, openBrowser: $('#p_open').checked, unit: $('#p_unit').value, separator: $('#p_sep').value, cameraHeight: $('#p_cam').value, photoEpsg: $('#p_epsg').value, csvFolder: $('#p_dir').value}); $('#p_port').value = s.port; say('Preferences saved. The port and browser options apply the next time you start the program; the tool defaults apply the next time you open a tool page.', 'ok'); }
     catch (e) { say(e.message, 'err'); }
   });
   load();
