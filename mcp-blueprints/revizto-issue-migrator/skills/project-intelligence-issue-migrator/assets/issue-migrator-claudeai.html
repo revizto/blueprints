@@ -1176,7 +1176,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </script>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-11.5", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-11.6", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -1231,7 +1231,7 @@ const CONN_HOST = {
   },
   hooks: {
     resetDerived: function () { try { mgResetAll(); } catch (e) { try { console.warn("[MIG] resetDerived", e); } catch (_) {} } },
-    onConnectionChange: function () { try { syncFootBuild(); } catch (e) {} try { mgSyncControls(); } catch (e) {} },
+    onConnectionChange: function () { try { syncFootBuild(); } catch (e) {} try { mgOfferResume(); } catch (e) {} try { mgSyncControls(); } catch (e) {} },   
     onLicenceChange: function () { try { mgOnSourceLicence(); } catch (e) {} },
     onProjectChange: function () { try { mgOnSourceProject(); } catch (e) { try { console.warn("[MIG] onProjectChange", e); } catch (_) {} } },
     onLicenceStates: function () { try { CONN_CHROME.onLicenceStates(); } catch (e) {} try { mgFillTargetLicences(); } catch (e) {} },
@@ -4485,20 +4485,23 @@ async function mgOnTargetProject(uuid){
   mgRenderAllViews(); mgSyncControls();
 }
 async function mgReadMigrated(stale){
-  const tag=mgMigTag(); MG.tgt.migrated={ids:new Set(), titles:new Map(), n:0, cut:false, ok:false};   
-  if(!tag||!MG.tgt.prj) return;
+  const tag=mgMigTag(), prj=MG.tgt.prj, tseq=SEQ.tgt;
+  const acc={ids:new Set(), titles:new Map(), n:0, cut:false, ok:false};   
+  const gone=()=>stale()||prj!==MG.tgt.prj||tseq!==SEQ.tgt;
+  const publish=()=>{ if(gone()) return false; MG.tgt.migrated=acc; return true; };
+  if(!tag||!prj) return publish();
   const own=new RegExp("^"+tag.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"-(\\d+)$","i");
   for(let page=0; page<20; page++){
-    const r=await mgRead("list_issues",{projectUuid:MG.tgt.prj, tags:[tag], include:["tags"], limit:MG_PAGE, page});
-    if(stale()) return;
+    const r=await mgRead("list_issues",{projectUuid:prj, tags:[tag], include:["tags"], limit:MG_PAGE, page});
+    if(gone()) return false;
     const ents=mgEnts(r);
     ents.forEach(i=>{ const ids=(fv(i,"tags")||[]).map(t=>own.exec(String(t))).filter(Boolean).map(m=>m[1]);
-      if(ids.length) ids.forEach(x=>MG.tgt.migrated.ids.add(x));
-      else { const t=String(fv(i,"title")||""); MG.tgt.migrated.titles.set(t,(MG.tgt.migrated.titles.get(t)||0)+1); } });   
-    MG.tgt.migrated.n += ents.length;
-    if(ents.length<MG_PAGE){ MG.tgt.migrated.ok=true; return; }
+      if(ids.length) ids.forEach(x=>acc.ids.add(x));
+      else { const t=String(fv(i,"title")||""); acc.titles.set(t,(acc.titles.get(t)||0)+1); } });   
+    acc.n += ents.length;
+    if(ents.length<MG_PAGE){ acc.ok=true; return publish(); }
   }
-  MG.tgt.migrated.cut=true;
+  acc.cut=true; return publish();
 }
 function mgIsDup(iss){ const m=MG.tgt.migrated; return !!(m&&(m.ids.has(String(fv(iss,"id")))||m.titles.has(String(fv(iss,"title")||"")))); }
 function mgUntickCopied(){ let n=0; (MG.issues||[]).forEach(i=>{ if(mgIsDup(i)&&MG.picked.delete(i.uuid)) n++; }); return n; }
@@ -4557,8 +4560,8 @@ function parseIds(s){
   const out=[], bad=[];
   splitList(s).forEach(tok=>{
     const m=/^(\d+)\s*-\s*(\d+)$/.exec(tok);
-    if(m){ const a=+m[1], b=+m[2]; if(b<a||b-a>500){ bad.push(tok); return; } for(let i=a;i<=b;i++) out.push(i); }
-    else if(/^\d+$/.test(tok)) out.push(+tok); else bad.push(tok);
+    if(m){ const a=+m[1], b=+m[2]; if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||b<a||b-a>500){ bad.push(tok); return; } for(let i=a;i<=b;i++) out.push(i); }
+    else if(/^\d+$/.test(tok)&&Number.isSafeInteger(+tok)) out.push(+tok); else bad.push(tok);
   });
   return {ids:uniq(out), bad};
 }
@@ -4908,6 +4911,8 @@ function mgApproveWhy(){
 function mgOpenRun(){
   if(typeof PENDING_RESUME!=="undefined"&&PENDING_RESUME) return "An interrupted run is waiting: Continue or Discard it first.";
   if(JOB&&JOB.items.some(x=>!DONE_ST[x.st])) return "The last run still has issues to check: use Check and retry or Create again, or Done to stop tracking them.";
+  const s=mgStoredRun(currentPrefix());
+  if(s&&!(JOB&&JOB.id===s.id)&&s.items.some(x=>!DONE_ST[x.st])) return "An interrupted run on this connection is waiting: Continue or Discard it first.";
   return "";
 }
 function mgSyncRun(){
@@ -5011,13 +5016,19 @@ function verifyWrite(r,chunk,commentOnly){const applied=[],already=[],failed=[];
     }else failed.push(u);
   }
   return {applied,already,failed};}
+function refusedOutright(r,u){ const e=r&&r[u];
+  return Array.isArray(e)&&e.length>0&&e.every(x=>x&&((typeof x.result==="number"&&x.result!==0)||(x.data&&Array.isArray(x.data.errors)&&x.data.errors.length)));
+}
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function createdOf(r){
   const cands=[r, r&&r.data, r&&r.entity, r&&r.issue, r&&r.result, r&&r.data&&r.data.issue];
   for(const c of cands){ if(c&&typeof c==="object"&&typeof c.uuid==="string"&&UUID_RE.test(c.uuid)) return {uuid:c.uuid, id:(typeof c.id==="number"?c.id:null)}; }
   return null;
 }
-function jobKey(){ const c=(JOB&&JOB.conn)||currentPrefix()||"default"; return K("job@")+c; }
+function jobKeyFor(c){ return K("job@")+(c||"default"); }
+function jobKey(){ return jobKeyFor((JOB&&JOB.conn)||currentPrefix()); }
+function mgStoredRun(conn){ let j=null; try{ const raw=localStorage.getItem(jobKeyFor(conn)); if(raw) j=JSON.parse(raw); }catch(e){}
+  return (j&&Array.isArray(j.items)&&j.items.length)?j:null; }
 function mgJobActive(){ return !!(JOB_LOOP||(JOB&&(JOB.status==="running"||JOB.status==="paused"||JOB.status==="stopping"))); }   
 function fmtDur(sec){sec=Math.max(0,Math.round(sec));if(sec<60)return "~"+Math.max(1,sec)+" s";if(sec<3600)return "~"+Math.max(1,Math.round(sec/60))+" min";const h=Math.floor(sec/3600),m=Math.round((sec%3600)/60);return "~"+h+" h"+(m?" "+m+" m":"");}
 function etaBand(n,rate){const r=rate||1;const a=fmtDur(n*r),b=fmtDur(n*r*1.3);return a===b?a:a+" to "+b.replace("~","");}
@@ -5104,25 +5115,33 @@ async function stepIssue(it){
     it.nu=c.uuid; it.nid=c.id; it.st="created"; it.err=""; persistJob();
   }
   if(it.st==="created"){
-    const args={projectUuid:J.tgtPrj, issueUuids:[it.nu]};
-    if(it.commentTried&&!it.commented){ it.commented=true; it.commentUnsure=true; }
-    if(!it.commented){ args.comment=it.prov; it.commentTried=true;
-      if(!persistJob()){ it.commentTried=false; it.err=MG_SAVE_FAIL; return "halt"; } }   
-    if(it.update.customStatus) args.customStatus=it.update.customStatus;
-    if(it.update.customType) args.customType=it.update.customType;
-    if(it.update.watchers&&it.update.watchers.length) args.watchers=it.update.watchers;
-    try{
-      const r=await mgGatedCall("update_issues", args, {timeout:MG_WRITE_TIMEOUT});
-      if(verifyWrite(r,[it.nu],false).failed.length){ if(args.comment) it.commentTried=false;   
-        it.err="Revizto refused the status, type, watchers or provenance update. Check and retry sends it again."; return; }
-      if(args.comment) it.commented=true;
-      it.st="updated"; it.err=""; persistJob();
-    }catch(e){
-      if(neverSent(e)){ if(args.comment) it.commentTried=false;
-        it.err="Created; its status, type, watchers and provenance comment are still to be sent."; return gateClosed()?"halt":undefined; }
-      if(args.comment){ it.commented=true; it.commentUnsure=true; }   
-      it.st="updated"; it.err="";
+    const fa={projectUuid:J.tgtPrj, issueUuids:[it.nu]};
+    if(it.update.customStatus) fa.customStatus=it.update.customStatus;
+    if(it.update.customType) fa.customType=it.update.customType;
+    if(it.update.watchers&&it.update.watchers.length) fa.watchers=it.update.watchers;
+    if(Object.keys(fa).length>2){
+      try{
+        const r=await mgGatedCall("update_issues", fa, {timeout:MG_WRITE_TIMEOUT});
+        if(verifyWrite(r,[it.nu],false).failed.length){ it.err="Revizto refused the status, type or watchers update. Check and retry sends it again."; return; }
+      }catch(e){
+        if(neverSent(e)){ it.err="Created; its status, type, watchers and provenance comment are still to be sent."; return gateClosed()?"halt":undefined; }
+      }
     }
+    if(it.commentTried&&!it.commented){ it.commented=true; it.commentUnsure=true; }
+    if(!it.commented){
+      it.commentTried=true;
+      if(!persistJob()){ it.commentTried=false; it.err=MG_SAVE_FAIL; return "halt"; }   
+      try{
+        const r=await mgGatedCall("update_issues", {projectUuid:J.tgtPrj, issueUuids:[it.nu], comment:it.prov}, {timeout:MG_WRITE_TIMEOUT});
+        if(refusedOutright(r,it.nu)){ it.commentTried=false; it.err="Revizto refused the provenance comment. Check and retry sends it again."; persistJob(); return; }
+        it.commented=true;
+        if(verifyWrite(r,[it.nu],true).failed.length) it.commentUnsure=true;   
+      }catch(e){
+        if(neverSent(e)){ it.commentTried=false; it.err="Created; its provenance comment is still to be sent."; return gateClosed()?"halt":undefined; }
+        it.commented=true; it.commentUnsure=true;   
+      }
+    }
+    it.st="updated"; it.err=""; persistJob();
   }
   if(it.st==="updated"){
     let g=null;
@@ -5145,14 +5164,22 @@ async function stepIssue(it){
   if(it.st==="verified"){
     if(it.srcTried){ it.warn.push("Revizto did not confirm the source issue's comment and tag before the page closed; check the source issue has them once."); it.err=""; it.st="done"; persistJob(); return; }
     const tags=uniq(it.srcTags.concat(J.tag?[J.tag]:[]));
+    try{
+      const r=await mgGatedCall("update_issues",{projectUuid:J.srcPrj, issueUuids:[it.k], tags},{timeout:MG_WRITE_TIMEOUT});
+      if(verifyWrite(r,[it.k],false).failed.length){ it.err="Revizto refused the source issue's tag. Check and retry sends it again."; return; }
+    }catch(e){
+      if(neverSent(e)){ it.err="Copied; the source issue's comment and tag are still to be sent."; return gateClosed()?"halt":undefined; }
+      it.warn.push("The source issue's tag was sent, but Revizto did not confirm it ("+errText(e)+").");
+    }
     it.srcTried=true;
     if(!persistJob()){ it.srcTried=false; it.err=MG_SAVE_FAIL; return "halt"; }   
     try{
-      const r=await mgGatedCall("update_issues",{projectUuid:J.srcPrj, issueUuids:[it.k], tags, comment:srcMarkText(J,it)},{timeout:MG_WRITE_TIMEOUT});
-      if(verifyWrite(r,[it.k],false).failed.length){ it.srcTried=false; it.err="Revizto refused the source issue's comment and tag. Check and retry sends them again."; return; }
+      const r=await mgGatedCall("update_issues",{projectUuid:J.srcPrj, issueUuids:[it.k], comment:srcMarkText(J,it)},{timeout:MG_WRITE_TIMEOUT});
+      if(refusedOutright(r,it.k)){ it.srcTried=false; it.err="Revizto refused the source issue's comment. Check and retry sends it again."; persistJob(); return; }
+      if(verifyWrite(r,[it.k],true).failed.length) it.warn.push("Revizto did not confirm the source issue's comment; check the source issue has it once.");
     }catch(e){
-      if(neverSent(e)){ it.srcTried=false; it.err="Copied; the source issue's comment and tag are still to be sent."; return gateClosed()?"halt":undefined; }
-      it.warn.push("The source issue's comment and tag were sent, but Revizto did not confirm them ("+errText(e)+").");
+      if(neverSent(e)){ it.srcTried=false; it.err="Copied; the source issue's comment is still to be sent."; return gateClosed()?"halt":undefined; }
+      it.warn.push("The source issue's comment was sent, but Revizto did not confirm it ("+errText(e)+").");
     }
     it.err=""; it.st="done";
   }
@@ -5262,20 +5289,22 @@ function renderDock(){
   bind("jdReport",()=>{ showTab("report"); const dd=$id("jobDock"); if(dd) dd.classList.add("min"); });
 }
 function mgOfferResume(){
-  let j=null; try{ const raw=localStorage.getItem(jobKey()); if(raw) j=JSON.parse(raw); }catch(e){}
-  if(!j||!Array.isArray(j.items)||!j.items.length) return;
-  if(!j.conn||j.conn!==currentPrefix()) return;
+  const conn=currentPrefix(), key=jobKeyFor(conn), b0=$id("resumeBanner");
+  if(PENDING_RESUME&&PENDING_RESUME.conn!==conn){ PENDING_RESUME=null; if(b0){ b0.hidden=true; b0.innerHTML=""; } }
+  const j=mgStoredRun(conn);
+  if(!j||!j.conn||j.conn!==conn) return;
+  if(JOB&&JOB.id===j.id) return;   
   const done=j.items.filter(x=>DONE_ST[x.st]).length, rem=j.items.length-done;
-  if(rem<=0){ MG_LAST=j; try{ localStorage.removeItem(jobKey()); }catch(e){} renderReport(); return; }
+  if(rem<=0){ MG_LAST=j; try{ localStorage.removeItem(key); }catch(e){} renderReport(); return; }
   PENDING_RESUME=j; const b=$id("resumeBanner"); if(!b) return;
   b.innerHTML='<div class="rb-txt"><b>A migration was interrupted: '+esc(j.summary||"")+'.</b> '+fmtN(done)+' of '+fmtN(j.items.length)+' finished, '+fmtN(rem)+' remaining. Anything Revizto did not confirm is checked before it is re-sent.</div>'
     +'<div class="jd-actions" style="margin:0"><button class="jd-btn go" type="button" id="rbContinue">Continue</button><button class="jd-btn" type="button" id="rbDiscard">Discard</button></div>';
   b.hidden=false;
-  $id("rbContinue").onclick=()=>{ if(JOB_LOOP) return; JOB=PENDING_RESUME; PENDING_RESUME=null; JOB.status="paused"; b.hidden=true; b.innerHTML=""; showDock(); renderReport(); mgSyncControls();
+  $id("rbContinue").onclick=()=>{ if(JOB_LOOP||mgJobActive()||!PENDING_RESUME||PENDING_RESUME.conn!==currentPrefix()) return; JOB=PENDING_RESUME; PENDING_RESUME=null; JOB.status="paused"; b.hidden=true; b.innerHTML=""; showDock(); renderReport(); mgSyncControls();
     if(mgWritesOff()) renderDock(); else runJob(); };
   $id("rbDiscard").onclick=()=>{ const m=modalOpen('<div class="confirm-h">Discard tracking for this run?</div><div class="confirm-sum">The '+fmtN(done)+' issues already finished stay in Revizto. This only stops the remaining '+fmtN(rem)+' from being picked up here.</div><div class="confirm-actions"><button class="btn" type="button" id="dCancel">Cancel</button><button class="btn primary" type="button" id="dOk">Discard tracking</button></div>');
     if(!m) return; $id("dCancel").onclick=closeConfirm;
-    $id("dOk").onclick=()=>{ PENDING_RESUME=null; try{ localStorage.removeItem(jobKey()); }catch(e){} b.hidden=true; b.innerHTML=""; closeConfirm(); }; };
+    $id("dOk").onclick=()=>{ PENDING_RESUME=null; try{ localStorage.removeItem(key); }catch(e){} b.hidden=true; b.innerHTML=""; closeConfirm(); }; };
 }
 function reportJob(){ return JOB||MG_LAST||null; }
 function outcomeOf(it){

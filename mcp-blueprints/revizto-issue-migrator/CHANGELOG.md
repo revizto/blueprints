@@ -36,6 +36,11 @@
   pauses. A run that still tracks unconfirmed creates blocks a new plan; **Done** on it asks first and unticks those
   issues. A run cannot be dismissed while it is still waiting on Revizto. A failed search stays visible and is never
   shown as an empty result.
+- **Recovery follows the connection.** Each connection's saved run is looked for when the page opens and whenever the
+  connection changes, and one waiting blocks a new plan. The duplicate check of a target is kept only if the same
+  target is still chosen when it finishes. Comments are sent in calls of their own and are sent again only when
+  Revizto refused that call outright; an unclear answer leaves a note to check instead. Issue numbers past the safe
+  integer range are refused.
 - **Filters are never widened.** If a server refuses one of the search filters, the search stops and says so; it is
   never re-sent without the filter (conn-standard 1.2.3, `CONN_HOST.meaningArgs`).
 - **Every region, one connection per run.** Source and target are read and written through the same Revizto MCP
