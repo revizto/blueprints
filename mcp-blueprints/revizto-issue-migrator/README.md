@@ -120,8 +120,9 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 | "This Revizto MCP connection is no longer registered" | The connector was renamed, re-added or rebuilt since the install, or the install did not record its name. Re-run the skill (Step 5). |
 | "Read-only is on, so nothing can be written" | Expected: the Issue Migrator opens read-only every session. On **Review and run**, press **Switch Read-only off**, then **Review and approve…** to sign the run off. |
 | A status, type or person is unmatched on **Map fields** | The target has no status or type with that id or name, or no member with that e-mail. Choose a home for it in the map; a run cannot be approved while a gap remains. |
-| An issue's outcome is **Not confirmed yet** | Revizto's answer to its create was lost, so the copy may or may not exist. It is never sent again blind: use the check the run panel offers, and the Issue Migrator looks for the copy by the tag every copy carries and adopts it if it is there. |
-| The artifact was closed during a run | Reopen it on the same connection: it offers to resume the run where it stopped. |
+| An issue's outcome is **Not confirmed yet** | Revizto's answer to its create was lost, so the copy may or may not exist. It is never sent again blind: use **Check and retry** in the run panel. The Issue Migrator looks for the copy by its own tag (`migrated-from-<source project id>-<source issue id>`) and adopts it if it is there; it never takes over another issue's copy. |
+| An issue's outcome is **Not finished** | Its copy exists, but a later step (status, type and watchers, the read-back, or the source issue's comment and tag) was refused, paused or did not match. It is not counted as migrated, and its source is not marked. **Check and retry** in the run panel picks it up from that step; the provenance comment is never sent twice. |
+| The artifact was closed during a run | Reopen it on the same connection: it offers to resume the run where it stopped. A create that may have reached Revizto before the page closed is looked for by its tag first, never sent again blind. |
 | Some projects are listed as unreadable, or the picker says not every project could be checked | The Revizto MCP server's own format check refuses part of its data for those projects. Nothing is wrong with your account, licence or connector, and the projects that are listed read normally. **Re-check all** in the connections panel asks the server again. |
 | A licence sits under **Not readable via the MCP Server** | Read the reason beside it. A role problem needs Administrator or Owner on that licence. "This Revizto account isn’t authorised for MCP yet" is fixed in Revizto Workspace → your profile → **Active sessions → API** (Step 2). A licence on another region needs that region's connector. |
 | Asking Claude to open it does nothing, or it starts **designing** one | The `project-intelligence-issue-migrator` skill is not enabled (Step 4). It should copy a file, never author one. |
@@ -150,8 +151,10 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
   `update_issues`, and to the source project only if you choose **Add a comment and a tag** — never a status change,
   never a delete.
 - **Every copy is checked.** An issue counts as migrated only when its new copy was read back and matched. A create
-  whose answer was lost is never sent again blind: it is looked for by the tag every copy carries (`migrated-from-`
-  and the source project's id).
+  whose answer was lost, or that was under way when the page closed, is never sent again blind: it is looked for by
+  the copy's own tag (`migrated-from-<source project id>-<source issue id>`). Every copy also carries the shared tag
+  `migrated-from-<source project id>`. A step that fails stays retryable; the source issue is marked only after its
+  copy matched.
 - **What is not carried.** Comments and attachments are not replayed, and the Issues API cannot set viewpoint,
   position, markup, snapshot, sheet placement, clash link or visibility. The comment on each copy names the source
   issue, links to it and lists these gaps.
@@ -176,6 +179,7 @@ skills/
     assets/manifest.json               size, checksums, version, tools — written by tools/build.mjs
 tools/build.mjs                        writes and checks the manifest from the asset (--check in CI)
 tools/verify.mjs                       repository gates (asset, public-safe, declared tools, version, licence; --selftest)
+tools/write-gate.test.mjs              the write boundary, run from both shipped files against a stub bridge
 CHANGELOG.md · CONNECTORS.md · SKILLS-MANIFEST.md · LICENSE · NOTICE · TERMS.md · OFL.txt
 ```
 
@@ -184,16 +188,22 @@ CHANGELOG.md · CONNECTORS.md · SKILLS-MANIFEST.md · LICENSE · NOTICE · TERM
 CI runs this folder's repository gates on every push: `tools/build.mjs --check` (the manifest describes the
 asset), `tools/verify.mjs --selftest` then `tools/verify.mjs` (asset, public-safe, declared-tools, version and licence
 gates, each proven able to fail; the declared-tools gate requires the reads plus exactly `create_issue` and
-`update_issues`, a build that opens read-only, and writes routed through its write gate), the claude.ai port's own
-checks (`tools/claudeai/port.mjs --selftest` and `--check`, and `tools/claudeai/shim.test.mjs` for the connector
-shim), `tools/claudeai/install-helper.test.py` for the install skill's connector helper, and
+`update_issues`, a build that opens read-only, and writes routed through its write gate), `tools/write-gate.test.mjs`
+(the write boundary cut from both shipped files and run against a stub bridge: nothing reaches Revizto with
+Read-only on, without an approved run, with a used ticket, on another connection, from a paused run, for an
+undeclared write or outside the run's projects; each bypass is put back and must turn a check red), the claude.ai
+port's own checks (`tools/claudeai/port.mjs --selftest` and `--check`, and `tools/claudeai/shim.test.mjs` for the
+connector shim, which forwards `create_issue` and `update_issues` once each and refuses undeclared writes),
+`tools/claudeai/install-helper.test.py` for the install skill's connector helper, and
 `tools/projects/list-projects.test.mjs`, which runs this page's own project-list read against a scripted server that
 refuses data the way the Revizto MCP server can, each check proven to fail on its defect.
 
 The behavioural suite runs before each release in the source project the asset is built from. It drives the built
 page against an in-memory Revizto holding placeholder projects: no call before the Terms, the source and target
-reads, the filters as sent, mapping and its gaps, read-only and the write gate, the sign-off, a run with a lost create
-(adopted, never sent again), what reaches each project, the source-issue option and the report. Every check is re-run
+reads, the filters as sent (and a refused filter stopping the search), mapping and its gaps, read-only and the write
+gate, the sign-off, a run with a lost create (adopted, never sent again), a page closed mid-create, two issues with
+the same title, a pause mid-create, refused and mismatched updates, a target chosen after the search, the target
+licence's unreadable-project notes, what reaches each project, the source-issue option and the report. Every check is re-run
 against mutants that must turn it red. The write path was also run against a live Revizto project before release. The
 suite needs that project's fixtures, so it is not part of this repository.
 

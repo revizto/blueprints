@@ -128,7 +128,7 @@ function gates(f, out = () => {}) {
      'build: ' + built.join(',') + ' | manifest: ' + tools.concat(writes || []).join(','));
   if (W.length) {
     const miss = (P.writeGuard || []).filter(rx => !new RegExp(rx).test(text));
-    ok('write-guard', 'the build opens read-only and routes every write through its write gate',
+    ok('write-guard', 'the build opens read-only and routes every write through its write gate (a tripwire; the behaviour is proven by tools/write-gate.test.mjs)',
        (P.writeGuard || []).length > 0 && miss.length === 0, 'missing: ' + miss.join(' | '));
   }
 
