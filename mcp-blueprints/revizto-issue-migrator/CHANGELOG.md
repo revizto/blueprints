@@ -44,6 +44,11 @@
 - **One tab at a time.** A run executes only in the tab that holds its connection's lease, starting from the progress
   saved there; another tab says so and cannot rewrite or discard that run's checkpoint. A closed tab frees the lease
   within a minute. A duplicate check that outlives a change of source is dropped too.
+- **The target is the record.** Before every create the target is asked for the issue's own copy tag (one copy is
+  adopted, several are flagged, none is created); each comment carries a `Copy ref:` line and is written only when
+  the issue's comments do not already show it. A create or comment whose outcome is unknown is given the host's call
+  lifetime to arrive before an empty read is believed, and creates sent from this browser are remembered per
+  connection and target across runs, Done and Discard. Adds the read tool `list_issue_comments`.
 - **Independent QA before release.** A tab sends and saves only while it holds the connection's lease, and never
   re-takes a lease it lost. Saved progress carries a revision: a tab saves only over the revision it last wrote or
   loaded, so a stale tab can neither overwrite newer progress nor remove another tab's run, and a run executes only
