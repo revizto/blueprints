@@ -43,7 +43,14 @@
   integer range are refused.
 - **One tab at a time.** A run executes only in the tab that holds its connection's lease, starting from the progress
   saved there; another tab says so and cannot rewrite or discard that run's checkpoint. A closed tab frees the lease
-  within 30 seconds. A duplicate check that outlives a change of source is dropped too.
+  within a minute. A duplicate check that outlives a change of source is dropped too.
+- **Independent QA before release.** A tab sends and saves only while it holds the connection's lease, and never
+  re-takes a lease it lost. Saved progress carries a revision: a tab saves only over the revision it last wrote or
+  loaded, so a stale tab can neither overwrite newer progress nor remove another tab's run, and a run executes only
+  from its saved progress, never from a tab's memory. Check and retry and Create again are applied after that reload.
+  The target's copies are read again when a plan is staged, and an issue with two copies found counts as copied. The
+  source issue's tags are read again just before it is tagged, so tags added meanwhile are kept. Dates that were half
+  typed or do not exist stop the search, and the search ends on a short page rather than trusting the count.
 - **Filters are never widened.** If a server refuses one of the search filters, the search stops and says so; it is
   never re-sent without the filter (conn-standard 1.2.3, `CONN_HOST.meaningArgs`).
 - **Every region, one connection per run.** Source and target are read and written through the same Revizto MCP

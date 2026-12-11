@@ -1176,7 +1176,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </script>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-11.7", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-11.8", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -4401,12 +4401,13 @@ async function mgOnSourceProject(){
   const p = currentProject();
   const keepTgt = MG.tgt;
   MG = mgBlank(); MG.tgt = keepTgt; MG.tgt.migrated = null; SEQ.find++;
+  try{ tgtMsg(null); const fm=$id("findMsg"); if(fm){ fm.className="mg-msg"; fm.textContent=""; } }catch(e){}   
   const seq=++SEQ.src;
   setBadge("", "Nothing read yet");
   mgRenderAllViews();
   if(!p){ mgSyncControls(); return; }
   MG.src.prj=p.uuid; MG.src.id=(p.id!=null?p.id:null); MG.src.title=p.title||"";
-  if(MG.tgt.prj===p.uuid){ MG.tgt.prj=""; MG.tgt.title=""; MG.tgt.wf=null; MG.tgt.members=null; MG.tgt.ready=false; }
+  if(MG.tgt.prj===p.uuid){ MG.tgt.prj=""; MG.tgt.title=""; MG.tgt.wf=null; MG.tgt.members=null; MG.tgt.ready=false; SEQ.tgt++; }
   mgFillTargetProjects();
   mgSyncControls();
   connMsg("info","Reading <b>"+esc(p.title)+"</b>: its workflow and members…");
@@ -4443,7 +4444,8 @@ async function mgFillTargetProjects(){
     try{
       const r = await listProjectsAll(st.dedconn, lic, st.seq, {});
       if(lic!==MG.tgt.lic) return;
-      if(!r||r.abort){ sel.innerHTML='<option value="">—</option>'; tgtMsg("warn","The target licence's projects could not be read. Press <b>Re-check</b> or choose another licence."); return; }
+      if(r&&r.abort) return;   
+      if(!r){ sel.innerHTML='<option value="">—</option>'; tgtMsg("warn","The target licence's projects could not be read. Press <b>Re-check</b> or choose another licence."); return; }
       list=(r.arr||[]).slice(); list._lic=lic; MG.tgt.projects=list;
       list._unread=r.unreadable|0; list._capped=!!r.isolationCapped;
       const notes=(r.truncated?["This licence lists more projects than the picker reads; the list is cut short."]:[])
@@ -4453,7 +4455,7 @@ async function mgFillTargetProjects(){
   }
   const active=list.filter(p=>p&&p.uuid&&p.uuid!==MG.src.prj&&!p.archived&&!p.frozen)
     .sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
-  if(MG.tgt.prj && !active.some(p=>p.uuid===MG.tgt.prj)){ MG.tgt.prj=""; MG.tgt.title=""; MG.tgt.wf=null; MG.tgt.members=null; MG.tgt.migrated=null; MG.tgt.ready=false; }
+  if(MG.tgt.prj && !active.some(p=>p.uuid===MG.tgt.prj)){ MG.tgt.prj=""; MG.tgt.title=""; MG.tgt.wf=null; MG.tgt.members=null; MG.tgt.migrated=null; MG.tgt.ready=false; SEQ.tgt++; }
   const ec=prjEmptyCopy({unreadable:list._unread|0, capped:!!list._capped});
   sel.innerHTML='<option value="">'+esc(active.length?"Choose a target project":ec.label)+'</option>'+active.map(p=>'<option value="'+esc(p.uuid)+'"'
     +(p.uuid===MG.tgt.prj?" selected":"")+'>'+esc(p.title||p.uuid)+'</option>').join("");
@@ -4492,7 +4494,7 @@ async function mgReadMigrated(stale){
   if(!tag||!prj) return publish();
   const own=new RegExp("^"+tag.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"-(\\d+)$","i");
   for(let page=0; page<20; page++){
-    const r=await mgRead("list_issues",{projectUuid:prj, tags:[tag], include:["tags"], limit:MG_PAGE, page});
+    const r=await mgRead("list_issues",{projectUuid:prj, tags:[tag], include:["tags"], limit:MG_PAGE, page, sortField:"id", sortDirection:"asc"});   
     if(gone()) return false;
     const ents=mgEnts(r);
     ents.forEach(i=>{ const ids=(fv(i,"tags")||[]).map(t=>own.exec(String(t))).filter(Boolean).map(m=>m[1]);
@@ -4532,10 +4534,11 @@ function mgStatus(text){
   else if(last&&!MG.picked.size&&MG.searched){ k="ok"; h="<b>"+fmtN(last.items.filter(x=>x.st==="done").length)+" migrated to "+esc(last.tgtTitle)+".</b> The report has every issue."; }
   else if(!MG.tgt.prj) h="Choose a target project.";
   else if(MG.tgt.readErr){ k="warn"; h="The target project could not be read. Choose it again to retry."; }
-  else if(!MG.tgt.ready||!MG.tgt.wf||!MG.tgt.members||MG.tgt.migrated==null) h="Reading the target project…";
+  else if(!MG.tgt.ready||!MG.tgt.wf||!MG.tgt.members) h="Reading the target project…";
   else if(!MG.searched) h="Ready. Set the filters in step 1, then Find issues.";
   else if(!MG.picked.size) h="Nothing is selected. Tick the issues to migrate in step 1.";
   else if(!g.ready){ k="warn"; h="<b>"+fmtN(g.total)+" value"+(g.total===1?" needs":"s need")+" a home in the target.</b> Open Map fields."; }
+  else if(mgApproveWhy()){ k="warn"; h=esc(mgApproveWhy()); }   
   else h="Ready to migrate <b>"+fmtN(MG.picked.size)+" issue"+(MG.picked.size===1?"":"s")+"</b>. Open Review and run.";
   connMsg(k,h);
 }
@@ -4566,7 +4569,12 @@ function parseIds(s){
   return {ids:uniq(out), bad};
 }
 function localDay(d, end){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||""); if(!m) return null;
-  const t=end?new Date(+m[1],+m[2]-1,+m[3],23,59,59,999):new Date(+m[1],+m[2]-1,+m[3],0,0,0,0); return t.toISOString(); }
+  const t=end?new Date(+m[1],+m[2]-1,+m[3],23,59,59,999):new Date(+m[1],+m[2]-1,+m[3],0,0,0,0);
+  if(t.getFullYear()!==+m[1]||t.getMonth()!==+m[2]-1||t.getDate()!==+m[3]) return null;
+  return t.toISOString(); }
+function dateArg(id, end, label, errs){ const el=$id(id), v=val(id);
+  if(el&&el.validity&&el.validity.badInput){ errs.push(label+" is not a complete date."); return null; }
+  if(!v) return null; const t=localDay(v,end); if(!t) errs.push(label+" is not a date that exists."); return t; }
 function dayStart(d){ return localDay(d,false); }
 function dayEnd(d){ return localDay(d,true); }
 function buildIssueArgs(){
@@ -4582,10 +4590,10 @@ function buildIssueArgs(){
   const tg=splitList(val("fTags")); if(tg.length) a.tags=tg;
   const lv=splitList(val("fLevel")); if(lv.length) a.clashLevel=lv;
   const zn=splitList(val("fZone")); if(zn.length) a.clashZone=zn;
-  if(val("fCreFrom")) a.createdSince=dayStart(val("fCreFrom"));
-  if(val("fCreTo")) a.createdUntil=dayEnd(val("fCreTo"));
-  if(val("fUpdFrom")) a.updatedSince=dayStart(val("fUpdFrom"));
-  if(val("fDlTo")) a.deadlineBefore=dayEnd(val("fDlTo"));
+  const d1=dateArg("fCreFrom",false,"Created from",errs); if(d1) a.createdSince=d1;
+  const d2=dateArg("fCreTo",true,"Created to",errs); if(d2) a.createdUntil=d2;
+  const d3=dateArg("fUpdFrom",false,"Updated since",errs); if(d3) a.updatedSince=d3;
+  const d4=dateArg("fDlTo",true,"Deadline before",errs); if(d4) a.deadlineBefore=d4;
   if(val("fKind")) a.type=[+val("fKind")];
   if(a.createdSince&&a.createdUntil&&a.createdSince>a.createdUntil) errs.push("The created range ends before it starts.");
   return {args:a, errs};
@@ -4623,15 +4631,16 @@ async function findIssues(){
     if(stale()) return;
     const total=(c&&typeof c.count==="number")?c.count:null;
     MG.count=total;
-    const want=total==null?MG_READ_MAX:Math.min(total,MG_READ_MAX);
+    const want=MG_READ_MAX;
     for(let page=0; MG.issues.length<want; page++){
-      msg.textContent="Reading "+fmtN(MG.issues.length)+" of "+fmtN(want)+"…";
+      msg.textContent="Reading "+fmtN(MG.issues.length)+(total!=null?" of "+fmtN(Math.min(total,MG_READ_MAX)):"")+"…";
       const r=await mgRead("list_issues",Object.assign({},args,{include:MG_INCLUDE,limit:MG_PAGE,page,sortField:"id",sortDirection:"asc"}));
       if(stale()) return;
       const ents=mgEnts(r); ents.forEach(i=>{ if(MG.issues.length<want) MG.issues.push(i); });
       if(ents.length<MG_PAGE) break;
     }
-    MG.cut = total!=null ? MG.issues.length<total : MG.issues.length>=MG_READ_MAX;
+    if(total!=null&&total<MG.issues.length) MG.count=MG.issues.length;   
+    MG.cut = MG.issues.length>=MG_READ_MAX||(MG.count!=null&&MG.issues.length<MG.count);
     MG.summary=filterSummary(args);
     if(MG.tgt.prj&&(MG.tgt.migrated==null||(MG.tgt.ready&&!MG.tgt.migrated.ok))) await mgReadMigrated(stale);   
     if(stale()) return;
@@ -4923,10 +4932,19 @@ function mgSyncRun(){
   b.disabled=!ok||!!why||!!off;
   if(m){ m.className="mg-msg"; m.textContent=(off==="read-only"&&ok&&!why)?"":why; }
 }
-function mgShowApprove(){
+async function mgShowApprove(){
   if(mgWritesOff()){ mgSyncRun(); return; }
   if(mgJobActive()){ showModalMsg("A migration is already running","Finish, pause or stop it in the panel at the bottom-right first."); return; }
   if(mgApproveWhy()){ mgSyncRun(); return; }   
+  if(mgShowApprove.busy) return; mgShowApprove.busy=true;
+  const ab=$id("btnApprove"), rm=$id("runMsg"); if(ab) ab.disabled=true; if(rm){ rm.className="mg-msg"; rm.textContent="Checking the target for copies made since the search…"; }
+  let fresh=false; try{ fresh=await mgReadMigrated(()=>false); }catch(e){ mgReportFail(e,"Checking the target for existing copies",true); }
+  mgShowApprove.busy=false;
+  const un=fresh?mgUntickCopied():0;
+  mgRenderAllViews(); mgSyncControls();
+  if(!fresh){ if(rm){ rm.className="mg-msg err"; rm.textContent="The target could not be checked for existing copies, so nothing was staged. Try again."; } return; }
+  if(un){ tgtMsg("warn","<b>"+fmtN(un)+" issue"+(un===1?" was":"s were")+" copied to "+esc(MG.tgt.title)+" since the search</b>, so "+(un===1?"it was":"they were")+" unticked. Review and approve again."); if(rm){ rm.className="mg-msg"; rm.textContent=fmtN(un)+" issue"+(un===1?" was":"s were")+" already copied and unticked. Review again."; } return; }
+  if(mgApproveWhy()){ mgSyncRun(); return; }
   const {items}=buildItems(); if(!items.length) return;
   const mode=srcMode(), tag=srcTagVal();
   MG_PENDING={items, mode, tag, srcPrj:MG.src.prj, srcTitle:MG.src.title, srcId:MG.src.id, tgtPrj:MG.tgt.prj, tgtTitle:MG.tgt.title,
@@ -4967,7 +4985,8 @@ function mgWriteGate(bare, pfx){
   return t.jobId===JOB.id;
 }
 function mgWriteDispatch(bare, pfx){
-  return !!(JOB&&JOB_LOOP&&JOB.status==="running"&&!mgWritesOff()&&MG_WRITE_TOOLS[bare]&&pfx===JOB.conn&&pfx===currentPrefix());
+  return !!(JOB&&JOB_LOOP&&JOB.status==="running"&&!mgWritesOff()&&MG_WRITE_TOOLS[bare]&&pfx===JOB.conn&&pfx===currentPrefix()
+    &&mgOwnLease(JOB.conn));   
 }
 function mgGatedCall(tool, args, opt){
   const c=mgCore(), J=JOB;
@@ -5005,6 +5024,21 @@ function mgSyncRO(){
     if(typeof window!=="undefined"&&window.addEventListener) window.addEventListener("pageshow",mgReRO);
   }catch(e){}
 })();
+const MG_TAB=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+const MG_LEASE_MS=60000;
+let MG_BEAT=null, MG_LEASED="";
+function leaseKey(c){ return K("lease@")+(c||"default"); }
+function mgLeaseHolder(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return (l&&l.owner!==MG_TAB&&l.until>Date.now())?l:null; }catch(e){ return null; } }
+function mgPutLease(c){ try{ localStorage.setItem(leaseKey(c),JSON.stringify({owner:MG_TAB,until:Date.now()+MG_LEASE_MS})); return true; }catch(e){ return false; } }
+async function mgAcquireLease(c){
+  if(mgLeaseHolder(c)||!mgPutLease(c)) return false;
+  await new Promise(r=>setTimeout(r,60));   
+  try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return !!(l&&l.owner===MG_TAB); }catch(e){ return false; }
+}
+function mgOwnLease(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return !!(l&&l.owner===MG_TAB&&l.until>Date.now()); }catch(e){ return false; } }
+function mgRenewLease(c){ return mgOwnLease(c)&&mgPutLease(c); }
+function mgReleaseLease(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); if(l&&l.owner===MG_TAB) localStorage.removeItem(leaseKey(c)); }catch(e){} }
+const MG_HELD_NOTE="This run is open in another tab or window. Pause or close it there, then Resume here (a closed tab frees it within a minute).";
 function verifyWrite(r,chunk,commentOnly){const applied=[],already=[],failed=[];
   for(const u of chunk){const e=r&&r[u];
     if(Array.isArray(e)){
@@ -5027,19 +5061,6 @@ function createdOf(r){
 }
 function jobKeyFor(c){ return K("job@")+(c||"default"); }
 function jobKey(){ return jobKeyFor((JOB&&JOB.conn)||currentPrefix()); }
-const MG_TAB=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
-const MG_LEASE_MS=30000;
-let MG_BEAT=null;
-function leaseKey(c){ return K("lease@")+(c||"default"); }
-function mgLeaseHolder(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return (l&&l.owner!==MG_TAB&&l.until>Date.now())?l:null; }catch(e){ return null; } }
-function mgPutLease(c){ try{ localStorage.setItem(leaseKey(c),JSON.stringify({owner:MG_TAB,until:Date.now()+MG_LEASE_MS})); return true; }catch(e){ return false; } }
-async function mgAcquireLease(c){
-  if(mgLeaseHolder(c)||!mgPutLease(c)) return false;
-  await new Promise(r=>setTimeout(r,60));   
-  try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return !!(l&&l.owner===MG_TAB); }catch(e){ return false; }
-}
-function mgReleaseLease(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); if(l&&l.owner===MG_TAB) localStorage.removeItem(leaseKey(c)); }catch(e){} }
-const MG_HELD_NOTE="This run is open in another tab or window. Pause or close it there, then Resume here (a closed tab frees it within 30 seconds).";
 function mgStoredRun(conn){ let j=null; try{ const raw=localStorage.getItem(jobKeyFor(conn)); if(raw) j=JSON.parse(raw); }catch(e){}
   return (j&&Array.isArray(j.items)&&j.items.length)?j:null; }
 function mgJobActive(){ return !!(JOB_LOOP||(JOB&&(JOB.status==="running"||JOB.status==="paused"||JOB.status==="stopping"))); }   
@@ -5049,10 +5070,25 @@ const DONE_ST={done:1,failed:1,flagged:1};
 function jobTotals(){ const it=JOB.items; const c=s=>it.filter(x=>x.st===s).length;
   const done=it.filter(x=>DONE_ST[x.st]).length, ok=it.filter(x=>x.st==="done"&&!x.warn.length).length, warn=it.filter(x=>x.st==="done"&&x.warn.length).length;
   return {done, ok, warn, fail:c("failed"), flag:c("flagged"), unconf:c("unconfirmed")+c("sending"), nf:c("notfound"), rem:it.length-done, n:it.length}; }
-function persistJob(){ if(mgLeaseHolder((JOB&&JOB.conn)||currentPrefix())) return false;   
-  try{ if(JOB){ const k=jobKey(); persistJob._k=k; localStorage.setItem(k,JSON.stringify(Object.assign({},JOB,{items:JOB.items.map(stripItem)}))); }
-  else{ localStorage.removeItem(persistJob._k||jobKey()); persistJob._k=null; } return true; }catch(e){ return false; } }
+let MG_REV=0;   
+function mgRawRun(c){ try{ return JSON.parse(localStorage.getItem(jobKeyFor(c))||"null"); }catch(e){ return null; } }
+const MG_STALE_NOTE="This run was changed or closed in another tab or window. Resume loads its latest saved progress; nothing was written from here.";
+function persistJob(){
+  if(!JOB) return true;   
+  const pc=JOB.conn;
+  if(mgLeaseHolder(pc)) return false;   
+  if(JOB_LOOP&&MG_LEASED===pc&&!mgOwnLease(pc)) return false;   
+  const cur=mgRawRun(pc);
+  if(cur&&cur.id===JOB.id&&(cur.rev|0)!==MG_REV){ JOB.stale=true; JOB.note=MG_STALE_NOTE; return false; }
+  if(!cur&&MG_REV>0){ JOB.stale=true; JOB.note=MG_STALE_NOTE; return false; }
+  if(cur&&cur.id!==JOB.id&&Array.isArray(cur.items)&&cur.items.some(x=>!DONE_ST[x.st])){ JOB.stale=true; JOB.note=MG_STALE_NOTE; return false; }
+  try{ const next=MG_REV+1; JOB.rev=next;
+    localStorage.setItem(jobKeyFor(pc),JSON.stringify(Object.assign({},JOB,{items:JOB.items.map(stripItem)})));
+    MG_REV=next; return true; }catch(e){ JOB.rev=MG_REV; return false; } }
+function mgRemoveRun(conn,id,rev){ try{ if(mgLeaseHolder(conn)) return false; const cur=mgRawRun(conn);
+  if(cur&&cur.id===id&&(cur.rev|0)===(rev|0)){ localStorage.removeItem(jobKeyFor(conn)); return true; } return false; }catch(e){ return false; } }
 const MG_SAVE_FAIL="This browser could not save the run's progress, so nothing more was sent. Allow site data or free some storage, then Resume.";
+function saveFail(){ if(JOB&&JOB_LOOP&&!mgOwnLease(JOB.conn)){ JOB.held=true; return MG_HELD_NOTE; } return MG_SAVE_FAIL; }
 function stripItem(x){ const s=x.src||{}; return Object.assign({},x,{src:{uuid:s.uuid, id:fv(s,"id"), title:fv(s,"title"), prov:x.prov||""}}); }
 function mgExecute(){
   if(!MG_PENDING||mgWritesOff()) return;
@@ -5070,12 +5106,13 @@ function mgExecute(){
     migTag:P.migTag, mode:P.mode, tag:P.tag, summary:P.summary, reason, actor, ts, startedAt:Date.now(), startedIso:new Date(Date.now()-60000).toISOString(),
     status:"running", rate:null, items:P.items};
   J.items.forEach(it=>{ it.prov=provText(it.src,J); });
-  JOB=J;
+  JOB=J; MG_REV=0;
   if(!persistJob()){ JOB=null; if(msg) msg.textContent=mgLeaseHolder(P.conn)?MG_HELD_NOTE:MG_SAVE_FAIL.replace(", then Resume.",", then approve again."); return; }   
   MG_PENDING=null; closeConfirm();
   showDock(); focusDock(); renderReport(); runJob();
 }
-async function runJob(){
+async function runJob(opt){
+  opt=opt||{};
   if(!JOB||JOB_LOOP) return;
   if(!JOB.conn||JOB.conn!==currentPrefix()){ JOB.status="paused"; persistJob(); renderDock();
     showModalMsg("This migration belongs to another connection","It was approved on a different Revizto MCP connection. Switch back to that server to resume it. Writes never cross connections."); return; }
@@ -5083,12 +5120,17 @@ async function runJob(){
   JOB_LOOP=true; JOB.status="running"; renderDock(); const durs=[], conn=JOB.conn; let leased=false;
   try{
     leased=await mgAcquireLease(conn);
-    if(!leased){ JOB.held=true; JOB.status="paused"; renderDock(); return; }
-    JOB.held=false;
-    MG_BEAT=setInterval(()=>{ if(!mgLeaseHolder(conn)) mgPutLease(conn); },10000);
+    const halt=(note)=>{ JOB.note=note; JOB.status=JOB.status==="stopping"?"stopped":"paused"; renderDock(); renderReport(); };
+    if(!leased){ if(mgLeaseHolder(conn)){ JOB.held=true; halt(MG_HELD_NOTE); } else halt(MG_SAVE_FAIL); return; }   
+    JOB.held=false; JOB.note=""; JOB.stale=false; MG_LEASED=conn;
+    MG_BEAT=setInterval(()=>{ mgRenewLease(conn); },10000);   
     const saved=mgStoredRun(conn);
-    if(saved&&saved.id===JOB.id) JOB.items=saved.items;
-    else if(saved&&saved.items.some(x=>!DONE_ST[x.st])){ JOB.held=true; JOB.status="paused"; renderDock(); return; }   
+    if(saved&&saved.id===JOB.id){ JOB.items=saved.items; MG_REV=saved.rev|0; }
+    else { JOB.stale=true; halt(MG_STALE_NOTE); return; }
+    let moved=0;
+    if(opt.retry) JOB.items.forEach(x=>{ if(x.st==="failed"&&!x.nu){ x.st="pending"; x.err=""; moved++; } });   
+    if(opt.again) JOB.items.forEach(x=>{ if(x.st==="notfound"){ x.allowCreate=true; x.err=""; moved++; } });
+    if(moved&&!persistJob()){ const m=saveFail(); JOB.items.forEach(x=>{ if(!DONE_ST[x.st]&&!x.err) x.err=m; }); halt(JOB.note||m); return; }
     if(JOB.status==="paused"){ persistJob(); renderDock(); return; }
     if(JOB.status==="stopping"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); return; }
     for(const it of JOB.items){
@@ -5096,6 +5138,7 @@ async function runJob(){
       if(mgWritesOff()){ JOB.status="paused"; persistJob(); renderDock(); return; }
       if(JOB.status==="paused"){ renderDock(); return; }
       if(JOB.status==="stopping"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); return; }
+      if(!mgRenewLease(conn)){ JOB.held=true; JOB.status="paused"; renderDock(); return; }   
       const t0=Date.now();
       const res=await stepIssue(it);
       if(res==="halt"){ if(JOB.status==="running") JOB.status="paused"; else if(JOB.status==="stopping") JOB.status="stopped";   
@@ -5104,7 +5147,7 @@ async function runJob(){
       persistJob(); renderDock(); renderReport();
     }
     JOB.status="done"; persistJob(); mgAfterRun(JOB); renderDock(); renderReport();
-  }finally{ if(MG_BEAT){ clearInterval(MG_BEAT); MG_BEAT=null; } if(leased) mgReleaseLease(conn); JOB_LOOP=false; mgSyncControls(); try{ renderDock(); }catch(e){} }
+  }finally{ if(MG_BEAT){ clearInterval(MG_BEAT); MG_BEAT=null; } if(leased) mgReleaseLease(conn); MG_LEASED=""; JOB_LOOP=false; mgSyncControls(); try{ renderDock(); }catch(e){} }
 }
 function failKindOf(e){ let k=null; try{ k=classifyFailure(e); }catch(_){} return k; }
 function errText(e){ const k=failKindOf(e); return (k&&k.t?k.t+": ":"")+String((e&&(e.mcpMsg||e.message))||"no answer").slice(0,200); }
@@ -5123,7 +5166,7 @@ async function stepIssue(it){
   }
   if(it.st==="pending"){
     it.st="sending"; it.err=""; it.allowCreate=false;
-    if(!persistJob()){ it.st="pending"; it.err=MG_SAVE_FAIL; return "halt"; }   
+    if(!persistJob()){ it.st="pending"; it.err=saveFail(); return "halt"; }   
     let r=null;
     try{ r=await mgGatedCall("create_issue", Object.assign({projectUuid:J.tgtPrj}, it.create), {timeout:MG_WRITE_TIMEOUT}); }
     catch(e){
@@ -5153,7 +5196,7 @@ async function stepIssue(it){
     if(it.commentTried&&!it.commented){ it.commented=true; it.commentUnsure=true; }
     if(!it.commented){
       it.commentTried=true;
-      if(!persistJob()){ it.commentTried=false; it.err=MG_SAVE_FAIL; return "halt"; }   
+      if(!persistJob()){ it.commentTried=false; it.err=saveFail(); return "halt"; }   
       try{
         const r=await mgGatedCall("update_issues", {projectUuid:J.tgtPrj, issueUuids:[it.nu], comment:it.prov}, {timeout:MG_WRITE_TIMEOUT});
         if(refusedOutright(r,it.nu)){ it.commentTried=false; it.err="Revizto refused the provenance comment. Check and retry sends it again."; persistJob(); return; }
@@ -5186,7 +5229,11 @@ async function stepIssue(it){
   }
   if(it.st==="verified"){
     if(it.srcTried){ it.warn.push("Revizto did not confirm the source issue's comment and tag before the page closed; check the source issue has them once."); it.err=""; it.st="done"; persistJob(); return; }
-    const tags=uniq(it.srcTags.concat(J.tag?[J.tag]:[]));
+    let now=null;
+    try{ const g=await callOn(J.conn,"get_issue",{projectUuid:J.srcPrj, uuid:it.k, include:["tags"]}); now=fv(g,"tags"); }
+    catch(e){ it.err="Copied; the source issue could not be read before marking it ("+errText(e)+"). Check and retry reads it again."; return; }
+    if(!Array.isArray(now)){ it.err="Copied; Revizto's answer did not include the source issue's tags. Check and retry reads it again."; return; }
+    const tags=uniq(now.map(String).concat(J.tag?[J.tag]:[]));
     try{
       const r=await mgGatedCall("update_issues",{projectUuid:J.srcPrj, issueUuids:[it.k], tags},{timeout:MG_WRITE_TIMEOUT});
       if(verifyWrite(r,[it.k],false).failed.length){ it.err="Revizto refused the source issue's tag. Check and retry sends it again."; return; }
@@ -5195,7 +5242,7 @@ async function stepIssue(it){
       it.warn.push("The source issue's tag was sent, but Revizto did not confirm it ("+errText(e)+").");
     }
     it.srcTried=true;
-    if(!persistJob()){ it.srcTried=false; it.err=MG_SAVE_FAIL; return "halt"; }   
+    if(!persistJob()){ it.srcTried=false; it.err=saveFail(); return "halt"; }   
     try{
       const r=await mgGatedCall("update_issues",{projectUuid:J.srcPrj, issueUuids:[it.k], comment:srcMarkText(J,it)},{timeout:MG_WRITE_TIMEOUT});
       if(refusedOutright(r,it.k)){ it.srcTried=false; it.err="Revizto refused the source issue's comment. Check and retry sends it again."; persistJob(); return; }
@@ -5247,16 +5294,14 @@ function focusDock(){ setTimeout(()=>{ const b=document.querySelector("#jobDock 
 function toggleDockMin(){ const d=$id("jobDock"); if(d) d.classList.toggle("min"); }
 function pauseJob(){ if(JOB&&JOB.status==="running"){ JOB.status="paused"; persistJob(); renderDock(); } }
 function resumeJobNow(){ if(!JOB||JOB_LOOP) return; if(mgWritesOff()){ renderDock(); return; }
-  JOB.items.forEach(x=>{ if(x.st==="failed"&&!x.nu){ x.st="pending"; x.err=""; } });   
-  if(jobTotals().rem>0){ showDock(); runJob(); } }
+  if(jobTotals().rem>0||JOB.items.some(x=>x.st==="failed"&&!x.nu)){ showDock(); runJob({retry:true}); } }
 function createAgain(){
   if(!JOB||JOB_LOOP) return;
   const nf=JOB.items.filter(x=>x.st==="notfound"); if(!nf.length) return;
   const m=modalOpen('<div class="confirm-h">Create '+fmtN(nf.length)+' again?</div><div class="confirm-sum">Revizto did not show '+(nf.length===1?"this copy":"these copies")+' in '+esc(JOB.tgtTitle||"the target")+'. Each is looked for once more first. If a first copy arrives later, you will have two: check the target and delete the extra.</div><div class="confirm-actions"><button class="btn" type="button" id="caCancel">Cancel</button><button class="btn primary" type="button" id="caOk">Create again</button></div>');
   if(!m) return; $id("caCancel").onclick=closeConfirm;
   $id("caOk").onclick=()=>{ closeConfirm(); if(!JOB||JOB_LOOP) return;
-    JOB.items.forEach(x=>{ if(x.st==="notfound"){ x.allowCreate=true; x.err=""; } }); persistJob();
-    if(mgWritesOff()){ renderDock(); return; } showDock(); runJob(); };
+    if(mgWritesOff()){ renderDock(); return; } showDock(); runJob({again:true}); };   
 }
 function stopJob(){ if(!JOB) return; if(JOB.status==="running"||(JOB.status==="paused"&&JOB_LOOP)){ JOB.status="stopping"; renderDock(); } else if(JOB.status==="paused"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); } }
 function dismissJob(){
@@ -5267,13 +5312,13 @@ function dismissJob(){
   if(!m) return; $id("djCancel").onclick=closeConfirm;
   $id("djOk").onclick=()=>{ closeConfirm(); if(!JOB||JOB_LOOP) return; dropJob(); };
 }
-function dropJob(){ const keep=JOB; mgAfterRun(keep, true); JOB=null; persistJob(); JOB=null; MG_LAST=keep; const d=$id("jobDock"); if(d) d.hidden=true; mgSyncControls(); renderReport(); }
+function dropJob(){ const keep=JOB; mgAfterRun(keep, true); mgRemoveRun(keep.conn, keep.id, MG_REV); JOB=null; MG_REV=0; MG_LAST=keep;    const d=$id("jobDock"); if(d) d.hidden=true; mgSyncControls(); renderReport(); }
 let MG_LAST=null;
 function lastDone(){ return (JOB&&JOB.status==="done")?JOB:MG_LAST; }
 function mgAfterRun(J, all){
   try{
     if(J.srcPrj!==MG.src.prj||J.tgtPrj!==MG.tgt.prj) return;
-    const done=J.items.filter(x=>x.st==="done"||x.nu||(all&&!DONE_ST[x.st]));
+    const done=J.items.filter(x=>x.st==="done"||x.st==="flagged"||x.nu||(all&&!DONE_ST[x.st]));   
     done.forEach(x=>MG.picked.delete(x.k));
     if(MG.tgt.migrated) done.forEach(x=>MG.tgt.migrated.ids.add(String(x.sid)));
     renderResults(); mgAutoMap(); mgRenderAllViews();
@@ -5285,7 +5330,7 @@ function renderDock(){
   const head='<div class="jd-head"><span class="jd-ttl">'+esc(JOB.summary)+'</span><button class="jd-min" id="jdMin" type="button" aria-label="Minimise the job panel" title="Minimise">–</button></div>';
   const stat='<div class="jd-stat" role="status" aria-live="polite"><b>'+fmtN(t.ok+t.warn)+'</b> migrated'+(t.warn?' · '+fmtN(t.warn)+' with notes':'')+' of '+fmtN(t.n)+'</div>';
   const roNote=(mgWritesOff()&&JOB.status!=="done"?'<div class="jd-hint jd-warn">Read-only is on. Switch it off in the header, then Resume.</div>':'')
-    +(JOB.held&&JOB.status!=="running"?'<div class="jd-hint jd-warn" id="jdHeld">'+esc(MG_HELD_NOTE)+'</div>':'');
+    +((JOB.held||JOB.note)&&JOB.status!=="running"?'<div class="jd-hint jd-warn" id="jdHeld">'+esc(JOB.note||MG_HELD_NOTE)+'</div>':'');
   let body;
   if(JOB.status==="running"||JOB.status==="stopping"){
     const sub=JOB.status==="stopping"?"Finishing the current issue…":fmtN(t.rem)+" to go · "+etaBand(t.rem,JOB.rate||3.5)+" left";
@@ -5319,17 +5364,18 @@ function mgOfferResume(){
   if(!j||!j.conn||j.conn!==conn) return;
   if(JOB&&JOB.id===j.id) return;   
   const done=j.items.filter(x=>DONE_ST[x.st]).length, rem=j.items.length-done;
-  if(rem<=0){ MG_LAST=j; try{ localStorage.removeItem(key); }catch(e){} renderReport(); return; }
+  if(rem<=0){ MG_LAST=j; mgRemoveRun(conn, j.id, j.rev); renderReport(); return; }   
   PENDING_RESUME=j; const b=$id("resumeBanner"); if(!b) return;
-  b.innerHTML='<div class="rb-txt"><b>A migration was interrupted: '+esc(j.summary||"")+'.</b> '+fmtN(done)+' of '+fmtN(j.items.length)+' finished, '+fmtN(rem)+' remaining. Anything Revizto did not confirm is checked before it is re-sent.</div>'
+  const elsewhere=!!mgLeaseHolder(conn);
+  b.innerHTML='<div class="rb-txt"><b>'+(elsewhere?'A migration is running in another tab or window: ':'A migration was interrupted: ')+esc(j.summary||"")+'.</b> '+fmtN(done)+' of '+fmtN(j.items.length)+' finished, '+fmtN(rem)+' remaining. '+(elsewhere?'Continue here once it is paused or closed there.':'Anything Revizto did not confirm is checked before it is re-sent.')+'</div>'
     +'<div class="jd-actions" style="margin:0"><button class="jd-btn go" type="button" id="rbContinue">Continue</button><button class="jd-btn" type="button" id="rbDiscard">Discard</button></div>';
   b.hidden=false;
-  $id("rbContinue").onclick=()=>{ if(JOB_LOOP||mgJobActive()||!PENDING_RESUME||PENDING_RESUME.conn!==currentPrefix()) return; JOB=PENDING_RESUME; PENDING_RESUME=null; JOB.status="paused"; b.hidden=true; b.innerHTML=""; showDock(); renderReport(); mgSyncControls();
+  $id("rbContinue").onclick=()=>{ if(JOB_LOOP||mgJobActive()||!PENDING_RESUME||PENDING_RESUME.conn!==currentPrefix()) return; JOB=PENDING_RESUME; MG_REV=JOB.rev|0; PENDING_RESUME=null; JOB.status="paused"; b.hidden=true; b.innerHTML=""; showDock(); renderReport(); mgSyncControls();
     if(mgWritesOff()) renderDock(); else runJob(); };
   $id("rbDiscard").onclick=()=>{ const m=modalOpen('<div class="confirm-h">Discard tracking for this run?</div><div class="confirm-sum">The '+fmtN(done)+' issues already finished stay in Revizto. This only stops the remaining '+fmtN(rem)+' from being picked up here.</div><div class="confirm-actions"><button class="btn" type="button" id="dCancel">Cancel</button><button class="btn primary" type="button" id="dOk">Discard tracking</button></div>');
     if(!m) return; $id("dCancel").onclick=closeConfirm;
     $id("dOk").onclick=()=>{ if(mgLeaseHolder(conn)){ closeConfirm(); showModalMsg("This run is open elsewhere",MG_HELD_NOTE); return; }   
-      PENDING_RESUME=null; try{ localStorage.removeItem(key); }catch(e){} b.hidden=true; b.innerHTML=""; closeConfirm(); }; };
+      const pr=PENDING_RESUME; PENDING_RESUME=null; if(pr) mgRemoveRun(conn, pr.id, pr.rev); b.hidden=true; b.innerHTML=""; closeConfirm(); }; };
 }
 function reportJob(){ return JOB||MG_LAST||null; }
 function outcomeOf(it){

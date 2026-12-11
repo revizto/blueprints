@@ -7,9 +7,10 @@
 //   W4 a ticket is used once     W5 a run approved on another connection   W6 a paused run
 //   W7 an undeclared write       W8 a write outside the run's projects     W9 the run's source update (control)
 //   W10 a write waiting for the shared cooldown when the run is paused    W11 the same, when Read-only comes on
+//   W12 the run's lease taken by another tab (the page's real lease code, cut with the gate)
 // Then each bypass the review named is put back into a copy of the file and must turn at least one check red:
 // a gate that always opens, a ticket that is not consumed, no connection check, read-only ignored, the core's floor
-// skipped, a paused run still writing, the project check removed, no re-check at dispatch (review 2).
+// skipped, a paused run still writing, the project check removed, no re-check at dispatch (review 2), no lease check (review 6).
 // A check that cannot fail is not a check.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,7 +60,8 @@ async function probe(code) {
     function $id(){ return null; } function mgSyncRun(){} function renderDock(){} function persistJob(){}
     function pauseJob(){ if(JOB&&JOB.status==="running") JOB.status="paused"; }
     globalThis.__W={
-      job:(o)=>{ JOB=Object.assign({id:"j1",conn:${JSON.stringify(PFX)},srcPrj:"S",tgtPrj:"T",status:"running"},o||{}); JOB_LOOP=true; },
+      job:(o)=>{ JOB=Object.assign({id:"j1",conn:${JSON.stringify(PFX)},srcPrj:"S",tgtPrj:"T",status:"running"},o||{}); JOB_LOOP=true; mgPutLease(JOB.conn); },
+      steal:()=>{ localStorage.setItem(leaseKey(JOB.conn),JSON.stringify({owner:"another-tab",until:Date.now()+60000})); },
       noJob:()=>{ JOB=null; JOB_LOOP=false; },
       ro:(v)=>mgSetReadOnly(v),
       gated:(t,a)=>mgGatedCall(t,a,{timeout:2000}),
@@ -102,6 +104,8 @@ async function probe(code) {
   ok(r.refused && r.sent === 0 && !atEntry(r), 'W10 a create approved, then paused while it waits for the cooldown, never reaches Revizto');
   W.job(); W.cool(120); r = await tryCall(() => { const p = W.gated('create_issue', { projectUuid: 'T', title: 'x' }); W.ro(true); return p; });
   ok(r.refused && r.sent === 0 && !atEntry(r), 'W11 a create approved, then Read-only switched on while it waits, never reaches Revizto');
+  W.ro(false); W.job(); W.steal(); r = await tryCall(() => W.gated('create_issue', { projectUuid: 'T', title: 'x' }));
+  ok(r.refused && r.sent === 0, 'W12 a run whose lease another tab holds sends nothing');
   return out;
 }
 
@@ -114,6 +118,7 @@ const BYPASSES = [
   ['a paused run still writing', s => s.replace('if(!JOB||!JOB_LOOP||JOB.status!=="running") return false;', 'if(!JOB) return false;')],
   ['the project check removed', s => s.replace('if(!okPrj) return Promise.reject(', 'if(false) return Promise.reject(')],
   ['no re-check at dispatch', s => s.replace('writeDispatch: function (bare, pfx) {', 'writeDispatcX: function (bare, pfx) {')],
+  ['no lease check at dispatch', s => s.replace('&&mgOwnLease(JOB.conn));', '&&true);')],
 ];
 
 let fails = 0;
