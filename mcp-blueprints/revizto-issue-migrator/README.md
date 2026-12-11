@@ -165,11 +165,12 @@ run resume; it is not what prevents duplicates.
 
 **One person at a time per target.** Revizto cannot create an issue only if it is absent, so two people (or two
 browsers) starting the same migration at the same moment can both create a copy. The Issue Migrator cannot prevent
-that, but it finds it: when a run finishes or is stopped, when you press **Done**, when the page reopens a finished
-run, and whenever you press **Check for duplicates** (in the run panel) or **Check now** (on the Report), it counts the
+that, but it finds it: when a run finishes or is stopped, when you press **Done** or **Discard**, when the page reopens
+a finished run, and whenever you press **Check for duplicates** (in the run panel) or **Check now** (on the Report), it counts the
 copies of each issue in the target and flags any issue with more than one. A flagged issue is never counted as
-migrated. The run panel and the Report show when the run was last checked; a check that could not read the target
-says **Not checked for duplicates**, never "clean".
+migrated, and its flag clears once you delete the extra copies and check again. The run panel, the Report and its CSV
+show when the run was last checked; a check that could not read the target, or that is older than the run's last
+change, says **Not checked for duplicates**, never "clean".
 
 ## Your data
 
