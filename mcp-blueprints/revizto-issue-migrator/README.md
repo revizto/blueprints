@@ -129,7 +129,9 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 | "Created from is not a complete date" (or "not a date that exists") | A date field was half typed, or names a day that does not exist. Fix or clear it; the search never runs with a date it could not read. |
 | "Issue numbers not understood" | A number or range was not read: ranges are at most 500 wide, and numbers beyond 9,007,199,254,740,991 are refused. |
 | "This browser could not save the run's progress" | The run pauses before sending anything it could not record, so a reload can never send it twice. Allow site data for claude.ai or free some storage, then **Resume**. |
-| An issue's outcome is **Not found yet** | A create for it was sent before (in this run or an earlier one on this browser) and the target does not show the copy yet. It may still be on its way, so it is never created again on its own. **Check and retry** looks again. **Create again** becomes available a few minutes after the last attempt; it asks you to confirm and looks once more before sending. |
+| An issue's outcome is **Not found yet** | A create for it was sent before (in this run or an earlier one on this browser) and the target does not show the copy yet. It may still be on its way (a Revizto prompt can be approved late), so it is never created again on its own. **Check and retry** looks again. If the target has no copy, **Create again** asks you to confirm and looks once more before sending. |
+| "Revizto did not confirm the provenance comment" (or the source issue's comment) | The comment may still arrive. **Check and retry** reads the issue's comments; if it has no `Copy ref:` comment, **Send again** writes it, after you confirm. |
+| An issue's outcome is **Check by hand** with "copies of this issue are in the target" | Two runs created it at the same moment (another person, another browser), or a create arrived late. Keep one copy and delete the others in Revizto. **Check for duplicates** in the run panel looks again at any time. |
 | An issue's outcome is **Not finished** | Its copy exists, but a later step (status, type and watchers, the read-back, or the source issue's comment and tag) was refused, paused, read back incomplete or did not match. It is not counted as migrated, and its source is not marked. **Check and retry** in the run panel picks it up from that step; the provenance comment is never sent twice. |
 | The artifact was closed during a run | Reopen it on the same connection: it offers to resume the run where it stopped. A create that may have reached Revizto before the page closed is looked for by its tag first, never sent again blind, and a provenance comment or source-issue comment that was being sent is never sent again (the issue finishes with a note to check it). |
 | Some projects are listed as unreadable, or the picker says not every project could be checked | The Revizto MCP server's own format check refuses part of its data for those projects. Nothing is wrong with your account, licence or connector, and the projects that are listed read normally. **Re-check all** in the connections panel asks the server again. |
@@ -156,10 +158,15 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 
 The target project is the record. Before every create, the Issue Migrator looks in the target for the issue's own copy
 tag (`migrated-from-<source project id>-<source issue id>`): one copy is adopted, several are flagged for you, none is
-created. Each comment it writes ends with a `Copy ref:` line, and it reads the issue's comments before writing one, so
-a comment that already landed is never written again. Anything sent whose outcome Revizto did not confirm is looked
-for again before anything is re-sent, and is given a few minutes to arrive. Progress saved in your browser lets a run
-resume; it is not what prevents duplicates.
+created. Each comment it writes starts with a `Copy ref:` line, and it reads the issue's comments before writing one,
+so a comment that already landed is never written again. Anything Revizto did not confirm is never sent again on its
+own: it is looked for, and **Create again** or **Send again** is your decision. Progress saved in your browser lets a
+run resume; it is not what prevents duplicates.
+
+**One person at a time per target.** Revizto cannot create an issue only if it is absent, so two people (or two
+browsers) starting the same migration at the same moment can both create a copy. The Issue Migrator cannot prevent
+that, but it finds it: at the end of every run, and whenever you press **Check for duplicates**, it counts the copies
+of each issue in the target and flags any issue with more than one. A flagged issue is never counted as migrated.
 
 ## Your data
 

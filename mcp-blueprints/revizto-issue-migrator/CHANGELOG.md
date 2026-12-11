@@ -46,9 +46,13 @@
   within a minute. A duplicate check that outlives a change of source is dropped too.
 - **The target is the record.** Before every create the target is asked for the issue's own copy tag (one copy is
   adopted, several are flagged, none is created); each comment carries a `Copy ref:` line and is written only when
-  the issue's comments do not already show it. A create or comment whose outcome is unknown is given the host's call
-  lifetime to arrive before an empty read is believed, and creates sent from this browser are remembered per
-  connection and target across runs, Done and Discard. Adds the read tool `list_issue_comments`.
+  the issue's comments do not already show it. Anything whose outcome is unknown is never re-sent on its own:
+  **Create again** and **Send again** are the person's decision. Creates and comments sent from this browser are
+  remembered per connection and target across runs, Done and Discard. Adds the read tool `list_issue_comments`.
+- **One person at a time per target, and duplicates are found.** Revizto has no create-if-absent, so two runs at the
+  same moment can both create a copy. Every run ends with a count of each issue's copies in the target (and **Check
+  for duplicates** repeats it); an issue with more than one is flagged, never counted as migrated. The approval
+  dialog says so.
 - **Independent QA before release.** A tab sends and saves only while it holds the connection's lease, and never
   re-takes a lease it lost. Saved progress carries a revision: a tab saves only over the revision it last wrote or
   loaded, so a stale tab can neither overwrite newer progress nor remove another tab's run, and a run executes only
