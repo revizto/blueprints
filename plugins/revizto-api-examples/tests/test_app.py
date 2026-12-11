@@ -334,7 +334,7 @@ class PhotoMath(unittest.TestCase):
         with self.assertRaises(ApiError):
             photos.epsg_info(4979)   # a 3D geographic system: not usable as a map projection
 
-    def test_photo_position_matches_the_original_formula(self):
+    def test_photo_position_uses_revizto_x_y_z_in_feet(self):
         from core import photos
         if not photos.status()["ready"]:
             self.skipTest("Pillow and pyproj are not installed")
@@ -342,11 +342,12 @@ class PhotoMath(unittest.TestCase):
         pos, code = photos.position(info, None, (0, 0, 0), "meters", 1, "meters")
         self.assertEqual(code, 32631)
         t, c = pos["absoluteTargetPosition"], pos["absoluteCameraPosition"]
-        self.assertAlmostEqual(t["x"], -500000 * photos.FEET_PER_METER, places=2)
-        self.assertAlmostEqual(t["z"], 0, places=2)
-        self.assertAlmostEqual(t["y"], 10 * photos.FEET_PER_METER, places=6)
-        self.assertAlmostEqual(c["y"] - t["y"], photos.FEET_PER_METER, places=6)
-        self.assertEqual(pos["absoluteCameraForward"], {"x": 0, "y": -1, "z": 0})
+        self.assertAlmostEqual(t["x"], 500000 * photos.FEET_PER_METER, places=2)   # easting, no sign change
+        self.assertAlmostEqual(t["y"], 0, places=2)                                # northing
+        self.assertAlmostEqual(t["z"], 10 * photos.FEET_PER_METER, places=6)       # height is Z
+        self.assertAlmostEqual(c["z"] - t["z"], photos.FEET_PER_METER, places=6)   # the camera is above, along Z
+        self.assertEqual((c["x"], c["y"]), (t["x"], t["y"]))
+        self.assertEqual(pos["absoluteCameraForward"], {"x": 0, "y": 0, "z": -1})
 
 
 class Issues(unittest.TestCase):

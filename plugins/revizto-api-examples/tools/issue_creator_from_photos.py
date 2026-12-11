@@ -153,7 +153,7 @@ def api_create(req):
     placed = None
     if item["lat"] is not None:
         pos, placed = photos.position(item, code, adjust, adjust_units, camera, camera_units)
-        fields["positionPropertiesJson"] = pos
+        fields["positionPropertiesBcf"] = pos
         warnings.extend(position_warnings(item))
     issue_uuid = str(uuid.uuid4())
     call(conn, "POST", "/v5/issue/add", form={"project_id": str(project_id), "uuid": issue_uuid, "fields": json.dumps(fields)},
