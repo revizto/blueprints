@@ -6,9 +6,11 @@
 //   W1 read-only on              W2 no approved run (no ticket)       W3 an approved run: exactly one call
 //   W4 a ticket is used once     W5 a run approved on another connection   W6 a paused run
 //   W7 an undeclared write       W8 a write outside the run's projects     W9 the run's source update (control)
+//   W10 a write waiting for the shared cooldown when the run is paused    W11 the same, when Read-only comes on
 // Then each bypass the review named is put back into a copy of the file and must turn at least one check red:
 // a gate that always opens, a ticket that is not consumed, no connection check, read-only ignored, the core's floor
-// skipped, a paused run still writing, the project check removed. A check that cannot fail is not a check.
+// skipped, a paused run still writing, the project check removed, no re-check at dispatch (review 2).
+// A check that cannot fail is not a check.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -63,11 +65,15 @@ async function probe(code) {
       gated:(t,a)=>mgGatedCall(t,a,{timeout:2000}),
       direct:(t,a)=>CONN_CORE.callOn(${JSON.stringify(PFX)},t,a,{timeout:2000}),
       arm:(t)=>{ MG_TICKET={tool:t,conn:JOB.conn,jobId:JOB.id}; },
+      cool:(ms)=>{ _rlUntil=Date.now()+ms; },
+      pause:()=>{ JOB.status="paused"; },
       ded:()=>CONN_CORE.state().dedconn
     };`;
   vm.runInContext(code + '\n' + glue, sb, { filename: 'write-boundary.js' });
   const W = sb.__W, out = [];
-  const tryCall = async f => { const n = calls.length; let refused = false; try { await f(); } catch (e) { refused = true; } return { refused, sent: calls.length - n }; };
+  const tryCall = async f => { const n = calls.length; let refused = false, err = null; try { await f(); } catch (e) { refused = true; err = e; } return { refused, sent: calls.length - n, err }; };
+  /* the dispatch re-check (W10, W11) is a SECOND layer: W5 and W6 must be refused by the entry gate on its own */
+  const atEntry = r => !!(r.err && r.err.atDispatch !== true);
   const ok = (c, m) => out.push([!!c, m]);
   ok(W.ded() === PFX, 'setup: the stub connection is dedicated and consented');
   let r;
@@ -83,15 +89,19 @@ async function probe(code) {
   const a2 = await tryCall(() => W.direct('create_issue', { projectUuid: 'T', title: 'x' }));
   ok(a1.sent === 1 && a2.refused && a2.sent === 0, 'W4 one ticket, one write: the second use is refused');
   W.job({ conn: PFX2 }); r = await tryCall(() => W.gated('create_issue', { projectUuid: 'T', title: 'x' }));
-  ok(r.refused && r.sent === 0, 'W5 a run approved on another connection writes nothing on this one');
+  ok(r.refused && r.sent === 0 && atEntry(r), 'W5 a run approved on another connection writes nothing on this one (refused at the entry gate)');
   W.job({ status: 'paused' }); r = await tryCall(() => W.gated('create_issue', { projectUuid: 'T', title: 'x' }));
-  ok(r.refused && r.sent === 0, 'W6 a paused run writes nothing');
+  ok(r.refused && r.sent === 0 && atEntry(r), 'W6 a paused run writes nothing (refused at the entry gate)');
   W.job(); r = await tryCall(() => W.gated('delete_issue', { projectUuid: 'T' }));
   ok(r.refused && r.sent === 0, 'W7 an undeclared write is refused even inside an approved run');
   W.job(); r = await tryCall(() => W.gated('create_issue', { projectUuid: 'S', title: 'x' }));
   ok(r.refused && r.sent === 0, 'W8 a create outside the run\'s target is refused');
   W.job(); r = await tryCall(() => W.gated('update_issues', { projectUuid: 'S', issueUuids: ['u'] }));
   ok(!r.refused && r.sent === 1, 'W9 control: the run\'s update of its own source issue is sent once');
+  W.job(); W.cool(120); r = await tryCall(() => { const p = W.gated('create_issue', { projectUuid: 'T', title: 'x' }); W.pause(); return p; });
+  ok(r.refused && r.sent === 0 && !atEntry(r), 'W10 a create approved, then paused while it waits for the cooldown, never reaches Revizto');
+  W.job(); W.cool(120); r = await tryCall(() => { const p = W.gated('create_issue', { projectUuid: 'T', title: 'x' }); W.ro(true); return p; });
+  ok(r.refused && r.sent === 0 && !atEntry(r), 'W11 a create approved, then Read-only switched on while it waits, never reaches Revizto');
   return out;
 }
 
@@ -103,6 +113,7 @@ const BYPASSES = [
   ['the core\'s read-only floor skipped', s => s.replace('function readOnlyRefuses(tool, pfx) {', 'function readOnlyRefuses(tool, pfx) { return false;')],
   ['a paused run still writing', s => s.replace('if(!JOB||!JOB_LOOP||JOB.status!=="running") return false;', 'if(!JOB) return false;')],
   ['the project check removed', s => s.replace('if(!okPrj) return Promise.reject(', 'if(false) return Promise.reject(')],
+  ['no re-check at dispatch', s => s.replace('writeDispatch: function (bare, pfx) {', 'writeDispatcX: function (bare, pfx) {')],
 ];
 
 let fails = 0;

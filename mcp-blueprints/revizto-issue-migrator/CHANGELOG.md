@@ -21,6 +21,14 @@
   or read back wrong stays retryable; the provenance comment is never sent twice. Issues already copied to the target
   start unticked, whether the target is chosen before or after the search. A run can be paused, stopped and resumed
   on the same connection.
+- **Nothing is sent that was withdrawn, nothing is re-sent that may have landed.** Each write is checked again just
+  before it leaves, so a write waiting for Revizto's rate limit is not sent once the run is paused, stopped or
+  Read-only is switched on (conn-standard 1.2.4, `hooks.writeDispatch`). Only a refusal raised before a write leaves
+  counts as never sent; an unreadable answer is checked by tag first. A copy the target does not show is **Not found
+  yet** and is never re-created on its own: **Create again** asks first. A read-back without the copy's tags or
+  watchers is read again rather than counted. The provenance comment is marked as tried before it is sent, so a
+  reload never sends it twice. **Open the report** keeps the run and its checkpoint, and Stop during a step ends
+  stopped.
 - **Filters are never widened.** If a server refuses one of the search filters, the search stops and says so; it is
   never re-sent without the filter (conn-standard 1.2.3, `CONN_HOST.meaningArgs`).
 - **Every region, one connection per run.** Source and target are read and written through the same Revizto MCP
