@@ -1099,7 +1099,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </div>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-11.6", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-11.7", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -4385,9 +4385,9 @@ async function mgOnTargetProject(uuid){
   mgRenderAllViews(); mgSyncControls();
 }
 async function mgReadMigrated(stale){
-  const tag=mgMigTag(), prj=MG.tgt.prj, tseq=SEQ.tgt;
+  const tag=mgMigTag(), prj=MG.tgt.prj, tseq=SEQ.tgt, sseq=SEQ.src;
   const acc={ids:new Set(), titles:new Map(), n:0, cut:false, ok:false};   
-  const gone=()=>stale()||prj!==MG.tgt.prj||tseq!==SEQ.tgt;
+  const gone=()=>stale()||prj!==MG.tgt.prj||tseq!==SEQ.tgt||sseq!==SEQ.src||tag!==mgMigTag();
   const publish=()=>{ if(gone()) return false; MG.tgt.migrated=acc; return true; };
   if(!tag||!prj) return publish();
   const own=new RegExp("^"+tag.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"-(\\d+)$","i");
@@ -4927,6 +4927,19 @@ function createdOf(r){
 }
 function jobKeyFor(c){ return K("job@")+(c||"default"); }
 function jobKey(){ return jobKeyFor((JOB&&JOB.conn)||currentPrefix()); }
+const MG_TAB=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+const MG_LEASE_MS=30000;
+let MG_BEAT=null;
+function leaseKey(c){ return K("lease@")+(c||"default"); }
+function mgLeaseHolder(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return (l&&l.owner!==MG_TAB&&l.until>Date.now())?l:null; }catch(e){ return null; } }
+function mgPutLease(c){ try{ localStorage.setItem(leaseKey(c),JSON.stringify({owner:MG_TAB,until:Date.now()+MG_LEASE_MS})); return true; }catch(e){ return false; } }
+async function mgAcquireLease(c){
+  if(mgLeaseHolder(c)||!mgPutLease(c)) return false;
+  await new Promise(r=>setTimeout(r,60));   
+  try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); return !!(l&&l.owner===MG_TAB); }catch(e){ return false; }
+}
+function mgReleaseLease(c){ try{ const l=JSON.parse(localStorage.getItem(leaseKey(c))||"null"); if(l&&l.owner===MG_TAB) localStorage.removeItem(leaseKey(c)); }catch(e){} }
+const MG_HELD_NOTE="This run is open in another tab or window. Pause or close it there, then Resume here (a closed tab frees it within 30 seconds).";
 function mgStoredRun(conn){ let j=null; try{ const raw=localStorage.getItem(jobKeyFor(conn)); if(raw) j=JSON.parse(raw); }catch(e){}
   return (j&&Array.isArray(j.items)&&j.items.length)?j:null; }
 function mgJobActive(){ return !!(JOB_LOOP||(JOB&&(JOB.status==="running"||JOB.status==="paused"||JOB.status==="stopping"))); }   
@@ -4936,7 +4949,8 @@ const DONE_ST={done:1,failed:1,flagged:1};
 function jobTotals(){ const it=JOB.items; const c=s=>it.filter(x=>x.st===s).length;
   const done=it.filter(x=>DONE_ST[x.st]).length, ok=it.filter(x=>x.st==="done"&&!x.warn.length).length, warn=it.filter(x=>x.st==="done"&&x.warn.length).length;
   return {done, ok, warn, fail:c("failed"), flag:c("flagged"), unconf:c("unconfirmed")+c("sending"), nf:c("notfound"), rem:it.length-done, n:it.length}; }
-function persistJob(){ try{ if(JOB){ const k=jobKey(); persistJob._k=k; localStorage.setItem(k,JSON.stringify(Object.assign({},JOB,{items:JOB.items.map(stripItem)}))); }
+function persistJob(){ if(mgLeaseHolder((JOB&&JOB.conn)||currentPrefix())) return false;   
+  try{ if(JOB){ const k=jobKey(); persistJob._k=k; localStorage.setItem(k,JSON.stringify(Object.assign({},JOB,{items:JOB.items.map(stripItem)}))); }
   else{ localStorage.removeItem(persistJob._k||jobKey()); persistJob._k=null; } return true; }catch(e){ return false; } }
 const MG_SAVE_FAIL="This browser could not save the run's progress, so nothing more was sent. Allow site data or free some storage, then Resume.";
 function stripItem(x){ const s=x.src||{}; return Object.assign({},x,{src:{uuid:s.uuid, id:fv(s,"id"), title:fv(s,"title"), prov:x.prov||""}}); }
@@ -4957,7 +4971,7 @@ function mgExecute(){
     status:"running", rate:null, items:P.items};
   J.items.forEach(it=>{ it.prov=provText(it.src,J); });
   JOB=J;
-  if(!persistJob()){ JOB=null; if(msg) msg.textContent=MG_SAVE_FAIL.replace(", then Resume.",", then approve again."); return; }   
+  if(!persistJob()){ JOB=null; if(msg) msg.textContent=mgLeaseHolder(P.conn)?MG_HELD_NOTE:MG_SAVE_FAIL.replace(", then Resume.",", then approve again."); return; }   
   MG_PENDING=null; closeConfirm();
   showDock(); focusDock(); renderReport(); runJob();
 }
@@ -4966,8 +4980,17 @@ async function runJob(){
   if(!JOB.conn||JOB.conn!==currentPrefix()){ JOB.status="paused"; persistJob(); renderDock();
     showModalMsg("This migration belongs to another connection","It was approved on a different Revizto MCP connection. Switch back to that server to resume it. Writes never cross connections."); return; }
   if(!(JOB.actor&&String(JOB.actor).trim())||!(JOB.reason&&String(JOB.reason).trim())){ JOB.status="paused"; persistJob(); renderDock(); return; }
-  JOB_LOOP=true; JOB.status="running"; renderDock(); const durs=[];
+  JOB_LOOP=true; JOB.status="running"; renderDock(); const durs=[], conn=JOB.conn; let leased=false;
   try{
+    leased=await mgAcquireLease(conn);
+    if(!leased){ JOB.held=true; JOB.status="paused"; renderDock(); return; }
+    JOB.held=false;
+    MG_BEAT=setInterval(()=>{ if(!mgLeaseHolder(conn)) mgPutLease(conn); },10000);
+    const saved=mgStoredRun(conn);
+    if(saved&&saved.id===JOB.id) JOB.items=saved.items;
+    else if(saved&&saved.items.some(x=>!DONE_ST[x.st])){ JOB.held=true; JOB.status="paused"; renderDock(); return; }   
+    if(JOB.status==="paused"){ persistJob(); renderDock(); return; }
+    if(JOB.status==="stopping"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); return; }
     for(const it of JOB.items){
       if(DONE_ST[it.st]) continue;
       if(mgWritesOff()){ JOB.status="paused"; persistJob(); renderDock(); return; }
@@ -4981,7 +5004,7 @@ async function runJob(){
       persistJob(); renderDock(); renderReport();
     }
     JOB.status="done"; persistJob(); mgAfterRun(JOB); renderDock(); renderReport();
-  }finally{ JOB_LOOP=false; mgSyncControls(); try{ renderDock(); }catch(e){} }
+  }finally{ if(MG_BEAT){ clearInterval(MG_BEAT); MG_BEAT=null; } if(leased) mgReleaseLease(conn); JOB_LOOP=false; mgSyncControls(); try{ renderDock(); }catch(e){} }
 }
 function failKindOf(e){ let k=null; try{ k=classifyFailure(e); }catch(_){} return k; }
 function errText(e){ const k=failKindOf(e); return (k&&k.t?k.t+": ":"")+String((e&&(e.mcpMsg||e.message))||"no answer").slice(0,200); }
@@ -5161,7 +5184,8 @@ function renderDock(){
   const t=jobTotals(), pct=t.n?Math.round(100*t.done/t.n):0;
   const head='<div class="jd-head"><span class="jd-ttl">'+esc(JOB.summary)+'</span><button class="jd-min" id="jdMin" type="button" aria-label="Minimise the job panel" title="Minimise">–</button></div>';
   const stat='<div class="jd-stat" role="status" aria-live="polite"><b>'+fmtN(t.ok+t.warn)+'</b> migrated'+(t.warn?' · '+fmtN(t.warn)+' with notes':'')+' of '+fmtN(t.n)+'</div>';
-  const roNote=mgWritesOff()&&JOB.status!=="done"?'<div class="jd-hint jd-warn">Read-only is on. Switch it off in the header, then Resume.</div>':'';
+  const roNote=(mgWritesOff()&&JOB.status!=="done"?'<div class="jd-hint jd-warn">Read-only is on. Switch it off in the header, then Resume.</div>':'')
+    +(JOB.held&&JOB.status!=="running"?'<div class="jd-hint jd-warn" id="jdHeld">'+esc(MG_HELD_NOTE)+'</div>':'');
   let body;
   if(JOB.status==="running"||JOB.status==="stopping"){
     const sub=JOB.status==="stopping"?"Finishing the current issue…":fmtN(t.rem)+" to go · "+etaBand(t.rem,JOB.rate||3.5)+" left";
@@ -5204,7 +5228,8 @@ function mgOfferResume(){
     if(mgWritesOff()) renderDock(); else runJob(); };
   $id("rbDiscard").onclick=()=>{ const m=modalOpen('<div class="confirm-h">Discard tracking for this run?</div><div class="confirm-sum">The '+fmtN(done)+' issues already finished stay in Revizto. This only stops the remaining '+fmtN(rem)+' from being picked up here.</div><div class="confirm-actions"><button class="btn" type="button" id="dCancel">Cancel</button><button class="btn primary" type="button" id="dOk">Discard tracking</button></div>');
     if(!m) return; $id("dCancel").onclick=closeConfirm;
-    $id("dOk").onclick=()=>{ PENDING_RESUME=null; try{ localStorage.removeItem(key); }catch(e){} b.hidden=true; b.innerHTML=""; closeConfirm(); }; };
+    $id("dOk").onclick=()=>{ if(mgLeaseHolder(conn)){ closeConfirm(); showModalMsg("This run is open elsewhere",MG_HELD_NOTE); return; }   
+      PENDING_RESUME=null; try{ localStorage.removeItem(key); }catch(e){} b.hidden=true; b.innerHTML=""; closeConfirm(); }; };
 }
 function reportJob(){ return JOB||MG_LAST||null; }
 function outcomeOf(it){

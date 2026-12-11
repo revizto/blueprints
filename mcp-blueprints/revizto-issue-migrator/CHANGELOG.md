@@ -41,6 +41,9 @@
   target is still chosen when it finishes. Comments are sent in calls of their own and are sent again only when
   Revizto refused that call outright; an unclear answer leaves a note to check instead. Issue numbers past the safe
   integer range are refused.
+- **One tab at a time.** A run executes only in the tab that holds its connection's lease, starting from the progress
+  saved there; another tab says so and cannot rewrite or discard that run's checkpoint. A closed tab frees the lease
+  within 30 seconds. A duplicate check that outlives a change of source is dropped too.
 - **Filters are never widened.** If a server refuses one of the search filters, the search stops and says so; it is
   never re-sent without the filter (conn-standard 1.2.3, `CONN_HOST.meaningArgs`).
 - **Every region, one connection per run.** Source and target are read and written through the same Revizto MCP
