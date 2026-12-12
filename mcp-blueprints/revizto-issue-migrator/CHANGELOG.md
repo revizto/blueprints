@@ -51,8 +51,9 @@
   remembered per connection and target across runs, Done and Discard. Adds the read tool `list_issue_comments`.
 - **One person at a time per target, and duplicates are found.** Revizto has no create-if-absent, so two runs at the
   same moment can both create a copy. Every run ends with a count of each issue's copies in the target (and **Check
-  for duplicates** repeats it); an issue with more than one is flagged, never counted as migrated. The approval
-  dialog says so.
+  for duplicates** repeats it); an issue with more than one is flagged, never counted as migrated. A flag clears only
+  to what the target then holds: the run's own copy, another copy to read back and adopt, or none (**Not found yet**).
+  Stop during a check ends the run as stopped. The approval dialog says so.
 - **Independent QA before release.** A tab sends and saves only while it holds the connection's lease, and never
   re-takes a lease it lost. Saved progress carries a revision: a tab saves only over the revision it last wrote or
   loaded, so a stale tab can neither overwrite newer progress nor remove another tab's run, and a run executes only

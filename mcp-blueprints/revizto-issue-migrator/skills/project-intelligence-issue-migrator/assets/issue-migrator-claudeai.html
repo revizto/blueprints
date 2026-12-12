@@ -1176,7 +1176,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </script>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-12.4", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-12.5", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_issue_comments","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -4529,7 +4529,8 @@ function mgStatus(text){
   if(!MG.src.prj||!MG.src.wf) return;
   const last=lastDone(), g=mgGaps();
   let k="info", h;
-  if(mgJobActive()) h="Migrating to <b>"+esc(JOB.tgtTitle)+"</b>. Follow it in the panel at the bottom right.";
+  if(JOB&&JOB.sweeping&&!(JOB_LOOP&&JOB.status==="running")) h="Checking <b>"+esc(JOB.tgtTitle)+"</b> for duplicate copies…";   
+  else if(mgJobActive()) h="Migrating to <b>"+esc(JOB.tgtTitle)+"</b>. Follow it in the panel at the bottom right.";
   else if(MG.findErr){ k="warn"; h=MG.findErr; }   
   else if(last&&!MG.picked.size&&MG.searched){ k="ok"; h="<b>"+fmtN(last.items.filter(x=>x.st==="done").length)+" migrated to "+esc(last.tgtTitle)+".</b> The report has every issue."; }
   else if(!MG.tgt.prj) h="Choose a target project.";
@@ -4914,7 +4915,7 @@ function mgApproveWhy(){
   return !MG.searched?"Find issues in step 1." : MG.findErr?"Finding issues failed; run Find issues again." : !MG.tgt.prj?"Choose a target project."
     : MG.tgt.readErr?"The target project could not be read. Choose it again." : !MG.tgt.ready?"Reading the target project…"
     : !mg||!mg.ok?(mg&&mg.cut?"The target holds more copies from this source than the duplicate check reads, so approval is blocked.":"The duplicate check of the target is not complete.")
-    : !MG.picked.size?"Nothing is selected." : !g.ready?"Finish Map fields first." : mgJobActive()?"A migration is running."
+    : !MG.picked.size?"Nothing is selected." : !g.ready?"Finish Map fields first." : (JOB&&JOB.sweeping)?"Checking the target for duplicate copies…" : mgJobActive()?"A migration is running."
     : open?open : (srcMode()==="mark"&&!srcTagVal())?"Enter the tag for the source issues." : "";
 }
 function mgOpenRun(){
@@ -5010,7 +5011,10 @@ function mgSetReadOnly(on){
   }
   mgSyncRO(); return {ok:true};
 }
-function mgReRO(){ if(MG_RO) return; if(mgJobActive()) return; mgSetReadOnly(true); }   
+let MG_RERO=false;
+function mgReRO(){ if(MG_RO) return;
+  if(mgJobActive()){ if(MG_SWEEPING>0&&!(JOB&&(JOB.status==="running"||JOB.status==="paused"||JOB.status==="stopping"))) MG_RERO=true; return; }
+  MG_RERO=false; mgSetReadOnly(true); }   
 function mgSyncRO(){
   const t=$id("roToggle"), pill=$id("roPill");
   if(t) t.checked=MG_RO;
@@ -5151,7 +5155,8 @@ async function runJob(opt){
       const dt=(Date.now()-t0)/1000; if(dt>0&&dt<60){ durs.push(dt); JOB.rate=durs.slice(-8).reduce((a,b)=>a+b,0)/Math.min(8,durs.length); }
       persistJob(); renderDock(); renderReport();
     }
-    await sweepDuplicates(JOB);   
+    JOB.sweeping=true; MG_SWEEPING++; try{ mgSyncControls(); renderDock(); renderReport(); }catch(e){}   
+    try{ await sweepDuplicates(JOB); }finally{ JOB.sweeping=false; MG_SWEEPING=Math.max(0,MG_SWEEPING-1); }   
     JOB.status="done"; persistJob(); mgAfterRun(JOB); renderDock(); renderReport();
   }finally{ if(MG_BEAT){ clearInterval(MG_BEAT); MG_BEAT=null; } if(leased) mgReleaseLease(conn); MG_LEASED=""; JOB_LOOP=false; mgSyncControls(); try{ renderDock(); }catch(e){}
     if(JOB&&((JOB.status==="stopped"&&leased)||JOB.sweepWanted)) mgSweepNow(JOB);    }
@@ -5298,12 +5303,12 @@ async function lookupCopy(it){
     const ents=mgEnts(r), known=Array.isArray(r)||!!(r&&(Array.isArray(r.entities)||Array.isArray(r.data)||Array.isArray(r.items)));
     if(!known||ents.some(x=>!Array.isArray(fv(x,"tags")))){ it.err="Revizto's answer to the copy check could not be read in full; nothing was sent. Check and retry asks again."; return "pause"; }
     const total=(r&&typeof r.count==="number")?r.count:ents.length;
-    if(total>ents.length){ if(total>1){ it.st="flagged"; it.err=total+" issues in the target carry this issue's copy tag. Check them by hand; nothing was sent."; return "flag"; }
+    if(total>ents.length){ if(total>1){ it.st="flagged"; it.dups=total; it.err=total+" issues in the target carry this issue's copy tag. Check them by hand; nothing was sent."; return "flag"; }
       it.err="Revizto counted a copy it did not list; nothing was sent. Check and retry asks again."; return "pause"; }
     const mine=lc(it.idTag), owned=new Set(J.items.filter(x=>x!==it&&x.nu).map(x=>x.nu));
     const hits=ents.filter(x=>(fv(x,"tags")||[]).some(t=>lc(t)===mine)&&!owned.has(x.uuid));
     if(hits.length===1){ it.nu=hits[0].uuid; it.nid=(typeof hits[0].id==="number")?hits[0].id:null; it.st="created"; it.err=""; return "adopt"; }
-    if(hits.length>1){ it.st="flagged"; it.err=hits.length+" copies of this issue are in the target. Check them by hand; nothing was sent."; return "flag"; }
+    if(hits.length>1){ it.st="flagged"; it.dups=hits.length; it.err=hits.length+" copies of this issue are in the target. Check them by hand; nothing was sent."; return "flag"; }
     return "none";
   }catch(e){ it.err="Could not check the target for this issue's copy ("+errText(e)+"); nothing was sent."; return "pause"; }
 }
@@ -5393,7 +5398,7 @@ async function mgSweepNow(J){
   if(J===JOB&&JOB_LOOP){ J.sweepWanted=true; return; }
   const mine=(J===JOB);
   if(mine) JOB_LOOP=true;
-  J.sweeping=true; J.sweepWanted=false; MG_SWEEPING++; try{ renderDock(); }catch(e){} try{ renderReport(); }catch(e){}
+  J.sweeping=true; J.sweepWanted=false; MG_SWEEPING++; try{ mgSyncControls(); }catch(e){} try{ renderDock(); }catch(e){} try{ renderReport(); }catch(e){}
   try{
     await sweepDuplicates(J);
     if(J===JOB&&!persistJob()) J.sweepErr=(J.sweepErr?J.sweepErr+" ":"")+"The result could not be saved; Check for duplicates again before relying on it.";   
@@ -5401,7 +5406,8 @@ async function mgSweepNow(J){
     try{ if(J.srcPrj===MG.src.prj&&J.tgtPrj===MG.tgt.prj) J.items.forEach(x=>{ if(x.st==="flagged"&&x.dups){ if(MG.picked.delete(x.k)) un++; if(MG.tgt.migrated) MG.tgt.migrated.ids.add(String(x.sid)); } });
       if(un){ renderResults(); mgAutoMap(); mgRenderAllViews(); } }catch(e){}
   }finally{ J.sweeping=false; MG_SWEEPING=Math.max(0,MG_SWEEPING-1); if(mine) JOB_LOOP=false;
-    try{ mgSyncControls(); }catch(e){} try{ renderDock(); }catch(e){} try{ renderReport(); }catch(e){}
+    if(mine&&J.status==="stopping"){ J.status="stopped"; try{ persistJob(); }catch(e){} }   
+    if(MG_RERO&&!MG_SWEEPING){ try{ mgReRO(); }catch(e){} } try{ mgSyncControls(); }catch(e){} try{ renderDock(); }catch(e){} try{ renderReport(); }catch(e){}
     if(J.sweepWanted) mgSweepNow(J); }
 }
 async function sweepDuplicates(J){
@@ -5420,14 +5426,21 @@ async function sweepDuplicates(J){
   if(!complete) return fail("the target holds more copies than the check reads.");
   if(count!=null&&count>read) return fail("Revizto counted more copies than it listed.");
   J.sweepErr=""; J.sweptAt=started;
-  J.items.forEach(it=>{ const n=per[lc(it.idTag)]?per[lc(it.idTag)].size:0;
-    if(it.st==="flagged"&&it.dups&&n<=1){ it.st=it.preFlag||"done"; it.dups=0; it.err=""; return; }   
+  J.items.forEach(it=>{ const set=per[lc(it.idTag)], n=set?set.size:0;
+    if(it.st==="flagged"&&it.dups&&n<=1){ it.dups=0;
+      const one=n===1?[...set][0]:"";
+      if(one&&it.nu&&one===it.nu){ it.st=it.preFlag||"done"; it.err=""; }
+      else if(one){ it.st="unconfirmed"; it.nu=""; it.nid=null; it.link=""; it.err="One copy of this issue is left in the target. Check and retry reads it back before anything else is sent."; }
+      else { it.st="notfound"; it.nu=""; it.nid=null; it.link=""; it.err="No copy of this issue is left in the target. Create again makes one."; }
+      delete it.preFlag; return; }
     if(n>1&&it.dups) it.dups=n;
     if(n>1&&it.st!=="flagged"){ it.preFlag=it.st; it.st="flagged"; it.dups=n;
       it.err=n+" copies of this issue are in the target (two runs at once, or a create that arrived late). Keep one and delete the others by hand; this issue is not counted as migrated."; } });
   return true;
 }
-function stopJob(){ if(!JOB) return; if(JOB.status==="running"||(JOB.status==="paused"&&JOB_LOOP)){ JOB.status="stopping"; renderDock(); } else if(JOB.status==="paused"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); mgSweepNow(JOB); } }   
+function stopJob(){ if(!JOB) return;
+  if(JOB.sweeping&&JOB.status==="paused"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); return; }   
+  if(JOB.status==="running"||(JOB.status==="paused"&&JOB_LOOP)){ JOB.status="stopping"; renderDock(); } else if(JOB.status==="paused"){ JOB.status="stopped"; persistJob(); renderDock(); renderReport(); mgSweepNow(JOB); } }   
 function dismissJob(){
   if(!JOB||JOB_LOOP) return;
   const open=JOB.items.filter(x=>!DONE_ST[x.st]);
@@ -5546,7 +5559,7 @@ function csvCell(v){ const s=String(v==null?"":v); return /[",\n\r]/.test(s)?'"'
 function reportCsv(){
   const J=reportJob(); if(!J) return;
   const rows=[["Source project","Source #","Title","Target project","Target #","Target link","Outcome","Notes","Run by","Run at","Reason","Duplicate check"]];
-  const dc=J.sweepErr?"Not checked: "+J.sweepErr:J.sweptAt?"Checked "+new Date(J.sweptAt).toISOString():"Not checked";   
+  const dc=J.sweepErr?J.sweepErr:J.sweptAt?"Checked "+new Date(J.sweptAt).toISOString():"Not checked";   
   J.items.forEach(it=>rows.push([J.srcTitle,it.sid,itTitle(it),J.tgtTitle,it.nid!=null?it.nid:"",it.link||"",outcomeOf(it).t,[it.err].concat(it.warn).filter(Boolean).join(" "),J.actor,J.ts,J.reason,dc]));
   const name="issue-migration-"+String(J.ts).replace(/[^0-9]/g,"").slice(0,12)+".csv";
   if(download(name, rows.map(r=>r.map(csvCell).join(",")).join("\r\n")+"\r\n","text/csv")===false)
