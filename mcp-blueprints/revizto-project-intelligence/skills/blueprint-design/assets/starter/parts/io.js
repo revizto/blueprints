@@ -1,0 +1,1 @@
+function download(name,text,mime){ try{ const b=new Blob([text],{type:mime||"text/csv"}); const u=URL.createObjectURL(b); const a=document.createElement("a"); a.href=u; a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); },500); return true; }catch(e){ return false; } }

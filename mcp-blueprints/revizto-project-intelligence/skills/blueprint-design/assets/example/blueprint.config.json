@@ -1,0 +1,39 @@
+{
+  "title": "Issue Snapshot",
+  "organisation": "Acme Construction",
+  "subtitle": "Acme Digital Delivery",
+  "logo": "example-logo.svg",
+  "logoAlt": "Acme Construction",
+  "accent": "#0A5BD3",
+  "attribution": false,
+  "slug": "acme-issue-snapshot",
+  "version": "1.0.0",
+  "readLabel": "Read issues",
+  "readAgainLabel": "Re-read",
+  "readHint": "Count this project's issues by status and priority",
+  "setup": {
+    "title": "Count this project's issues",
+    "body": "Choose a server, licence and project, then press Read issues. Nothing is bundled or cached: every count is read live from your project. Read-only."
+  },
+  "tabs": [
+    {"id": "overview", "label": "Overview", "group": "Results"},
+    {"id": "breakdown", "label": "Breakdown", "group": "Results"},
+    {"id": "method", "label": "Method", "group": "Method"}
+  ],
+  "tour": [
+    {"tab": "overview", "target": null, "center": true, "title": "Welcome", "body": "Issue Snapshot counts a Revizto project's issues by status and priority, live. A short tour, or skip and explore."},
+    {"tab": "overview", "target": "header.top .badges", "title": "Where the figures come from", "body": "The badges say what you are looking at: nothing read yet, or a live read of your project. This page is read-only and never changes anything in Revizto."},
+    {"tab": "overview", "target": "#connCard", "title": "Your project, on every view", "body": "Licence and project stay at the top of every view, with what was read and when, and the one main action: Read issues."},
+    {"tab": "overview", "target": "#tab-overview", "targetEnd": "#tab-method", "title": "Views", "body": "Overview for the headline counts, Breakdown for open issues by priority with a CSV export, Method for how the figures are made. The views appear after the first read."},
+    {"tab": "overview", "target": "#btnTerms", "title": "Terms", "body": "The terms you accepted for this connection. Read them again any time from here."},
+    {"tab": "overview", "target": null, "center": true, "title": "That's the tour", "body": "Re-run it any time from Tour in the header."}
+  ],
+  "about": [
+    "Issue Snapshot counts a Revizto project's issues by status category and, for open issues, by priority. It reads live through the Revizto MCP Server and changes nothing.",
+    "Maintained by the Acme Digital Delivery team. Spot something wrong? Tell the team, with a screenshot of the view."
+  ],
+  "terms": {"version": "1.0", "file": "terms.md"},
+  "reads": "issue counts by status category and priority",
+  "tools": {"get_issue_stats": ["projectUuid", "groupBy", "statusCategory", "limit"]},
+  "app": {"js": "app.js", "css": "app.css", "views": "views.html"}
+}

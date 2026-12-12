@@ -1,0 +1,91 @@
+<body>
+<div class="wrap">
+
+<!-- Masthead: your mark and title on the left; About, Terms and Tour on the right; status badges below. -->
+<header class="top">
+  <div class="brandrow">
+    @@MASTHEAD_MARK@@
+    <div class="brandttl">
+      <h1>@@TITLE_HTML@@</h1>
+      @@BRANDCRED@@
+    </div>
+  </div>
+  <button class="prodlink prodmore" id="btnMore" type="button" aria-expanded="false" aria-controls="prodnav">More</button>
+  <nav class="prodnav" id="prodnav" aria-label="Product">
+    <button class="prodlink" id="btnAbout" type="button">About</button>
+    <button class="prodlink" id="btnTerms" type="button" aria-haspopup="dialog" aria-controls="tcsScrim">Terms</button>
+    <button class="prodlink tour-link" id="btnTour" type="button" aria-label="Take the guided tour" title="Replay the guided tour"><span class="tl-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></span>Tour</button>
+  </nav>
+  <div class="badges" role="group" aria-label="Status">
+    <span class="badge" id="bData"><span class="dot" aria-hidden="true"></span>Nothing read yet</span>
+    <span class="badge" title="This build declares read-only tools and cannot modify anything in Revizto"><span class="dot" data-tone="ok" aria-hidden="true"></span>Read-only</span>
+  </div>
+</header>
+
+<!-- View nav: grouped tabs; the connection pill sits outside the tablist. -->
+<nav class="tabrow" id="tabrow" aria-label="@@TITLE_ATTR@@ views">
+  <div class="tabs" id="tablist" role="tablist" aria-label="@@TITLE_ATTR@@ views">
+@@TABS@@
+  </div>
+  <span class="filtchip" id="filtChip" hidden></span>
+  <div class="cb-srv"><div class="srvpick"><label for="connBtn">MCP Server</label><button class="connbtn" id="connBtn" type="button" aria-haspopup="dialog"><span class="cdot" id="connDot" aria-hidden="true"></span><span class="cbtxt" id="connBtnTxt">Checking…</span><span class="cbcar" aria-hidden="true"></span></button><button class="prodlink cb-recheck" id="btnConnect" type="button">Re-check</button></div></div>
+</nav>
+
+<!-- Context bar: licence and project on every view, what was read and when, and the one main action. -->
+<section class="hero cb-ctx" id="connCard" aria-label="Project">
+  <div class="hero-main">
+    <div class="prjpick cb-lic" id="licWrap"><label for="selLic">Licence</label><select id="selLic" disabled><option value="">—</option></select></div>
+    <div class="prjpick cb-prj"><label for="selProj">Project</label><select id="selProj" disabled><option value="">—</option></select><span id="prjTrunc" class="note" hidden></span></div>
+    <div class="hmeta"><span class="ctxmeta" id="ctxFacts">Not read yet</span><span class="pacing" id="pacePill" aria-live="polite"></span></div>
+    <label id="prjArchLbl" class="chkrow" hidden><input type="checkbox" id="prjArchTgl"><span>Include archived</span></label>
+  </div>
+  <div class="hact">
+    <button class="btn primary" id="btnRead" type="button" disabled>@@READ_LABEL@@</button>
+  </div>
+  <div class="connmsg info" id="connMsg" role="status" aria-live="polite">Checking connectors…</div>
+  <div class="connmsg" id="connI" hidden></div>
+</section>
+
+<!-- Shown until the first read: says what to do next. Nothing is bundled, so the page is honest when empty. -->
+<section class="card cb-setup" id="emptyState" aria-labelledby="setupH">
+  <p class="eyebrow">Next</p>
+  <h2 id="setupH">@@SETUP_TITLE@@</h2>
+  <p>@@SETUP_BODY@@</p>
+</section>
+
+<div id="analytics" hidden>
+@@VIEWS@@
+</div>
+
+<footer class="footer">
+  @@FOOTER_MARK@@
+  <div class="pills"><span class="pill">build <b id="footBuild">—</b> · @@TITLE_TEXT@@ <b id="footVer">—</b></span><span class="pill">@@COPYRIGHT@@</span>@@ATTRIBUTION@@</div>
+</footer>
+</div>
+
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmCard" hidden><div class="modalcard" id="confirmCard"></div></div>
+
+<div class="tcs-scrim" id="tcsScrim" role="dialog" aria-modal="true" aria-labelledby="tcsTtl" hidden>
+  <div class="tcs-card" id="tcsCard">
+    <div class="tcs-head">
+      <h3 id="tcsTtl" style="font-size:var(--fs-4);font-weight:500;margin:0 0 4px">Terms and Conditions</h3>
+      <p class="tcs-note" id="tcsSumm" style="margin:0" hidden>Accept these Terms before @@TITLE_TEXT@@ contacts the Revizto MCP Server on the connection you have selected.</p>
+    </div>
+    <div class="tcs-body" id="tcsBody">
+      <div class="tcs-terms" id="tcsTerms">
+@@TERMS_HTML@@
+      </div>
+      <h4 class="tcs-notes">About @@TITLE_TEXT@@ — notes, not terms</h4>
+      <h4>What it reads</h4>
+      <p>@@TITLE_TEXT@@ reads from your Revizto environment through the Revizto MCP Server, using the connection you select: organisation accounts, licences, projects@@READS_TEXT@@.</p>
+      <h4>What it cannot do</h4>
+      <p>It declares <b>read-only</b> tools. It cannot create, modify or delete anything in Revizto. A file you export is written to your computer.</p>
+      <h4>Where your data goes</h4>
+      <p>Everything stays in this browser. What is read is held in memory for the current view only; your server, licence and project choices and your acceptance of these Terms on each connection (the full name you signed with, the time and your browser's user-agent string) are stored on this device (localStorage).</p>
+      <p id="tcsCfgNote"></p>
+      <h4>Acceptance is per connection</h4>
+      <p>Each Revizto MCP server is a separate connection to a separate environment. Accepting these terms covers the connection you have selected. Selecting a different server asks again, because it is a different environment and possibly a different organisation account.</p>
+    </div>
+    <div class="tcs-foot" id="tcsFoot"></div>
+  </div>
+</div>

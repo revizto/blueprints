@@ -32,6 +32,13 @@ jobs:
         run: python3 skills/aeco-explorer/scripts/build.py --config skills/aeco-explorer/assets/example.config.json --out "$RUNNER_TEMP/aeco-explorer.html" --full "$RUNNER_TEMP/aeco-explorer-full.html" --context "$RUNNER_TEMP/explorer-context.md"
       - name: the AECO Explorer's vendored controls.css is the repository's
         run: cmp skills/aeco-explorer/assets/template/controls.css ../../tools/claudeai/controls.css
+      - name: the Blueprint design skill builds its example page (approved parts checked byte for byte; every guard proves it can fail first)
+        run: python3 skills/blueprint-design/scripts/build_blueprint.py --config skills/blueprint-design/assets/example/blueprint.config.json --out-dir "$RUNNER_TEMP/blueprint-design" --allow-example
+      - name: the Blueprint design skill's vendored claude.ai parts are the repository's
+        run: |
+          cmp skills/blueprint-design/scripts/claudeai/controls.css ../../tools/claudeai/controls.css
+          cmp skills/blueprint-design/assets/starter/parts/controls.css ../../tools/claudeai/controls.css
+          for f in shim.html shim-blueprint.html dlblob.js; do cmp "skills/blueprint-design/scripts/claudeai/$f" "../../tools/claudeai/$f"; done
       - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
         run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-dashboard/assets/dashboard.html skills/project-intelligence-dashboard/assets/dashboard-claudeai.html
   matrix:
@@ -170,4 +177,28 @@ jobs:
       - name: the claude.ai port refuses what it cannot fully apply, and every claude.ai build is its output
         run: node ../../tools/claudeai/port.mjs --selftest && node ../../tools/claudeai/port.mjs --check
       - name: asset, public-safe, read-only, version and licence gates
+        run: node tools/verify.mjs
+  issue-migrator:
+    runs-on: ubuntu-26.04
+    defaults:
+      run:
+        working-directory: mcp-blueprints/revizto-issue-migrator
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }   # the gates never push; keep the token out of .git/config
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with: { node-version: '22' }
+      - name: manifest describes the asset beside it
+        run: node tools/build.mjs --check
+      - name: the gates can fail (each injected defect must go red)
+        run: node tools/verify.mjs --selftest
+      - name: the claude.ai port refuses what it cannot fully apply, and every claude.ai build is its output
+        run: node ../../tools/claudeai/port.mjs --selftest && node ../../tools/claudeai/port.mjs --check && node ../../tools/claudeai/shim.test.mjs
+      - name: the install skill takes any connector name as data, never as code
+        run: python3 ../../tools/claudeai/install-helper.test.py
+      - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
+        run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-issue-migrator/assets/issue-migrator.html skills/project-intelligence-issue-migrator/assets/issue-migrator-claudeai.html
+      - name: the write boundary, run from both shipped files against a stub bridge (every bypass must go red)
+        run: node tools/write-gate.test.mjs
+      - name: asset, public-safe, declared-tools (reads plus exactly two writes), version and licence gates
         run: node tools/verify.mjs
