@@ -558,6 +558,18 @@ class Run(unittest.TestCase):
         with self.assertRaises(ApiError):
             tool.api_create_row(self.req({"import": "nope", "row": 2}))
 
+    def test_a_second_copy_of_the_program_cannot_import(self):
+        p = self.preview([{"Issue Title": "a"}])
+        config._STATE["shared"] = True   # another copy holds the data-folder lock, so this one has no saved progress to check against
+        try:
+            with self.assertRaises(ApiError):
+                tool.api_run_start(self.req({"import": p["import"]}))
+            with self.assertRaises(ApiError):
+                tool.api_create_row(self.req({"import": p["import"], "row": 2}))
+        finally:
+            config._STATE.pop("shared", None)
+        self.assertEqual(self.sent, [])
+
     def test_only_one_import_runs_at_a_time(self):
         a, b = self.preview([{"Issue Title": "a"}]), self.preview([{"Issue Title": "b"}])
         tool.api_run_start(self.req({"import": a["import"]}))

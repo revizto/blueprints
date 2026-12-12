@@ -149,6 +149,8 @@ def _plan(req):
 
 @route("POST", BASE + "/run/start")
 def api_run_start(req):
+    if config._STATE.get("shared"):
+        raise ApiError("Another copy of the program is already using your saved data. Close the other copy and restart this one before importing CSV issues.")
     plan = _plan(req)
     if not SESSION["writes_allowed"]:
         raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header before creating issues.")
@@ -205,6 +207,8 @@ def _record(plan, row, state, number=None, issue_uuid=None, message=""):
 
 @route("POST", BASE + "/create-row")
 def api_create_row(req):
+    if config._STATE.get("shared"):
+        raise ApiError("Another copy of the program is already using your saved data. Close the other copy and restart this one before importing CSV issues.")
     plan = _plan(req)
     try:
         row = int(req.body.get("row"))
