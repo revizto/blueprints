@@ -20,6 +20,7 @@ os.environ.setdefault("REVIZTO_API_EXAMPLES_DATA", tempfile.mkdtemp(prefix="revi
 
 import tools  # noqa: E402
 from core import config, csv_issues as ci, csv_progress, issues, server  # noqa: E402
+config.SAVING_SUPPORTED = True   # saving is offered on Windows only; the tests exercise it on every system
 from core.revizto_api import ApiError, AuthRequired, region_ids  # noqa: E402
 from core.session import SESSION  # noqa: E402
 
@@ -445,6 +446,45 @@ class ErrorKinds(unittest.TestCase):
             SESSION["writes_allowed"] = writes
 
 
+class ReplyWithoutAResult(unittest.TestCase):
+    def test_a_write_reply_without_a_usable_result_is_unknown(self):
+        import io
+        old_open, old_token = revizto_api.urllib.request.urlopen, revizto_api.AUTH.access_token
+        writes = SESSION["writes_allowed"]
+        SESSION["writes_allowed"] = True
+        revizto_api.AUTH.access_token = lambda conn, bad=None: "t"
+        conn = config.Connection("x", region_ids()[0], "id", "secret")
+        try:
+            for body in (b'{"result": null}', b'{"result": "0"}', b'{"data": {}}', b'{"result": true}'):
+                class Reply(io.BytesIO):
+                    def __enter__(self): return self
+                    def __exit__(self, *a): return False
+                revizto_api.urllib.request.urlopen = lambda req, timeout=0, b=body: Reply(b)
+                with self.assertRaises(ApiError) as cm:
+                    revizto_api.call(conn, "POST", "/v5/issue/add", form={}, write=True)
+                self.assertTrue(cm.exception.unknown, body)
+        finally:
+            revizto_api.urllib.request.urlopen, revizto_api.AUTH.access_token = old_open, old_token
+            SESSION["writes_allowed"] = writes
+
+
+class OverlongRows(unittest.TestCase):
+    def raw(self, extra):
+        lines = csv_file("none", [{"Issue Title": "a"}]).decode("utf-8").rstrip("\r\n").split("\r\n")
+        lines[-1] += extra
+        return ("\r\n".join(lines) + "\r\n").encode("utf-8")
+
+    def test_a_value_pushed_past_the_last_column_is_refused(self):
+        with self.assertRaises(ApiError) as cm:
+            ci.build_plan(self.raw(",5"), PROJECT, "none", "feet", 3.0, LOOKUPS, None, NOW)
+        self.assertIn("more cells", str(cm.exception))
+        self.assertIn("quotes", str(cm.exception))
+
+    def test_blank_cells_at_the_end_are_harmless(self):
+        p = ci.build_plan(self.raw(",,"), PROJECT, "none", "feet", 3.0, LOOKUPS, None, NOW)
+        self.assertEqual(len(p["rows"]), 1)
+
+
 class Comments(unittest.TestCase):
     def test_one_request_carries_every_comment_and_file(self):
         seen = {}
@@ -557,6 +597,19 @@ class Run(unittest.TestCase):
         self.assertEqual(self.sent, [])
         with self.assertRaises(ApiError):
             tool.api_create_row(self.req({"import": "nope", "row": 2}))
+
+    def test_forgetting_waits_until_the_run_has_ended(self):
+        p = self.preview([{"Issue Title": "a"}])
+        tool.api_run_start(self.req({"import": p["import"]}))
+        with self.assertRaises(ApiError):
+            tool.api_forget(self.req({"import": p["import"]}))
+        tool.api_run_end(self.req({"import": p["import"]}))
+        tool.api_forget(self.req({"import": p["import"]}))
+
+    def test_the_progress_of_more_than_fifty_files_is_kept(self):
+        for i in range(60):
+            csv_progress.mark("fp%d" % i, "p", "o", 2, "created", "u%d" % i, i)
+        self.assertEqual(csv_progress.rows("fp0")[2]["state"], "created")   # kept for the full 90 days, however many files there are
 
     def test_a_second_copy_of_the_program_cannot_import(self):
         p = self.preview([{"Issue Title": "a"}])

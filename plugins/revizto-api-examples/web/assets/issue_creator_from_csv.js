@@ -145,11 +145,13 @@ function renderPreview() {
     if (prev.created) lines.push(plural(prev.created, 'row') + ' of this file ' + (prev.created === 1 ? 'was' : 'were') + ' already created in an earlier run and will be skipped.');
     if (prev.unknown) lines.push(plural(prev.unknown, 'row') + (prev.unknown === 1 ? ' has' : ' have') + ' an unknown outcome from an earlier run (the program stopped before Revizto answered). They are skipped: look for them in Revizto before adding them again.');
     n.append(mk('span', '', lines.join(' ')));
-    const b = mk('button', 'ap-btn alt', 'Forget saved progress'); b.type = 'button'; b.disabled = S.running;
+    const b = mk('button', 'ap-btn alt', 'Forget saved progress'); b.type = 'button'; b.disabled = S.running || S.forgetting;
     b.addEventListener('click', async () => {
+      if (S.forgetting || S.running) return;
       const gen = previewGen;   /* an answer for a plan that is no longer the one on screen is thrown away */
+      S.forgetting = true; renderAll();   /* Create stays off until the answer is in, so a run cannot start on the old list of rows */
       try { const r = await RV.api(BASE + '/forget', {import: d.import}); if (gen === previewGen && S.plan === d) S.plan = Object.assign(S.plan, r); } catch (e) { if (gen === previewGen && S.plan === d) S.error = e.message; }
-      renderAll();
+      S.forgetting = false; renderAll();
     });
     n.append(b);
   }
@@ -208,7 +210,7 @@ function renderMsg() {
 }
 function renderGo() {
   const n = todoRows().length, go = $('#btn_go');
-  go.disabled = S.running || !n || !S.project || !signedIn() || !canCreate();
+  go.disabled = S.running || S.forgetting || !n || !S.project || !signedIn() || !canCreate();
   go.textContent = S.running ? 'Creating…' : n ? 'Create ' + plural(n, 'issue') : 'Create issues';
   $('#btn_stop').hidden = !S.running;
   go.title = !go.disabled ? '' : S.running ? 'Creating the issues…' : !canCreate() ? 'Read-only is on. Untick Read-only in the page header to create issues.' : !signedIn() ? 'Sign in to the Revizto account first.'
@@ -228,6 +230,7 @@ const fmtTime = (s) => (s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.round((s
 async function go() {
   const proj = curProject(), plan = S.plan;
   if (!plan || !proj) return;
+  if (S.forgetting) return;
   const todo = todoRows(); if (!todo.length) return;
   const files = plan.files.length;
   if (!window.confirm('Create ' + plural(todo.length, 'issue') + ' (' + 'issue origin ' + ({none: 'None', '2d': '2D', '3d': '3D'}[S.origin]) + ') in the project "' + proj.title + '"?' + (files ? '\n\n' + plural(files, 'file') + ' from your computer will be uploaded to Revizto.' : '') + '\n\nThese are real issues in Revizto. This cannot be undone from here. Keep this page open until it finishes: closing it stops the run.')) return;

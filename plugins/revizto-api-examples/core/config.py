@@ -45,7 +45,7 @@ def _standard_dir():
 
 USER_DATA = _standard_dir()
 SETTINGS_FILE = USER_DATA / "settings.json"
-SAVING_SUPPORTED = os.name == "nt" or bool(_ENV)   # saving client data is offered on Windows only (and in tests)
+SAVING_SUPPORTED = os.name == "nt"   # saving client data is offered on Windows only, where the Client Secret can be encrypted (tests switch it on explicitly)
 CLIENT_MODES = ("standard", "custom", "none")
 UNITS = ("meters", "feet")
 SEPARATORS = ("comma", "semicolon", "tab")
@@ -472,7 +472,7 @@ def _clean(region, client_id, client_secret, region_ids):
 def load_connections():
     with _LOCK:
         data = client_read("connections.json", {"connections": []})
-        out, locked, plain = [], 0, False
+        out, locked, plain, locked_rows = [], 0, False, []
         for c in (data.get("connections") if isinstance(data, dict) else None) or []:
             if isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id"):   # an older "name" field is ignored
                 secret = str(c.get("client_secret") or "")
@@ -481,12 +481,14 @@ def load_connections():
                         secret = unprotect_secret(str(c["client_secret_protected"]))
                     except (OSError, ValueError):   # saved by another Windows user or on another computer: it cannot be opened here
                         locked += 1
+                        locked_rows.append(copy.deepcopy(c))   # kept as it is, so saving or moving the other accounts does not delete it
                         continue
                 elif secret:
                     plain = True
                 out.append(Connection(str(c["id"]), str(c["region"]), str(c["client_id"]), secret,
                                       [str(a) for a in c["accounts"]] if isinstance(c.get("accounts"), list) else []))
         _STATE["locked"] = locked
+        _STATE["locked_rows"] = locked_rows
         if plain and client_dir() is not None and os.name == "nt":   # a plaintext secret in a saved file (for example from an older version): encrypt it now
             try:
                 for c in data["connections"]:
@@ -510,6 +512,7 @@ def _connection_rows(conns, encrypt):
         if encrypt:   # only the Client Secret is encrypted; the rest stays readable so a person can see what is saved
             d["client_secret_protected"] = protect_secret(d.pop("client_secret"))
         rows.append(d)
+    rows.extend(copy.deepcopy(_STATE.get("locked_rows") or []))   # accounts saved by another Windows user or computer stay in the file untouched
     return rows
 
 

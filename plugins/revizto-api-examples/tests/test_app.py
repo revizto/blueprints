@@ -23,6 +23,7 @@ os.environ["REVIZTO_API_EXAMPLES_DATA"] = DATA   # before the program is importe
 
 import tools  # noqa: E402
 from core import config, issues, server, terms  # noqa: E402
+config.SAVING_SUPPORTED = True   # saving is offered on Windows only; the tests exercise it on every system
 from core.revizto_api import ApiError, AuthRequired, encode_multipart, region_ids, region_name  # noqa: E402
 from core.session import SESSION  # noqa: E402
 from tools import object_data_checker  # noqa: E402

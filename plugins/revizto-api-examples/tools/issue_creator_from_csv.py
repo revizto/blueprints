@@ -310,7 +310,10 @@ def api_report(req):
 @route("POST", BASE + "/forget")
 def api_forget(req):
     plan = _plan(req)
-    csv_progress.forget(plan["fp"])
+    with _LOCK:
+        if RUN["id"] == plan["id"] or plan["busy"]:
+            raise ApiError("An import of this file is running. Forget the saved progress after it ends.")
+        csv_progress.forget(plan["fp"])
     for e in plan["plan"]["rows"]:
         e.pop("previous", None)
         e.pop("prev", None)

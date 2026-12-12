@@ -680,6 +680,8 @@ def build_plan(raw, project, origin, unit, camera_ft, lookups, folder, now=None)
     rows, skipped, titled = [], 0, 0
     for i, r in enumerate(body):
         n = i + 2   # the row number in Excel: the header is row 1
+        if len(r) > len(header) and any(x.strip() for x in r[len(header):]):   # blank cells at the end are harmless; a value pushed past the last column is not
+            raise ApiError("Row %d has more cells than the header. A value that contains the separator (for example a decimal comma) must be put in quotes." % n)
         cells = {c: (unprotect(r[j]) if j < len(r) else "") for c, j in names.items()}
         if not any(cells.get(c, "").strip() for c in fill_cols):
             skipped += 1

@@ -265,8 +265,8 @@ def call(conn, method, path, params=None, body=None, form=None, files=None, ok=(
                 raise ApiError("Could not reach Revizto (%s)." % e)
             time.sleep(1 + attempt)
             continue
-        if "result" not in payload:   # a reply with no result tells nothing about whether the change was made
-            raise ApiError("Revizto returned an incomplete response for %s.%s" % (path, " The change may or may not have been made, so check Revizto before trying again." if write else ""), unknown=bool(write))
+        if type(payload.get("result")) is not int:   # a reply with no usable result tells nothing about whether the change was made
+            raise ApiError("Revizto returned an invalid or incomplete response for %s.%s" % (path, " The change may or may not have been made, so check Revizto before trying again." if write else ""), unknown=bool(write))
         code = payload.get("result")
         if code in EXPIRED and not renewed:
             bad, renewed = token, True

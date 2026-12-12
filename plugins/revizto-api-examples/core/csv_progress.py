@@ -12,7 +12,6 @@ from . import config
 
 NAME = "csv-issue-runs.json"
 KEEP_DAYS = 90
-KEEP_FILES = 50
 _LOCK = config._LOCK   # the storage lock: a journal update (read, change, write) must not interleave with a change of storage location
 
 
@@ -40,8 +39,6 @@ def _load():
 def _save(data):
     cutoff = time.time() - KEEP_DAYS * 86400
     files = {k: v for k, v in data["files"].items() if isinstance(v, dict) and v.get("updated", 0) >= cutoff}
-    if len(files) > KEEP_FILES:
-        files = dict(sorted(files.items(), key=lambda kv: kv[1].get("updated", 0), reverse=True)[:KEEP_FILES])
     data["files"] = files
     config.client_write(NAME, data)   # in memory only when the user chose not to save client data
 

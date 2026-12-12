@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("REVIZTO_API_EXAMPLES_DATA", tempfile.mkdtemp(prefix="revizto-api-examples-test-"))
 
 from core import config  # noqa: E402
+config.SAVING_SUPPORTED = True   # saving is offered on Windows only; the tests exercise it on every system
 from core.revizto_api import region_ids  # noqa: E402
 
 SECRET = "super-secret-value-123"
@@ -58,6 +59,22 @@ class ClientData(unittest.TestCase):
             {"id": "x", "region": region_ids()[0], "client_id": "c", "client_secret_protected": "AAAA", "accounts": []}]})
         self.assertEqual(config.load_connections(), [])
         self.assertEqual(config.client_data_status()["locked"], 1)
+
+    @unittest.skipUnless(os.name == "nt", "DPAPI is Windows only")
+    def test_locked_accounts_survive_saving_and_moving_the_others(self):
+        config.set_client_data("standard")
+        locked = {"id": "x", "region": region_ids()[0], "client_id": "c", "client_secret_protected": "AAAA", "accounts": []}
+        config.client_write("connections.json", {"version": 3, "connections": [locked]})
+        self.add()   # saving another account must not delete the one that cannot be opened here
+        raw = config.client_read("connections.json")["connections"]
+        self.assertIn(locked, raw)
+        self.assertEqual(len(raw), 2)
+        config.set_client_data("custom", str(self.custom / "mine"))   # nor must moving
+        self.assertIn(locked, config.client_read("connections.json")["connections"])
+
+    def test_saving_is_offered_on_windows_only(self):
+        src = (Path(config.__file__)).read_text(encoding="utf-8")
+        self.assertIn('SAVING_SUPPORTED = os.name == "nt"', src)   # the data-folder override must not switch saving on elsewhere
 
     def test_preferences_and_terms_stay_in_the_standard_folder_and_the_folder_default_is_client_data(self):
         config.save_settings(8765, True, csv_folder="C:\\Files")
