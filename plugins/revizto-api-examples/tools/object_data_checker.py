@@ -29,8 +29,7 @@ LINK_MAX = issues.LINK_MAX  # most objects one new Revizto issue will be linked 
 MAX_PROJECTS = 10           # projects checked together
 
 
-def SESSION_FILE():
-    return config.USER_DATA / "object-data-checker-last-session.json"
+SESSION_FILE = "object-data-checker-last-session.json"   # client data: see core/config.py
 
 
 PROGRESS_LOCK = threading.Lock()
@@ -348,10 +347,10 @@ def clean_session_projects(raw):
 
 @route("GET", "/api/object-data-checker/session")
 def api_session_get(req):
-    return {"projects": clean_session_projects(config._read_json(SESSION_FILE(), {}).get("projects"))}
+    return {"projects": clean_session_projects((config.client_read(SESSION_FILE, {}) or {}).get("projects"))}
 
 
 @route("POST", "/api/object-data-checker/session")
 def api_session_set(req):
-    config.write_json(SESSION_FILE(), {"projects": clean_session_projects(req.body.get("projects"))})
+    config.client_write(SESSION_FILE, {"projects": clean_session_projects(req.body.get("projects"))})
     return {"ok": True}

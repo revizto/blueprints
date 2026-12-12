@@ -66,13 +66,50 @@ def api_connection_test(req):
     return hierarchy.learn(config.get_connection(str(req.body.get("id", ""))))
 
 
+def _settings_out(s):
+    return {"port": s["port"], "openBrowser": s["open_browser"], "unit": s["unit"], "separator": s["separator"], "cameraHeight": s["camera_height"],
+            "csvFolder": s["csv_folder"], "photoEpsg": s["photo_epsg"], "dataFolder": str(config.USER_DATA), "clientData": config.client_data_status()}
+
+
 @route("GET", "/api/settings")
 def api_settings(req):
-    s = config.load_settings()
-    return {"port": s["port"], "openBrowser": s["open_browser"], "dataFolder": str(config.USER_DATA)}
+    return _settings_out(config.load_settings())
 
 
 @route("POST", "/api/settings")
 def api_settings_save(req):
-    s = config.save_settings(req.body.get("port"), req.body.get("openBrowser"))
-    return {"port": s["port"], "openBrowser": s["open_browser"], "dataFolder": str(config.USER_DATA)}
+    s = config.save_settings(req.body.get("port"), req.body.get("openBrowser"), req.body.get("unit"), req.body.get("separator"),
+                             req.body.get("cameraHeight"), req.body.get("csvFolder"), req.body.get("photoEpsg"))
+    return _settings_out(s)
+
+
+@route("GET", "/api/client-data")
+def api_client_data(req):
+    return config.client_data_status()
+
+
+@route("POST", "/api/client-data")
+def api_client_data_set(req):
+    """Choose where accounts and project data are saved (standard / custom / none) and move what exists."""
+    from tools import issue_creator_from_csv   # a row that is being sent must not be left without its record in the new location
+    warnings = issue_creator_from_csv.run_if_idle(lambda: config.set_client_data(str(req.body.get("mode", "")), req.body.get("path", "")))
+    out = config.client_data_status()
+    out["warnings"] = warnings
+    return out
+
+
+@route("POST", "/api/client-data/forget")
+def api_client_data_forget(req):
+    """Delete every saved account and every other piece of saved client data, and sign everything out."""
+    from tools import issue_creator_from_csv   # an import in progress must not lose its record of the row being sent
+
+    def forget():
+        try:
+            for c in config.load_connections():
+                AUTH.sign_out(c.id)
+        except config.ConfigError:
+            pass
+        config.forget_client_data()
+
+    issue_creator_from_csv.run_if_idle(forget)
+    return config.client_data_status()

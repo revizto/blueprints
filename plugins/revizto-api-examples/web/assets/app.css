@@ -164,3 +164,11 @@ select option.rv-opt-sep{color:var(--teal-mid)}
 .ap-drop-ic{width:44px;height:44px;color:var(--teal-mid)}
 .ap-drop b{font-weight:500;font-size:16px;color:var(--conc)}
 .ap-drop span{font-size:13px;color:var(--conc-mid);max-width:70ch}
+
+.cd-body{padding-top:14px;padding-bottom:6px}
+.cd-body p{margin:0 0 12px;line-height:1.5}
+.cd-body ul{margin:0 0 14px;padding-left:22px}
+.cd-body li{margin:0 0 6px;line-height:1.45}
+.cd-body h3{margin:18px 0 10px}
+.cd-opt{margin:0 0 14px}
+.cd-folder{margin:4px 0 14px}

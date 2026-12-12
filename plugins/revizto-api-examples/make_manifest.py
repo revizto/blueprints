@@ -1,6 +1,6 @@
 """Maintainers: rewrite MANIFEST.json after changing any file here (python make_manifest.py), then run check_bundle.py.
 
-Lists every file in this folder except MANIFEST.json itself, user-data/ and caches. Keep .gitignore in step with that.
+Lists every file in this folder except MANIFEST.json itself, user-data/ (left by version 0.1.0, may hold plaintext secrets), dist/ and caches. Keep .gitignore in step with that.
 """
 import sys
 sys.dont_write_bytecode = True
@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SKIP_DIRS = {"__pycache__", "user-data", ".venv", ".git"}
+SKIP_DIRS = {"__pycache__", "user-data", "dist", ".venv", ".git"}
 
 
 def main():

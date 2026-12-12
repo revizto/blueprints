@@ -240,7 +240,7 @@ def to_feet(value, units):
 
 
 def position(info, epsg, adjust, adjust_units, camera_offset, camera_units):
-    """The positionPropertiesJson for an issue: the camera sits `camera_offset` above the point and looks straight down.
+    """The positionPropertiesBcf for an issue: the camera sits `camera_offset` above the point and looks straight down.
     `adjust` = (x, y, z) shift in `adjust_units` ("meters" or "feet"). `epsg` None means the UTM zone of the photo."""
     _need()
     import pyproj
@@ -255,9 +255,9 @@ def position(info, epsg, adjust, adjust_units, camera_offset, camera_units):
         factor = 1.0
     x_ft, y_ft = x * factor * FEET_PER_METER, y * factor * FEET_PER_METER
     ax, ay, az = (to_feet(v, adjust_units) for v in adjust)
-    px, pz = -(x_ft + ax), -(y_ft + ay)
-    py = (info["alt"] or 0) * FEET_PER_METER + az
+    px, py = x_ft + ax, y_ft + ay    # Revizto's own X (east), Y (north) and Z (up), in feet: no sign changes or axis swap
+    pz = (info["alt"] or 0) * FEET_PER_METER + az
     cam = to_feet(camera_offset, camera_units)
     return {"absoluteTargetPosition": {"x": px, "y": py, "z": pz},
-            "absoluteCameraPosition": {"x": px, "y": py + cam, "z": pz},
-            "absoluteCameraForward": {"x": 0, "y": -1, "z": 0}}, code
+            "absoluteCameraPosition": {"x": px, "y": py, "z": pz + cam},
+            "absoluteCameraForward": {"x": 0, "y": 0, "z": -1}}, code

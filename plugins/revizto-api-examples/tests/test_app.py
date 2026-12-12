@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 import http.client
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -22,6 +23,9 @@ os.environ["REVIZTO_API_EXAMPLES_DATA"] = DATA   # before the program is importe
 
 import tools  # noqa: E402
 from core import config, issues, server, terms  # noqa: E402
+config.SAVING_SUPPORTED = True   # saving is offered on Windows only; the tests exercise it on every system
+if not config.USER_DATA.is_relative_to(Path(tempfile.gettempdir()).resolve()):   # a test run deletes saved settings and client data: never the real ones
+    raise SystemExit("The tests must run on a temporary data folder, not on %s" % config.USER_DATA)
 from core.revizto_api import ApiError, AuthRequired, encode_multipart, region_ids, region_name  # noqa: E402
 from core.session import SESSION  # noqa: E402
 from tools import object_data_checker  # noqa: E402
@@ -33,10 +37,13 @@ REGION = region_ids()[0]
 
 
 def fresh_data():
-    for name in ("connections.json", "terms-accepted.json", "settings.json"):
+    for name in ("terms-accepted.json", "settings.json"):
         p = Path(DATA) / name
         if p.exists():
             p.unlink()
+    shutil.rmtree(Path(DATA) / "Client data", ignore_errors=True)
+    config._MEM.clear()
+    config.set_client_data("standard")   # the tests save client data in the standard folder unless a test says otherwise
 
 
 class Connections(unittest.TestCase):
@@ -82,13 +89,36 @@ class Connections(unittest.TestCase):
             self.add(client_secret="another")
 
     def test_older_files_with_a_name_still_load(self):
-        config.write_json(config.CONNECTIONS_FILE, {"version": 1, "connections": [{"id": "x1", "name": "Old", "region": REGION, "client_id": "id9", "client_secret": "s"}]})
+        config.client_write("connections.json", {"version": 1, "connections": [{"id": "x1", "name": "Old", "region": REGION, "client_id": "id9", "client_secret": "s"}]})
         c = config.get_connection("x1")
         self.assertEqual((c.client_id, c.accounts), ("id9", []))
 
     def test_unknown_connection(self):
         with self.assertRaises(config.ConfigError):
             config.get_connection("nope")
+
+    def test_unit_and_separator_default_to_meters_and_comma_and_are_validated(self):
+        config.SETTINGS_FILE.write_text('{"client_data": {"mode": "standard", "path": ""}}', encoding="utf-8")
+        s = config.load_settings()
+        self.assertEqual((s["unit"], s["separator"]), ("meters", "comma"))
+        s = config.save_settings(8765, True, "feet", "tab")
+        self.assertEqual((s["unit"], s["separator"]), ("feet", "tab"))
+        s = config.save_settings(8765, True)   # not given: kept
+        self.assertEqual((s["unit"], s["separator"]), ("feet", "tab"))
+        for unit, sep in (("yards", None), (None, "pipe")):
+            with self.assertRaises(config.ConfigError):
+                config.save_settings(8765, True, unit, sep)
+        s = config.save_settings(8765, True, camera_height='2.5', csv_folder='  C:\\Migration\\Files ', photo_epsg='32636')
+        self.assertEqual((s['camera_height'], s['csv_folder'], s['photo_epsg']), (2.5, 'C:\\Migration\\Files', '32636'))
+        s = config.save_settings(8765, True, photo_epsg='')   # empty clears the EPSG code
+        self.assertEqual((s['photo_epsg'], s['camera_height']), ('', 2.5))
+        for kw in ({'camera_height': '-1'}, {'camera_height': 'abc'}, {'camera_height': '5000'}, {'photo_epsg': '32 6'}, {'csv_folder': 'a\nb'}):
+            with self.assertRaises(config.ConfigError, msg=kw):
+                config.save_settings(8765, True, **kw)
+        config.SETTINGS_FILE.write_text('{"unit": "x", "separator": 5, "camera_height": "x", "photo_epsg": "abc", "csv_folder": 7}', encoding="utf-8")   # a damaged file falls back to the defaults
+        s = config.load_settings()
+        self.assertEqual((s["unit"], s["separator"], s["camera_height"], s["csv_folder"], s["photo_epsg"]), ("meters", "comma", 1.0, "", ""))
+        config.SETTINGS_FILE.write_text('{"client_data": {"mode": "standard", "path": ""}}', encoding="utf-8")
 
     def test_settings_are_validated_and_saved(self):
         s = config.save_settings("9000", False)
@@ -245,7 +275,7 @@ class Server(unittest.TestCase):
     def test_home_lists_the_tools(self):
         status, tl = self.req("GET", "/api/tools")
         self.assertEqual(status, 200)
-        self.assertEqual({t["id"] for t in tl}, {"object_data_checker", "issue_creator_from_photos"})
+        self.assertEqual({t["id"] for t in tl}, {"object_data_checker", "issue_creator_from_photos", "issue_creator_from_csv"})
 
     def upload(self, name, data):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
@@ -334,7 +364,7 @@ class PhotoMath(unittest.TestCase):
         with self.assertRaises(ApiError):
             photos.epsg_info(4979)   # a 3D geographic system: not usable as a map projection
 
-    def test_photo_position_matches_the_original_formula(self):
+    def test_photo_position_uses_revizto_x_y_z_in_feet(self):
         from core import photos
         if not photos.status()["ready"]:
             self.skipTest("Pillow and pyproj are not installed")
@@ -342,11 +372,12 @@ class PhotoMath(unittest.TestCase):
         pos, code = photos.position(info, None, (0, 0, 0), "meters", 1, "meters")
         self.assertEqual(code, 32631)
         t, c = pos["absoluteTargetPosition"], pos["absoluteCameraPosition"]
-        self.assertAlmostEqual(t["x"], -500000 * photos.FEET_PER_METER, places=2)
-        self.assertAlmostEqual(t["z"], 0, places=2)
-        self.assertAlmostEqual(t["y"], 10 * photos.FEET_PER_METER, places=6)
-        self.assertAlmostEqual(c["y"] - t["y"], photos.FEET_PER_METER, places=6)
-        self.assertEqual(pos["absoluteCameraForward"], {"x": 0, "y": -1, "z": 0})
+        self.assertAlmostEqual(t["x"], 500000 * photos.FEET_PER_METER, places=2)   # easting, no sign change
+        self.assertAlmostEqual(t["y"], 0, places=2)                                # northing
+        self.assertAlmostEqual(t["z"], 10 * photos.FEET_PER_METER, places=6)       # height is Z
+        self.assertAlmostEqual(c["z"] - t["z"], photos.FEET_PER_METER, places=6)   # the camera is above, along Z
+        self.assertEqual((c["x"], c["y"]), (t["x"], t["y"]))
+        self.assertEqual(pos["absoluteCameraForward"], {"x": 0, "y": 0, "z": -1})
 
 
 class Issues(unittest.TestCase):

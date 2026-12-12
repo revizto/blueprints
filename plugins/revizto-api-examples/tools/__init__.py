@@ -23,4 +23,4 @@ def api_tools(req):
 
 
 def load_all():
-    from . import common_api, settings, object_data_checker, issue_creator_from_photos  # noqa: F401  (importing registers their pages and API calls)
+    from . import common_api, settings, object_data_checker, issue_creator_from_photos, issue_creator_from_csv  # noqa: F401  (importing registers their pages and API calls)

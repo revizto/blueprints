@@ -14,7 +14,7 @@ subject to the [Revizto Open-Source Repository Terms and Conditions](TERMS.md) â
 | [Revizto Project Intelligence Carbon Blueprint](mcp-blueprints/revizto-carbon/) | `1.0.0` | Embodied carbon: an A1â€“A3 screening of a project's materials, read through the Revizto MCP Server and priced against cited factor libraries. Read-only; ships no sample data. | Required |
 | [Revizto Project Intelligence Classification Blueprint](mcp-blueprints/revizto-classification/) | `1.0.0` | Classification: map model objects to the codes of your own list (MasterFormat or Uniclass 2015) and export a CSV for Revizto's custom property import. No classification text ships. | Optional |
 | [Revizto Project Intelligence Change Tracker](mcp-blueprints/revizto-change-tracker/) | `1.0.0` | Change tracking: compare two Revizto object-property exports and write the changes back with a custom property import. Offline. | Not used |
-| [Revizto API Examples](plugins/revizto-api-examples/) | `0.1.0` | Experimental local Python tools that call the Revizto REST API from your own computer: Object Data Checker and Issue Creator from Photos. | Not used (REST API) |
+| [Revizto API Examples](plugins/revizto-api-examples/) | `0.2.0` | Experimental local Python tools that call the Revizto REST API from your own computer: Object Data Checker, Issue Creator from Photos and Issue Creator from CSV. | Not used (REST API) |
 
 Each plugin installs on its own. Install any of them.
 
