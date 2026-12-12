@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 import http.client
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -33,10 +34,13 @@ REGION = region_ids()[0]
 
 
 def fresh_data():
-    for name in ("connections.json", "terms-accepted.json", "settings.json"):
+    for name in ("terms-accepted.json", "settings.json"):
         p = Path(DATA) / name
         if p.exists():
             p.unlink()
+    shutil.rmtree(Path(DATA) / "Client data", ignore_errors=True)
+    config._MEM.clear()
+    config.set_client_data("standard")   # the tests save client data in the standard folder unless a test says otherwise
 
 
 class Connections(unittest.TestCase):
@@ -82,7 +86,7 @@ class Connections(unittest.TestCase):
             self.add(client_secret="another")
 
     def test_older_files_with_a_name_still_load(self):
-        config.write_json(config.CONNECTIONS_FILE, {"version": 1, "connections": [{"id": "x1", "name": "Old", "region": REGION, "client_id": "id9", "client_secret": "s"}]})
+        config.client_write("connections.json", {"version": 1, "connections": [{"id": "x1", "name": "Old", "region": REGION, "client_id": "id9", "client_secret": "s"}]})
         c = config.get_connection("x1")
         self.assertEqual((c.client_id, c.accounts), ("id9", []))
 
@@ -91,7 +95,7 @@ class Connections(unittest.TestCase):
             config.get_connection("nope")
 
     def test_unit_and_separator_default_to_meters_and_comma_and_are_validated(self):
-        config.SETTINGS_FILE.unlink(missing_ok=True)
+        config.SETTINGS_FILE.write_text('{"client_data": {"mode": "standard", "path": ""}}', encoding="utf-8")
         s = config.load_settings()
         self.assertEqual((s["unit"], s["separator"]), ("meters", "comma"))
         s = config.save_settings(8765, True, "feet", "tab")
@@ -111,7 +115,7 @@ class Connections(unittest.TestCase):
         config.SETTINGS_FILE.write_text('{"unit": "x", "separator": 5, "camera_height": "x", "photo_epsg": "abc", "csv_folder": 7}', encoding="utf-8")   # a damaged file falls back to the defaults
         s = config.load_settings()
         self.assertEqual((s["unit"], s["separator"], s["camera_height"], s["csv_folder"], s["photo_epsg"]), ("meters", "comma", 1.0, "", ""))
-        config.SETTINGS_FILE.unlink(missing_ok=True)
+        config.SETTINGS_FILE.write_text('{"client_data": {"mode": "standard", "path": ""}}', encoding="utf-8")
 
     def test_settings_are_validated_and_saved(self):
         s = config.save_settings("9000", False)

@@ -463,8 +463,9 @@ class Run(unittest.TestCase):
     """The whole path through the tool's routes, with Revizto replaced by a stand-in."""
 
     def setUp(self):
+        config.set_client_data("standard")
         for name in ("connections.json", "csv-issue-runs.json"):
-            p = Path(os.environ["REVIZTO_API_EXAMPLES_DATA"]) / name
+            p = config.client_dir() / name
             if p.exists():
                 p.unlink()
         self.conn = config.add_connection(region_ids()[0], "cid", "secret", region_ids())

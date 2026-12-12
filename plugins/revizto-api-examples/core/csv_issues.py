@@ -253,9 +253,9 @@ class FileIndex:
             raise ApiError("The Pictures and Attachments Folder was not found.")
         if not root.is_dir():
             raise ApiError("The Pictures and Attachments Folder is not a folder.")
-        blocked = {os.path.normcase(os.path.realpath(p)) for p in (config.ROOT, config.USER_DATA)}
+        blocked = {os.path.normcase(os.path.realpath(p)) for p in (config.ROOT, config.USER_DATA, config.client_dir()) if p}
         if any(os.path.normcase(str(root)) == b or os.path.normcase(str(root)).startswith(b + os.sep) for b in blocked):
-            raise ApiError("The Pictures and Attachments Folder cannot be inside this program's own folder.")
+            raise ApiError("The Pictures and Attachments Folder cannot be inside this program's own folder or the folder where it saves its data.")
         self.root = root
         self.entries = {}
         for dirpath, dirnames, filenames in os.walk(root, followlinks=False):

@@ -1,0 +1,123 @@
+"""Where client data lives: the standard folder, a folder the user chooses, or memory only; and the encrypted Client Secret."""
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+os.environ.setdefault("REVIZTO_API_EXAMPLES_DATA", tempfile.mkdtemp(prefix="revizto-api-examples-test-"))
+
+from core import config  # noqa: E402
+from core.revizto_api import region_ids  # noqa: E402
+
+SECRET = "super-secret-value-123"
+
+
+class ClientData(unittest.TestCase):
+    def setUp(self):
+        shutil.rmtree(config.USER_DATA / config.CLIENT_SUBFOLDER, ignore_errors=True)
+        config.SETTINGS_FILE.unlink(missing_ok=True)
+        config._MEM.clear()
+        self.custom = Path(tempfile.mkdtemp(prefix="revizto-api-examples-custom-"))
+        self.addCleanup(shutil.rmtree, self.custom, True)
+
+    def tearDown(self):
+        config.set_client_data("standard")
+        shutil.rmtree(config.USER_DATA / config.CLIENT_SUBFOLDER, ignore_errors=True)
+        config._MEM.clear()
+
+    def add(self):
+        return config.add_connection(region_ids()[0], "cid", SECRET, region_ids())
+
+    def test_nothing_is_saved_until_the_user_chooses(self):
+        self.assertEqual(config.client_data_status()["mode"], "unset")
+        self.assertTrue(config.client_data_status()["needsChoice"])
+        self.assertIsNone(config.client_dir())
+        c = self.add()
+        self.assertEqual(config.get_connection(c.id).client_secret, SECRET)   # usable in this session
+        self.assertFalse((config.USER_DATA / config.CLIENT_SUBFOLDER).exists())
+
+    def test_standard_folder_keeps_the_secret_encrypted_on_windows(self):
+        config.set_client_data("standard")
+        c = self.add()
+        f = config.client_dir() / "connections.json"
+        text = f.read_text(encoding="utf-8")
+        self.assertIn("cid", text)   # the rest stays readable
+        if os.name == "nt":
+            self.assertNotIn(SECRET, text)
+            self.assertIn("client_secret_protected", text)
+        self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
+
+    @unittest.skipUnless(os.name == "nt", "DPAPI is Windows only")
+    def test_a_secret_that_cannot_be_decrypted_is_left_out_with_a_count(self):
+        config.set_client_data("standard")
+        config.client_write("connections.json", {"version": 3, "connections": [
+            {"id": "x", "region": region_ids()[0], "client_id": "c", "client_secret_protected": "AAAA", "accounts": []}]})
+        self.assertEqual(config.load_connections(), [])
+        self.assertEqual(config.client_data_status()["locked"], 1)
+
+    def test_preferences_and_terms_stay_in_the_standard_folder_and_the_folder_default_is_client_data(self):
+        config.save_settings(8765, True, csv_folder="C:\\Files")
+        self.assertEqual(config.load_settings()["csv_folder"], "")   # not chosen yet: memory only, not remembered
+        config.set_client_data("standard")
+        config.save_settings(8765, True, csv_folder="C:\\Files", unit="feet")
+        self.assertEqual(config.load_settings()["csv_folder"], "C:\\Files")
+        self.assertNotIn("csv_folder", config.SETTINGS_FILE.read_text(encoding="utf-8"))
+        self.assertTrue((config.client_dir() / "client-preferences.json").exists())
+
+    def test_moving_to_a_chosen_folder_moves_everything_and_cleans_up(self):
+        config.set_client_data("standard")
+        self.add()
+        config.client_write("csv-issue-runs.json", {"version": 1, "files": {}})
+        old = config.client_dir()
+        warnings = config.set_client_data("custom", str(self.custom / "mine"))
+        self.assertEqual(warnings, [])
+        self.assertEqual(config.client_dir(), Path(os.path.realpath(str(self.custom / "mine"))))
+        self.assertTrue((config.client_dir() / "connections.json").exists())
+        self.assertTrue((config.client_dir() / "csv-issue-runs.json").exists())
+        self.assertFalse((old / "connections.json").exists())
+        self.assertEqual(config.load_connections()[0].client_secret, SECRET)
+
+    def test_a_chosen_folder_must_be_outside_the_program_folder_and_absolute(self):
+        for bad in (str(config.ROOT), str(config.ROOT / "data"), "relative\\folder", "", "a\nb"):
+            with self.assertRaises(config.ConfigError, msg=bad):
+                config.set_client_data("custom", bad)
+        self.assertEqual(config.client_data_status()["mode"], "unset")
+
+    def test_a_folder_that_already_holds_saved_data_is_used_as_it_is(self):
+        config.set_client_data("custom", str(self.custom))
+        self.add()
+        config.set_client_data("standard")   # moved to the standard folder; the custom one is now empty
+        shutil.copytree(config.client_dir(), self.custom, dirs_exist_ok=True)   # a copy of saved data placed in a chosen folder
+        w = config.set_client_data("custom", str(self.custom))
+        self.assertTrue(any("already contained" in x for x in w))
+        self.assertEqual(config.load_connections()[0].client_secret, SECRET)
+        self.assertTrue((config.USER_DATA / config.CLIENT_SUBFOLDER / "connections.json").exists())   # the previous location was not deleted
+
+    def test_stop_saving_deletes_the_files_but_keeps_the_session_working(self):
+        config.set_client_data("standard")
+        c = self.add()
+        d = config.client_dir()
+        config.set_client_data("none")
+        self.assertFalse((d / "connections.json").exists())
+        self.assertIsNone(config.client_dir())
+        self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
+        self.assertFalse(config.client_data_status()["saving"])
+        self.assertFalse(config.client_data_status()["needsChoice"])   # the answer is remembered
+
+    def test_forget_deletes_everything_saved(self):
+        config.set_client_data("standard")
+        self.add()
+        config.forget_client_data()
+        self.assertEqual(config.load_connections(), [])
+        self.assertFalse((config.client_dir() / "connections.json").exists())
+
+    def test_the_standard_folder_is_outside_the_program_folder(self):
+        self.assertNotIn(config.ROOT, [config.USER_DATA, *config.USER_DATA.parents])
+
+
+if __name__ == "__main__":
+    unittest.main()

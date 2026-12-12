@@ -6,7 +6,6 @@ is missing), or "failed" (Revizto refused it). It keeps the row number, the issu
 The file is written in one step, so a crash cannot leave half of it behind.
 """
 import hashlib
-import json
 import threading
 import time
 
@@ -18,10 +17,6 @@ KEEP_FILES = 50
 _LOCK = threading.Lock()
 
 
-def _path():
-    return config.USER_DATA / NAME
-
-
 def fingerprint(raw, project, origin):
     h = hashlib.sha256()
     h.update(raw)
@@ -31,9 +26,8 @@ def fingerprint(raw, project, origin):
 
 def _load():
     try:
-        with open(_path(), "r", encoding="utf-8") as f:
-            data = json.load(f)
-    except (OSError, ValueError):
+        data = config.client_read(NAME, None)
+    except config.ConfigError:
         return {"version": 1, "files": {}}
     return data if isinstance(data, dict) and isinstance(data.get("files"), dict) else {"version": 1, "files": {}}
 
@@ -44,7 +38,7 @@ def _save(data):
     if len(files) > KEEP_FILES:
         files = dict(sorted(files.items(), key=lambda kv: kv[1].get("updated", 0), reverse=True)[:KEEP_FILES])
     data["files"] = files
-    config.write_json(_path(), data)
+    config.client_write(NAME, data)   # in memory only when the user chose not to save client data
 
 
 def rows(fp):

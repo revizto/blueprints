@@ -66,7 +66,7 @@ def render_page(name):
 
 @route("GET", "/api/session", public=True)
 def api_session(req):
-    return {"app": APP_NAME, "version": VERSION, "termsAccepted": terms.accepted(), "writesAllowed": SESSION["writes_allowed"]}
+    return {"app": APP_NAME, "version": VERSION, "termsAccepted": terms.accepted(), "writesAllowed": SESSION["writes_allowed"], "clientData": config.client_data_status()}
 
 
 @route("GET", "/api/terms", public=True)
@@ -243,7 +243,9 @@ def run():
     print("=" * 66)
     print(" %s %s" % (APP_NAME, VERSION))
     print(" Open: %s   (Ctrl+C to stop, or use Quit in the page)" % url)
-    print(" Your settings are kept in: %s" % config.USER_DATA)
+    print(" Your preferences are kept in: %s" % config.USER_DATA)
+    cd = config.client_dir()
+    print(" Your accounts and project data are %s" % ("saved in: %s" % cd if cd else "kept in memory only (not saved)"))
     print("=" * 66)
     if settings["open_browser"]:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

@@ -254,7 +254,7 @@ async function go() {
 function leaveGuard(e) { e.preventDefault(); e.returnValue = ''; }
 
 (async function init() {
-  try { await RV.ready; S.limits = await RV.api(BASE + '/status'); S.conns = await RV.api('/api/connections'); const st = await RV.api('/api/settings'); $('#o_unit').value = st.unit; $('#o_sep').value = st.separator; $('#o_cam').value = st.cameraHeight; $('#o_folder').value = st.csvFolder; }
+  try { await RV.ready; S.limits = await RV.api(BASE + '/status'); S.conns = await RV.api('/api/connections'); const st = await RV.api('/api/settings'); $('#o_unit').value = st.unit; $('#o_sep').value = st.separator; $('#o_cam').value = st.cameraHeight; $('#o_folder').value = st.csvFolder; $('#nosave').hidden = st.clientData.saving; }
   catch (e) { if (!e.terms) { S.error = 'Could not reach the local program: ' + e.message; renderMsg(); } return; }
   $('#lim_n').textContent = S.limits.maxIssues.toLocaleString('en-US');
   for (const r of document.querySelectorAll('input[name=origin]')) r.addEventListener('change', () => { S.origin = r.value; invalidate(); });

@@ -16,6 +16,8 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 - **Settings** now lets you choose the default unit (meters or feet), CSV separator, camera height, the coordinate system (EPSG code) for photos,
   and the Pictures and Attachments Folder for CSV files.
 - **Issue Creator from Photos** now places issues with Revizto's own X, Y, Z coordinates, with the camera above the issue.
+- **Your data is no longer kept inside the program folder.** Preferences and the Terms record are saved in your standard per-user folder; connected accounts and other client data
+  are saved only if you agree the first time, with the Client Secret encrypted on Windows.
 - The README tables list API Examples as `0.2.0`, and the repository check expects that version.
 - Details are in the [API Examples changelog](plugins/revizto-api-examples/CHANGELOG.md).
 

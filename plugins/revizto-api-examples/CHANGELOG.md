@@ -7,6 +7,11 @@
   progress is saved so a file can be run again without duplicates, and reports list failed rows and rows to check. A title is optional, and a status with no
   issue type uses the project's "Standard issue" type.
 - Settings: choose the default unit (meters or feet; meters at first) and the default CSV separator (comma at first). Issue Creator from Photos uses the unit for its position adjustment and camera height, and Issue Creator from CSV uses both. Also default camera height (both tools), coordinate system (EPSG code) for photos, and the Pictures and Attachments Folder for CSV files.
+- Your data is no longer kept inside the program folder, so sending or zipping the program never sends it. Preferences and the Terms record are always saved in your standard folder
+  (`%APPDATA%\Revizto API Examples` on Windows). Client data (connected accounts, CSV progress, last Object Data Checker session, the Pictures and Attachments Folder default) is saved only if you say yes the
+  first time (asked after the Terms), in the standard folder or in a folder you choose outside the program folder. On Windows the Client Secret is encrypted for your Windows user. On a Mac or Linux nothing
+  is saved. Settings has a new "Where your accounts are saved" section: Change location, Stop saving accounts, Forget saved accounts.
+- The program is now downloaded as a ready-to-run ZIP from the GitHub Releases page (one folder, no need to download the whole repository).
 - Issue Creator from Photos now places issues with Revizto's own X, Y, Z coordinates in feet (no axis swap), with the camera above the issue.
 
 ## 0.1.0 — 2 December 2026

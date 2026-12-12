@@ -1,22 +1,52 @@
 """Where the program keeps what the user sets up, and the connections.
 
-Everything lives in the `user-data` folder next to the program. Git ignores it, so connection details are never committed.
+Nothing is kept inside the program folder, so copying or zipping the program never copies anyone's data.
+
+* The standard folder of the current user (on Windows `%APPDATA%\\Revizto API Examples`) always holds the Terms acceptance
+  record and the preferences (`settings.json`), including the choice about client data below.
+* Client data is anything that reveals a client's accounts or projects: the connected accounts (Client ID and Client Secret),
+  the CSV run journal, the last Object Data Checker session and the Pictures and Attachments Folder default. It is saved only
+  if the user says yes, in the `Client data` folder inside the standard folder or in a folder the user chooses (never inside
+  the program folder). Otherwise it is kept in memory and is gone when the program stops. Saving is offered on Windows only.
+  On Windows the Client Secret is also encrypted for the current Windows user (DPAPI), so a copied file is useless elsewhere.
+
 A connection is one Revizto account in one region together with the client ID and client secret of the custom app the user
 created for it in the Revizto Developer portal (a custom app works on a single Revizto account).
 """
+import base64
+import copy
 import json
 import os
 import re
+import sys
 import tempfile
 import threading
 import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# REVIZTO_API_EXAMPLES_DATA is for tests and for people who want the folder somewhere else
-USER_DATA = Path(os.environ.get("REVIZTO_API_EXAMPLES_DATA") or (ROOT / "user-data"))
-CONNECTIONS_FILE = USER_DATA / "connections.json"
+APP_FOLDER = "Revizto API Examples"
+CLIENT_SUBFOLDER = "Client data"
+# files that hold client data; everything else in the standard folder is general
+CLIENT_FILES = ("connections.json", "csv-issue-runs.json", "object-data-checker-last-session.json", "client-preferences.json")
+# REVIZTO_API_EXAMPLES_DATA is for tests and for people who want the standard folder somewhere else
+_ENV = os.environ.get("REVIZTO_API_EXAMPLES_DATA")
+
+
+def _standard_dir():
+    if _ENV:
+        return Path(_ENV)
+    if os.name == "nt":
+        return Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / APP_FOLDER
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support" / APP_FOLDER
+    return Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")) / "revizto-api-examples"
+
+
+USER_DATA = _standard_dir()
 SETTINGS_FILE = USER_DATA / "settings.json"
+SAVING_SUPPORTED = os.name == "nt" or bool(_ENV)   # saving client data is offered on Windows only (and in tests)
+CLIENT_MODES = ("standard", "custom", "none")
 UNITS = ("meters", "feet")
 SEPARATORS = ("comma", "semicolon", "tab")
 DEFAULT_SETTINGS = {"port": 8765, "open_browser": True, "unit": "meters", "separator": "comma",
@@ -59,12 +89,236 @@ def write_json(path, data):
         raise
 
 
+# ---------- client data: where it lives, and the memory-only fallback ----------
+
+_MEM = {}                      # client data held in memory when it is not saved on disk
+_STATE = {"locked": 0}         # saved accounts that could not be unlocked (made by another Windows user or computer)
+
+
+def _choice():
+    """(mode, path) the user chose for client data: standard / custom / none, or unset until the first-run question is answered."""
+    try:
+        s = _read_json(SETTINGS_FILE, {}) or {}
+    except ConfigError:
+        s = {}
+    c = s.get("client_data") if isinstance(s, dict) and isinstance(s.get("client_data"), dict) else {}
+    mode = c.get("mode") if c.get("mode") in CLIENT_MODES else "unset"
+    path = c.get("path") if isinstance(c.get("path"), str) else ""
+    if mode == "custom" and not path:
+        mode = "unset"
+    if not SAVING_SUPPORTED:
+        mode = "none"
+    return mode, path
+
+
+def client_dir():
+    """The folder client data is saved in, or None when it is kept in memory only."""
+    mode, path = _choice()
+    if mode == "standard":
+        return USER_DATA / CLIENT_SUBFOLDER
+    if mode == "custom":
+        return Path(path)
+    return None
+
+
+def client_read(name, default=None):
+    d = client_dir()
+    if d is None:
+        return copy.deepcopy(_MEM.get(name, default))
+    return _read_json(d / name, default)
+
+
+def client_write(name, data):
+    d = client_dir()
+    if d is None:
+        _MEM[name] = copy.deepcopy(data)
+        return
+    try:
+        write_json(d / name, data)
+    except OSError as e:
+        raise ConfigError("Could not save in %s: %s. Change the location in Settings, or choose not to save your accounts." % (d, e.strerror or e))
+
+
+def _dpapi(data, protect):
+    """Encrypt or decrypt bytes for the current Windows user with the system's own DPAPI. Raises OSError if that is not possible."""
+    if os.name != "nt":
+        raise OSError("Encryption is only available on Windows")
+    import ctypes
+    from ctypes import wintypes
+
+    class BLOB(ctypes.Structure):
+        _fields_ = [("cbData", wintypes.DWORD), ("pbData", ctypes.POINTER(ctypes.c_char))]
+    buf = ctypes.create_string_buffer(data, len(data))
+    src, out = BLOB(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), BLOB()
+    crypt32, kernel32 = ctypes.windll.crypt32, ctypes.windll.kernel32
+    kernel32.LocalFree.argtypes = [ctypes.c_void_p]
+    fn = crypt32.CryptProtectData if protect else crypt32.CryptUnprotectData
+    if not fn(ctypes.byref(src), None, None, None, None, 0, ctypes.byref(out)):
+        raise OSError("Windows could not %s the Client Secret" % ("encrypt" if protect else "decrypt"))
+    try:
+        return ctypes.string_at(out.pbData, out.cbData)
+    finally:
+        kernel32.LocalFree(ctypes.cast(out.pbData, ctypes.c_void_p))
+
+
+def protect_secret(secret):
+    return base64.b64encode(_dpapi(secret.encode("utf-8"), True)).decode("ascii")
+
+
+def unprotect_secret(text):
+    return _dpapi(base64.b64decode(text.encode("ascii")), False).decode("utf-8")
+
+
+def _cloud_or_git(p):
+    """Warnings about a chosen folder: synced to the cloud, or inside a Git working copy."""
+    out = []
+    names = [x.lower() for x in p.parts]
+    if any(n.startswith(("onedrive", "dropbox", "google drive", "googledrive", "icloud", "box sync")) or n in ("box",) for n in names):
+        out.append("This folder looks like it is synced to the cloud (OneDrive, Dropbox, Google Drive or similar), so your Client Secrets would be copied online.")
+    if any((q / ".git").exists() for q in [p] + list(p.parents)):
+        out.append("This folder is inside a Git working copy. Make sure it is never committed or pushed.")
+    return out
+
+
+def _check_custom(path):
+    path = str(path or "").strip()
+    if not path or len(path) > 1000 or re.search(r"[\x00-\x1f]", path):
+        raise ConfigError("Type the full path of the folder.")
+    p = Path(path)
+    if not p.is_absolute():
+        raise ConfigError("Type the full path of the folder, for example C:\\Revizto\\Client data.")
+    p = Path(os.path.realpath(str(p)))
+    root = Path(os.path.realpath(str(ROOT)))
+    if p == root or root in p.parents:
+        raise ConfigError("Choose a folder outside the program folder, so that copying the program never copies your data.")
+    if p.exists() and not p.is_dir():
+        raise ConfigError("That path is a file, not a folder.")
+    return p
+
+
+def _probe(folder):
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        t = folder / (".write-test-%s" % uuid.uuid4().hex[:8])
+        t.write_text("x", encoding="utf-8")
+        t.unlink()
+    except OSError as e:
+        raise ConfigError("Cannot save in %s: %s" % (folder, e.strerror or e))
+
+
+def _write_choice(mode, path=""):
+    with _LOCK:
+        try:
+            s = _read_json(SETTINGS_FILE, {}) or {}
+        except ConfigError:
+            s = {}
+        s["client_data"] = {"mode": mode, "path": path}
+        write_json(SETTINGS_FILE, s)
+
+
+def _delete_client_files(folder):
+    for name in CLIENT_FILES:
+        try:
+            (folder / name).unlink()
+        except OSError:
+            pass
+    try:
+        folder.rmdir()   # only if it is now empty
+    except OSError:
+        pass
+
+
+def client_data_status():
+    mode, path = _choice()
+    d = client_dir()
+    notice = ""
+    if d is not None and mode == "custom" and not d.exists():
+        notice = "The folder %s was not found. Saved accounts are not available until it is back, or you choose another location." % d
+    locked = 0
+    if d is not None:
+        try:
+            load_connections()
+            locked = _STATE["locked"]
+        except ConfigError as e:
+            notice = notice or str(e)
+    return {"supported": SAVING_SUPPORTED, "mode": mode, "needsChoice": SAVING_SUPPORTED and mode == "unset", "saving": d is not None,
+            "folder": str(d) if d else "", "standardFolder": str(USER_DATA / CLIENT_SUBFOLDER), "preferencesFolder": str(USER_DATA),
+            "encrypted": os.name == "nt", "locked": locked, "notice": notice}
+
+
+def set_client_data(mode, path=""):
+    """Choose where client data is kept (standard / custom / none) and move what exists. Returns the warnings about the chosen folder."""
+    if not SAVING_SUPPORTED:
+        raise ConfigError("Saving accounts on this computer is not offered on this system. They are kept in memory only.")
+    if mode not in CLIENT_MODES:
+        raise ConfigError("Choose where to save your accounts.")
+    warnings = []
+    with _LOCK:
+        old = client_dir()
+        if mode == "standard":
+            new = USER_DATA / CLIENT_SUBFOLDER
+        elif mode == "custom":
+            new = _check_custom(path)
+            warnings = _cloud_or_git(new)
+        else:
+            new = None
+        if new is not None:
+            _probe(new)
+        same = new is not None and old is not None and os.path.normcase(os.path.realpath(str(new))) == os.path.normcase(os.path.realpath(str(old)))
+        if same:
+            return warnings
+        conns = []
+        try:
+            conns = load_connections()
+        except ConfigError:
+            pass
+        others = {}
+        for name in CLIENT_FILES:
+            if name != "connections.json":
+                try:
+                    v = client_read(name, None)
+                except ConfigError:
+                    v = None
+                if v is not None:
+                    others[name] = v
+        _write_choice(mode, str(new) if mode == "custom" else "")
+        existing = new is not None and any((new / n).exists() for n in CLIENT_FILES)
+        if existing:   # the folder already holds client data (for example copied from an older program folder): use it as it is
+            _MEM.clear()
+            warnings.append("That folder already contained saved data, which is now in use. What was saved in the previous location was left there.")
+            return warnings
+        for name, v in others.items():
+            client_write(name, v)
+        if conns:
+            _save(conns)
+        if new is not None:
+            _MEM.clear()
+        if old is not None:
+            _delete_client_files(old)
+    return warnings
+
+
+def forget_client_data():
+    """Delete everything saved as client data (and what is held in memory). The location choice stays."""
+    with _LOCK:
+        d = client_dir()
+        _MEM.clear()
+        if d is not None:
+            _delete_client_files(d)
+
+
 def load_settings():
     s = dict(DEFAULT_SETTINGS)
     try:
         s.update(_read_json(SETTINGS_FILE, {}) or {})
     except ConfigError:
         pass
+    s["csv_folder"] = ""
+    if client_dir() is not None:   # the folder default names a client's files, so it is client data
+        try:
+            s["csv_folder"] = (client_read("client-preferences.json", {}) or {}).get("csv_folder", "")
+        except (ConfigError, AttributeError):
+            pass
     try:
         s["port"] = int(s["port"])
     except (TypeError, ValueError):
@@ -122,17 +376,32 @@ def _clean(region, client_id, client_secret, region_ids):
 
 def load_connections():
     with _LOCK:
-        data = _read_json(CONNECTIONS_FILE, {"connections": []})
-    out = []
+        data = client_read("connections.json", {"connections": []})
+    out, locked = [], 0
     for c in (data.get("connections") if isinstance(data, dict) else None) or []:
         if isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id"):   # an older "name" field is ignored
-            out.append(Connection(str(c["id"]), str(c["region"]), str(c["client_id"]), str(c.get("client_secret") or ""),
+            secret = str(c.get("client_secret") or "")
+            if c.get("client_secret_protected"):
+                try:
+                    secret = unprotect_secret(str(c["client_secret_protected"]))
+                except (OSError, ValueError):   # saved by another Windows user or on another computer: it cannot be opened here
+                    locked += 1
+                    continue
+            out.append(Connection(str(c["id"]), str(c["region"]), str(c["client_id"]), secret,
                                   [str(a) for a in c["accounts"]] if isinstance(c.get("accounts"), list) else []))
+    _STATE["locked"] = locked
     return out
 
 
 def _save(conns):
-    write_json(CONNECTIONS_FILE, {"version": 2, "connections": [c.as_dict() for c in conns]})
+    rows = []
+    encrypt = client_dir() is not None and os.name == "nt"
+    for c in conns:
+        d = c.as_dict()
+        if encrypt:   # only the Client Secret is encrypted; the rest stays readable so a person can see what is saved
+            d["client_secret_protected"] = protect_secret(d.pop("client_secret"))
+        rows.append(d)
+    client_write("connections.json", {"version": 3, "connections": rows})
 
 
 def get_connection(cid):
@@ -224,12 +493,17 @@ def save_settings(port, open_browser, unit=None, separator=None, camera_height=N
         except ConfigError:
             s = {}
         s.update({"port": port, "open_browser": bool(open_browser)})
+        s.pop("csv_folder", None)   # an older version kept it here; it is client data now
         if unit is not None:
             s["unit"] = unit
         if separator is not None:
             s["separator"] = separator
-        for key, value in (("camera_height", camera_height), ("csv_folder", csv_folder), ("photo_epsg", photo_epsg)):
+        for key, value in (("camera_height", camera_height), ("photo_epsg", photo_epsg)):
             if value is not None:
                 s[key] = value
         write_json(SETTINGS_FILE, s)
+        if csv_folder is not None and client_dir() is not None:   # not saved when client data is kept in memory only
+            prefs = client_read("client-preferences.json", {}) or {}
+            prefs["csv_folder"] = csv_folder
+            client_write("client-preferences.json", prefs)
     return load_settings()
