@@ -373,6 +373,16 @@ class Files(unittest.TestCase):
         index = ci.FileIndex(str(config.ROOT.parent))
         self.assertFalse(any(k.startswith(os.path.normcase(config.ROOT.name + os.sep)) for k in index.entries))
 
+    def test_a_file_is_checked_against_its_folder_however_the_folder_is_written(self):
+        index = ci.FileIndex(str(self.dir))
+        a = ci.check_file(index, "report.pdf", False)
+        ci.verify_file(a)
+        ci.verify_file(dict(a, root=str(self.dir) + os.sep))   # a trailing separator, as a drive root such as D:\ always has
+        with self.assertRaises(OSError):
+            ci.verify_file(dict(a, root=str(self.dir / "photos")))   # the file is not inside this folder
+        with self.assertRaises(OSError):
+            ci.verify_file(dict(a, path=str(Path(self.outside.name) / "secret.txt")))
+
     def test_a_file_that_is_too_big(self):
         old = ci.MAX_FILE
         ci.MAX_FILE = 10

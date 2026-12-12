@@ -250,22 +250,39 @@ def client_data_status():
             locked = _STATE["locked"]
         except ConfigError as e:
             notice = notice or str(e)
+    if _STATE.get("plain_failed"):
+        notice = notice or "The Client Secrets in the saved accounts file could not be encrypted, so they are still readable on disk. Connect the accounts again, or choose another location."
     return {"supported": SAVING_SUPPORTED, "mode": mode, "needsChoice": SAVING_SUPPORTED and mode == "unset", "saving": d is not None,
             "folder": str(d) if d else "", "standardFolder": str(USER_DATA / CLIENT_SUBFOLDER), "preferencesFolder": str(USER_DATA),
-            "encrypted": os.name == "nt", "locked": locked, "notice": notice}
+            "encrypted": os.name == "nt" and not _STATE.get("plain_failed"), "locked": locked, "notice": notice}
+
+
+MARKER = ".move-in-progress"   # present in a folder while a move into it is half done: such a folder is not saved data
+
+
+def _unstage(folder):
+    for name in CLIENT_FILES + (MARKER,):
+        try:
+            (folder / name).unlink()
+        except OSError:
+            pass
 
 
 def _stage(folder, conns, others):
-    """Write client data into a folder that holds none yet. On any failure what was written there is removed again."""
+    """Write client data into a folder that holds none yet. On any failure what was written there is removed again.
+    The marker file is written first and removed when every file is in place, so a move that was cut short is recognised and cleaned up later."""
     written = []
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        (folder / MARKER).write_text("A move of saved client data into this folder did not finish. These files can be deleted.\n", encoding="utf-8")
+        written.append(MARKER)
         for name, v in others.items():
             write_json(folder / name, v)
             written.append(name)
         if conns:
             write_json(folder / "connections.json", {"version": 3, "connections": _connection_rows(conns, os.name == "nt")})
             written.append("connections.json")
+        (folder / MARKER).unlink()   # every file is in place
     except (OSError, ConfigError) as e:
         for name in written:
             try:
@@ -305,6 +322,8 @@ def set_client_data(mode, path=""):
         if same:
             return warnings
         choice = (mode, str(new) if mode == "custom" else "")
+        if new is not None and (new / MARKER).exists():
+            _unstage(new)   # left by a move that was cut short: start again from the saved data
         if new is not None and any((new / n).exists() for n in CLIENT_FILES):
             # the folder already holds client data (for example copied from an older version): use it as it is
             _write_choice(*choice)
@@ -315,23 +334,21 @@ def set_client_data(mode, path=""):
             except ConfigError:
                 pass
             return warnings
-        conns = []
-        try:
-            conns = load_connections()
-        except ConfigError:
-            pass
+        # a file that cannot be read stops the move: carrying on without it would delete the only copy
+        conns = load_connections()
         others = {}
         for name in CLIENT_FILES:
             if name != "connections.json":
-                try:
-                    v = client_read(name, None)
-                except ConfigError:
-                    v = None
+                v = client_read(name, None)
                 if v is not None:
                     others[name] = v
         if new is not None:
             _stage(new, conns, others)   # raises, with nothing changed, if the copy or the encryption fails
-            _write_choice(*choice)
+            try:
+                _write_choice(*choice)
+            except (OSError, ConfigError) as e:
+                _unstage(new)
+                raise ConfigError("Could not save your choice: %s. Nothing was changed." % (getattr(e, "strerror", None) or e))
             _MEM.clear()
         else:
             _MEM.clear()
@@ -448,8 +465,12 @@ def load_connections():
                         c["client_secret_protected"] = protect_secret(str(c.pop("client_secret")))
                 data["version"] = 3
                 client_write("connections.json", data)
-            except (OSError, ConfigError):
-                pass
+            except (OSError, ConfigError):   # the secrets stay readable on disk: say so, and do not claim they are encrypted
+                _STATE["plain_failed"] = True
+            else:
+                _STATE["plain_failed"] = False
+        elif not plain:
+            _STATE["plain_failed"] = False
         return out
 
 

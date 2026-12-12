@@ -92,6 +92,8 @@ each version. To update:
 
 The photo add-ons stay installed, so you do not need to repeat step 4 of "Get started" unless the CHANGELOG says so.
 
+**Coming from version 0.1.0?** That version kept its data in a `user-data` folder inside the program folder, and later versions do not read it. Before you delete the old program folder, note down your Client IDs and Client Secrets (or keep them in the Developer Portal), then delete the folder. In the new version, connect your accounts again and choose whether to save them.
+
 ### For advanced users: Git and GitHub Desktop
 
 If you already use Git or GitHub Desktop, get the program by cloning `https://github.com/revizto/blueprints` instead of

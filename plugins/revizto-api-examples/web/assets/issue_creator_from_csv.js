@@ -35,7 +35,7 @@ function waitForSignin() {
   clearInterval(signinTimer); const t0 = Date.now();
   signinTimer = setInterval(async () => {
     try { S.conns = await RV.api('/api/connections'); } catch (e) { return; }   /* only the account state: the choices the user made meanwhile stay as they are */
-    if (signedIn()) { clearInterval(signinTimer); S.notice = ''; S.error = ''; loadLicenses(); }
+    if (signedIn()) { clearInterval(signinTimer); S.notice = ''; S.error = ''; loadLicenses(true); }
     else if (Date.now() - t0 > 300000) { clearInterval(signinTimer); S.notice = ''; renderMsg(); }
   }, 1500);
 }
@@ -44,8 +44,8 @@ function fail(e, what, connId) {
   if (e.auth) { signedOut(connId || S.conn); if (!connId || connId === S.conn) S.error = 'Your Revizto session ended. Sign in again.'; } else S.error = what + ': ' + e.message;
   renderAll();
 }
-async function loadLicenses() {
-  S.licenses = []; S.projects = []; S.license = S.project = ''; S.error = ''; S.loading = false;
+async function loadLicenses(keep) {   /* keep: the same account is being refreshed (after a sign-in), so a project chosen already stays chosen if it still exists */
+  S.licenses = []; S.projects = []; if (!keep) S.license = S.project = ''; S.error = ''; S.loading = false;
   renderAll();
   if (!signedIn()) return;
   const conn = S.conn, stale = () => S.conn !== conn;
@@ -56,7 +56,9 @@ async function loadLicenses() {
     const lic = await RV.api('/api/license-projects?connection=' + conn + '&account=' + r.accounts[0].uuid); if (stale()) return;
     S.licenses = lic; S.projects = lic.flatMap((l) => l.projects);
   } catch (e) { if (stale()) return; S.loading = false; return fail(e, 'Projects'); }
-  S.loading = false; renderAll();
+  S.loading = false;
+  if (keep && S.project && !S.projects.some((p) => p.uuid === S.project)) { S.license = S.project = ''; invalidate(); return; }   /* the chosen project is gone: only then is the preview discarded */
+  renderAll();
 }
 
 /* ---------- the issue origin, its options and the CSV template ---------- */
@@ -144,7 +146,11 @@ function renderPreview() {
     if (prev.unknown) lines.push(plural(prev.unknown, 'row') + (prev.unknown === 1 ? ' has' : ' have') + ' an unknown outcome from an earlier run (the program stopped before Revizto answered). They are skipped: look for them in Revizto before adding them again.');
     n.append(mk('span', '', lines.join(' ')));
     const b = mk('button', 'ap-btn alt', 'Forget saved progress'); b.type = 'button'; b.disabled = S.running;
-    b.addEventListener('click', async () => { try { S.plan = Object.assign(S.plan, await RV.api(BASE + '/forget', {import: d.import})); } catch (e) { S.error = e.message; } renderAll(); });
+    b.addEventListener('click', async () => {
+      const gen = previewGen;   /* an answer for a plan that is no longer the one on screen is thrown away */
+      try { const r = await RV.api(BASE + '/forget', {import: d.import}); if (gen === previewGen && S.plan === d) S.plan = Object.assign(S.plan, r); } catch (e) { if (gen === previewGen && S.plan === d) S.error = e.message; }
+      renderAll();
+    });
     n.append(b);
   }
   const sum = mk('div', 'cv-sum');

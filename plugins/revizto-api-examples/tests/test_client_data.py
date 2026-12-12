@@ -130,6 +130,33 @@ class ClientData(unittest.TestCase):
         self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
         self.assertFalse((self.custom / "mine" / "connections.json").exists())   # and nothing was left in the new folder
 
+    def test_a_move_stops_when_the_old_data_cannot_be_read(self):
+        config.set_client_data("standard")
+        self.add()
+        old = config.client_dir()
+        (old / "csv-issue-runs.json").write_text("{ not json", encoding="utf-8")
+        with self.assertRaises(config.ConfigError):
+            config.set_client_data("custom", str(self.custom / "mine"))
+        self.assertEqual(config.client_dir(), old)
+        self.assertTrue((old / "connections.json").exists())   # nothing was deleted
+        self.assertFalse((self.custom / "mine" / "connections.json").exists())
+
+    def test_a_move_is_undone_when_the_choice_cannot_be_written(self):
+        config.set_client_data("standard")
+        c = self.add()
+        old = config.client_dir()
+        real = config._write_choice
+        config._write_choice = lambda *a, **k: (_ for _ in ()).throw(OSError("disk full"))
+        try:
+            with self.assertRaises(config.ConfigError):
+                config.set_client_data("custom", str(self.custom / "mine"))
+        finally:
+            config._write_choice = real
+        self.assertEqual(config.client_dir(), old)
+        self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
+        mine = self.custom / "mine"
+        self.assertFalse(mine.exists() and any(mine.iterdir()))   # no copy and no marker left behind
+
     @unittest.skipUnless(os.name == "nt", "plaintext secrets are encrypted on Windows only")
     def test_a_plaintext_secret_in_an_adopted_folder_is_encrypted(self):
         config.write_json(self.custom / "connections.json", {"version": 1, "connections": [

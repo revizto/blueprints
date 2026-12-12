@@ -327,8 +327,12 @@ def check_file(index, raw, image):
 def verify_file(a):
     """Raises OSError unless the file is still exactly what the preview approved: a regular file at the same place inside the approved folder,
     reached without passing a link or junction, with the same size and modification time."""
-    root, path = os.path.normcase(a["root"]), os.path.normcase(a["path"])
-    if not (path.startswith(root + os.sep)) or os.path.normcase(os.path.realpath(a["path"])) != path:
+    root, path = os.path.normcase(os.path.normpath(a["root"])), os.path.normcase(os.path.normpath(a["path"]))
+    try:
+        inside = path != root and os.path.commonpath([root, path]) == root   # also right for a drive root such as D:\
+    except ValueError:   # another drive
+        inside = False
+    if not inside or os.path.normcase(os.path.realpath(a["path"])) != path:
         raise OSError("moved")
     d = os.path.dirname(a["path"])
     while os.path.normcase(d) != root:   # every folder between the approved folder and the file
@@ -713,6 +717,8 @@ def report_rows(plan, results, which):
             col = len(header) - 1
         for e in plan["rows"]:
             res = results.get(e["row"])
+            if res and res["state"] in ("created", "created_warn", "unknown"):
+                continue   # handled in an earlier run: never offered for a retry, whatever the file says now
             if e["state"] == "error":
                 message = "; ".join(e["errors"])
             elif res and res["state"] == "failed":
@@ -727,7 +733,7 @@ def report_rows(plan, results, which):
     out = []
     for e in plan["rows"]:
         res = results.get(e["row"])
-        if e["state"] == "error":
+        if e["state"] == "error" and not (res and res["state"] in ("created", "created_warn", "unknown")):
             line = [e["row"], e["title"], "Not sent: error in the file", "", "", "; ".join(e["errors"])]
         elif res:
             line = [e["row"], e["title"], RESULT_TEXT.get(res["state"], res["state"]), res.get("number") or "", res.get("uuid") or "", res.get("message") or ""]

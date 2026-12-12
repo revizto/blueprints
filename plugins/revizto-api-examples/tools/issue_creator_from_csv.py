@@ -152,15 +152,15 @@ def api_run_start(req):
     plan = _plan(req)
     if not SESSION["writes_allowed"]:
         raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header before creating issues.")
+    skip = bool(req.body.get("skip_created", True))
+    _apply_previous(plan)   # reads the saved progress first: if that fails, nothing has been reserved
     with _LOCK:
         now = time.time()
         # a run whose page went quiet no longer blocks a new one, but never while one of its rows is still being sent: that request can take minutes
         if RUN["id"] and RUN["id"] != plan["id"] and (now - RUN["last"] < RUN_IDLE or any(p["busy"] for p in PLANS.values())):
             raise ApiError("Another import is still running. Wait for it to finish or stop it first.")
         RUN.update(id=plan["id"], last=now)
-    skip = bool(req.body.get("skip_created", True))
-    plan["skip"] = skip
-    _apply_previous(plan)
+        plan["skip"] = skip
     todo = []
     for e in plan["plan"]["rows"]:
         if e["state"] == "error":
