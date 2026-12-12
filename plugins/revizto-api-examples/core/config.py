@@ -346,6 +346,7 @@ def client_data_status():
             "encrypted": os.name == "nt" and not _STATE.get("plain_failed"), "locked": locked, "notice": notice}
 
 
+_ABSENT = {"__absent__": True}   # what client_read gives for a file that does not exist (a file holding null gives None)
 MARKER = ".move-in-progress"   # present in a folder while a move into it is half done: such a folder is not saved data
 
 
@@ -449,9 +450,12 @@ def _set_client_data(mode, path=""):
         others = {}
         for name in CLIENT_FILES:
             if name != "connections.json":
-                v = client_read(name, None)
-                if v is not None:
-                    others[name] = v
+                v = client_read(name, _ABSENT)
+                if v == _ABSENT:
+                    continue   # there is no such file
+                if v is None:   # a file that is there but holds null: moving it would turn it into "nothing saved", which is not what it says
+                    raise ConfigError("The saved file %s is not in the expected format, so the location was not changed. Fix or delete that file, then try again." % name)
+                others[name] = v
         if new is not None:
             _stage(new, conns, others)   # raises, with nothing changed, if the copy or the encryption fails
             try:

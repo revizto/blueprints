@@ -335,6 +335,17 @@ class ClientData(unittest.TestCase):
         self.assertTrue((old / "connections.json").exists())   # nothing was deleted
         self.assertFalse((self.custom / "mine" / "connections.json").exists())
 
+    def test_a_move_stops_when_a_saved_file_holds_null(self):
+        config.set_client_data("standard")
+        self.add()
+        old = config.client_dir()
+        (old / "csv-issue-runs.json").write_text("null", encoding="utf-8")   # a progress file that is there but empty of meaning
+        with self.assertRaises(config.ConfigError) as cm:
+            config.set_client_data("custom", str(self.custom / "mine"))
+        self.assertIn("csv-issue-runs.json", str(cm.exception))
+        self.assertEqual(config.client_dir(), old)
+        self.assertEqual((old / "csv-issue-runs.json").read_text(encoding="utf-8"), "null")   # kept, not dropped
+
     def test_a_move_is_undone_when_the_choice_cannot_be_written(self):
         config.set_client_data("standard")
         c = self.add()
