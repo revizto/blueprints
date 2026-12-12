@@ -35,7 +35,10 @@ _ENV = os.environ.get("REVIZTO_API_EXAMPLES_DATA")
 
 def _standard_dir():
     if _ENV:
-        return Path(_ENV)
+        folder = Path(_ENV).expanduser().resolve()
+        if folder == ROOT or ROOT in folder.parents:   # the program folder is what gets zipped and shared: nothing of the user's may live in it
+            raise SystemExit("REVIZTO_API_EXAMPLES_DATA must point to a folder outside the program folder (%s). Remove it or choose another folder." % ROOT)
+        return folder
     if os.name == "nt":
         return Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming")) / APP_FOLDER
     if sys.platform == "darwin":

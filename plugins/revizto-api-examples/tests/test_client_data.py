@@ -110,6 +110,16 @@ class ClientData(unittest.TestCase):
             config._STATE.clear()
             config._STATE.update(saved)
 
+    def test_the_data_folder_override_cannot_point_inside_the_program_folder(self):
+        import subprocess
+        for inside in (config.ROOT / "user-data", config.ROOT):
+            env = dict(os.environ, REVIZTO_API_EXAMPLES_DATA=str(inside))
+            r = subprocess.run([sys.executable, "-B", "-c", "import core.config"], cwd=str(config.ROOT), env=env, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0, inside)
+            self.assertIn("outside the program folder", r.stderr)
+        env = dict(os.environ, REVIZTO_API_EXAMPLES_DATA=str(self.custom))
+        self.assertEqual(subprocess.run([sys.executable, "-B", "-c", "import core.config"], cwd=str(config.ROOT), env=env, capture_output=True).returncode, 0)
+
     def test_saving_is_offered_on_windows_only(self):
         src = (Path(config.__file__)).read_text(encoding="utf-8")
         self.assertIn('SAVING_SUPPORTED = os.name == "nt"', src)   # the data-folder override must not switch saving on elsewhere

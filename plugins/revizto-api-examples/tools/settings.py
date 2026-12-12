@@ -100,10 +100,15 @@ def api_client_data_set(req):
 @route("POST", "/api/client-data/forget")
 def api_client_data_forget(req):
     """Delete every saved account and every other piece of saved client data, and sign everything out."""
-    try:
-        for c in config.load_connections():
-            AUTH.sign_out(c.id)
-    except config.ConfigError:
-        pass
-    config.forget_client_data()
+    from tools import issue_creator_from_csv   # an import in progress must not lose its record of the row being sent
+
+    def forget():
+        try:
+            for c in config.load_connections():
+                AUTH.sign_out(c.id)
+        except config.ConfigError:
+            pass
+        config.forget_client_data()
+
+    issue_creator_from_csv.run_if_idle(forget)
     return config.client_data_status()

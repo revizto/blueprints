@@ -307,6 +307,15 @@ def api_report(req):
     return {"filename": "issue-creator-%s.csv" % names[which], "text": ci.write_csv([head] + rows, plan["plan"]["delimiter"]), "rows": len(rows)}
 
 
+def run_if_idle(action):
+    """Run `action` only while no import is running or sending a row, and keep new imports out until it is done (used by Settings before it
+    forgets saved data, which would delete the record of a row that is being sent)."""
+    with _LOCK:
+        if RUN["id"] and (time.time() - RUN["last"] < RUN_IDLE or any(p["busy"] for p in PLANS.values())):
+            raise ApiError("An import in Issue Creator from CSV is running. Wait until it ends, then try again.")
+        return action()
+
+
 @route("POST", BASE + "/forget")
 def api_forget(req):
     plan = _plan(req)

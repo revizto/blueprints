@@ -616,6 +616,16 @@ class Run(unittest.TestCase):
         tool.api_run_end(self.req({"import": a["import"]}))
         tool.api_forget(self.req({"import": b["import"]}))
 
+    def test_saved_accounts_cannot_be_forgotten_during_an_import(self):
+        from tools import settings as st
+        p = self.preview([{"Issue Title": "a"}])
+        tool.api_run_start(self.req({"import": p["import"]}))
+        with self.assertRaises(ApiError):
+            st.api_client_data_forget(self.req({}))
+        self.assertEqual(config.get_connection(self.conn.id).id, self.conn.id)   # nothing was deleted
+        tool.api_run_end(self.req({"import": p["import"]}))
+        st.api_client_data_forget(self.req({}))
+
     def test_the_progress_of_more_than_fifty_files_is_kept(self):
         for i in range(60):
             csv_progress.mark("fp%d" % i, "p", "o", 2, "created", "u%d" % i, i)
