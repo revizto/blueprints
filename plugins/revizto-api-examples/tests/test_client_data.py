@@ -360,8 +360,8 @@ class ClientData(unittest.TestCase):
     def test_a_move_stops_when_an_account_record_is_malformed(self):
         config.set_client_data("standard")
         old = config.client_dir()
-        good = {"id": "a", "region": region_ids()[0], "client_id": "c", "client_secret": SECRET, "accounts": []}
-        for bad in ({"region": region_ids()[0], "client_id": "c2", "client_secret": SECRET},   # no id, but the Client ID and Secret are still there
+        good = {"id": "a", "region": region_ids()[0], "client_id": "c", "client_secret": "placeholder", "accounts": []}
+        for bad in ({"region": region_ids()[0], "client_id": "c2", "client_secret": "placeholder"},   # no id, but the Client ID and Secret are still there
                     "text", None, {"id": "b", "region": "", "client_id": "c3"}):
             text = json.dumps({"version": 3, "connections": [good, bad]})
             (old / "connections.json").write_text(text, encoding="utf-8")
