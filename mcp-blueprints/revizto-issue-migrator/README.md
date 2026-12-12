@@ -122,6 +122,7 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 | A status, type or person is unmatched on **Map fields** | The target has no status or type with that id or name, or no member with that e-mail. Choose a home for it in the map; a run cannot be approved while a gap remains. |
 | An issue's outcome is **Not confirmed yet** | Revizto's answer to its create was lost, so the copy may or may not exist. It is never sent again blind: use **Check and retry** in the run panel. The Issue Migrator looks for the copy by its own tag (`migrated-from-<source project id>-<source issue id>`) and adopts it if it is there; it never takes over another issue's copy. |
 | **Review and approve…** stays off with "Reading the target project…" or "The duplicate check of the target is not complete" | Approval waits until the target's workflow, members and existing copies are all read and every value is mapped. If the target holds more copies from this source than the check reads, approval stays blocked so nothing is copied twice: use a new target project. |
+| **Review and approve…** stays off with "The last run has issues with more than one copy in the target" | Delete the extra copies in Revizto and press **Check for duplicates**, or **Done** to stop tracking them (it asks first). |
 | **Review and approve…** stays off with "The last run still has issues to check" | An earlier run has creates Revizto has not confirmed. Use **Check and retry** or **Create again** in the run panel, or **Done** to stop tracking them: those issues are unticked, so a new run cannot copy them again blind. |
 | **Review and approve…** stays off with "An interrupted run on this connection is waiting" | This connection has a run that was interrupted, saved on this device. Use **Continue** or **Discard** in the banner; switching to the connection shows the banner too. |
 | "This run is open in another tab or window" | One tab at a time runs a connection's migration. Pause or close it in the other tab, then **Resume** here; a closed tab frees it within a minute. The run continues from the progress saved there. |
@@ -160,8 +161,8 @@ The target project is the record. Before every create, the Issue Migrator looks 
 tag (`migrated-from-<source project id>-<source issue id>`): one copy is adopted, several are flagged for you, none is
 created. Each comment it writes starts with a `Copy ref:` line, and it reads the issue's comments before writing one,
 so a comment that already landed is never written again. Anything Revizto did not confirm is never sent again on its
-own: it is looked for, and **Create again** or **Send again** is your decision. Progress saved in your browser lets a
-run resume; it is not what prevents duplicates.
+own, however long it takes to arrive: it is looked for, and **Create again** or **Send again** is your decision, which
+a later duplicate check cancels. Progress saved in your browser lets a run resume; it is not what prevents duplicates.
 
 **One person at a time per target.** Revizto cannot create an issue only if it is absent, so two people (or two
 browsers) starting the same migration at the same moment can both create a copy. The Issue Migrator cannot prevent
@@ -171,7 +172,8 @@ copies of each issue in the target and flags any issue with more than one. A fla
 migrated. Once you delete the extra copies and check again, the flag clears to what the target now holds: if the
 copy left is the run's own, the issue is migrated again; if it is another copy, the issue waits as **Not confirmed
 yet** until **Check and retry** reads that copy back and adopts it; if none is left, it is **Not found yet** and
-**Create again** makes one. The run panel, the Report and its CSV
+**Create again** makes one. A run with a flagged issue stays in the run panel, saved, across every reopen, and a new
+run waits until it is settled; **Done** checks first and asks before it stops tracking a flagged issue. The run panel, the Report and its CSV
 show when the run was last checked; a check that could not read the target, or that is older than the run's last
 change, says **Not checked for duplicates**, never "clean".
 
