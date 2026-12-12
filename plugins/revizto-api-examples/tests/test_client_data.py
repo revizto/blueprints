@@ -1,4 +1,5 @@
 """Where client data lives: the standard folder, a folder the user chooses, or memory only; and the encrypted Client Secret."""
+import json
 import os
 import shutil
 import sys
@@ -354,6 +355,19 @@ class ClientData(unittest.TestCase):
             with self.assertRaises(config.ConfigError, msg=text):
                 config.set_client_data("custom", str(self.custom / "mine"))
             self.assertEqual((old / "connections.json").read_text(encoding="utf-8"), text)   # kept, not deleted
+            self.assertEqual(config.client_dir(), old)
+
+    def test_a_move_stops_when_an_account_record_is_malformed(self):
+        config.set_client_data("standard")
+        old = config.client_dir()
+        good = {"id": "a", "region": region_ids()[0], "client_id": "c", "client_secret": SECRET, "accounts": []}
+        for bad in ({"region": region_ids()[0], "client_id": "c2", "client_secret": SECRET},   # no id, but the Client ID and Secret are still there
+                    "text", None, {"id": "b", "region": "", "client_id": "c3"}):
+            text = json.dumps({"version": 3, "connections": [good, bad]})
+            (old / "connections.json").write_text(text, encoding="utf-8")
+            with self.assertRaises(config.ConfigError, msg=str(bad)):
+                config.set_client_data("custom", str(self.custom / "mine"))
+            self.assertEqual((old / "connections.json").read_text(encoding="utf-8"), text)   # nothing was lost
             self.assertEqual(config.client_dir(), old)
 
     def test_a_second_copy_cannot_save_preferences(self):

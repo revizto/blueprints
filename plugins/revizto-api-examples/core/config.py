@@ -563,6 +563,8 @@ def load_connections():
         data = client_read("connections.json", {"connections": []})
         if not isinstance(data, dict) or not isinstance(data.get("connections"), list):   # a file of the wrong shape is not "no accounts": nothing may be moved or deleted on that basis
             raise ConfigError("The saved accounts file (connections.json) is not in the expected format. Fix or delete that file, then try again.")
+        if any(not (isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id")) for c in data["connections"]):   # a record that cannot be used may still hold a recoverable Client ID and Secret
+            raise ConfigError("The saved accounts file (connections.json) contains an invalid account record. Fix that record before saving or changing location.")
         out, locked, plain, locked_rows = [], 0, False, []
         for c in data["connections"]:
             if isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id"):   # an older "name" field is ignored
