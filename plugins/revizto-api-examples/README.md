@@ -53,6 +53,8 @@ right folder. Type `py revizto_api_examples.py` and press **Enter**.
 
 To stop the program, choose **Quit** in the **Menu** at the top right of the page, or close the black window.
 
+Run only one copy at a time. If a second copy is started while the first is still running, it saves nothing (accounts and import progress stay in memory) and says so, so that two copies cannot create the same issues twice.
+
 The first time, you are asked to read and agree to the Terms before anything works. Your name, the time and the version
 of the Terms are saved in your standard program-data folder (see "Your data and privacy"). If the Terms change, you are asked again.
 

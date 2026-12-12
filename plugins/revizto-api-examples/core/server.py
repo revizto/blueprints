@@ -238,6 +238,7 @@ def run():
     if httpd is None:
         raise SystemExit("Could not start the local server.")
     SERVER["httpd"] = httpd
+    alone = config.claim_data_folder()
     SESSION["port"] = httpd.server_address[1]
     url = "http://127.0.0.1:%d/" % SESSION["port"]
     print("=" * 66)
@@ -246,6 +247,8 @@ def run():
     print(" Your preferences are kept in: %s" % config.USER_DATA)
     cd = config.client_dir()
     print(" Your accounts and project data are %s" % ("saved in: %s" % cd if cd else "kept in memory only (not saved)"))
+    if not alone:
+        print(" Another copy of %s is already running for you, so this copy saves nothing\n (accounts and import progress stay in memory). Close the other copy to use your saved data." % APP_NAME)
     print("=" * 66)
     if settings["open_browser"]:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

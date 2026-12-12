@@ -106,9 +106,34 @@ def _choice():
     path = c.get("path") if isinstance(c.get("path"), str) else ""
     if mode == "custom" and not path:
         mode = "unset"
-    if not SAVING_SUPPORTED:
-        mode = "none"
+    if not SAVING_SUPPORTED or _STATE.get("shared"):
+        mode = "none"   # a second copy of the program keeps client data in memory, so two copies never write the same files
     return mode, path
+
+
+def claim_data_folder():
+    """Called once at start-up. The first copy of the program running for this user holds a lock for as long as it runs; a second copy cannot
+    get it and keeps client data in memory only (nothing is read or written), so the two cannot overwrite each other's import progress or run
+    the same import twice. Returns False for such a second copy. The operating system releases the lock when the program ends, however it ends."""
+    try:
+        USER_DATA.mkdir(parents=True, exist_ok=True)
+        f = open(USER_DATA / "instance.lock", "a+")
+    except OSError:
+        return True   # the folder cannot be used at all: the usual messages about it will follow, and there is nothing to protect
+    try:
+        f.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        f.close()
+        _STATE["shared"] = True
+        return False
+    _STATE["lockfile"] = f   # kept open on purpose
+    return True
 
 
 def client_dir():
@@ -252,6 +277,8 @@ def client_data_status():
             notice = notice or str(e)
     if _STATE.get("plain_failed"):
         notice = notice or "The Client Secrets in the saved accounts file could not be encrypted, so they are still readable on disk. Connect the accounts again, or choose another location."
+    if _STATE.get("shared"):
+        notice = "Another copy of the program is already running and using your saved data, so this copy keeps your accounts in memory only and saves nothing. Close the other copy and start this one again to use your saved accounts."
     return {"supported": SAVING_SUPPORTED, "mode": mode, "needsChoice": SAVING_SUPPORTED and mode == "unset", "saving": d is not None,
             "folder": str(d) if d else "", "standardFolder": str(USER_DATA / CLIENT_SUBFOLDER), "preferencesFolder": str(USER_DATA),
             "encrypted": os.name == "nt" and not _STATE.get("plain_failed"), "locked": locked, "notice": notice}
@@ -304,6 +331,8 @@ def set_client_data(mode, path=""):
     has been copied there; if that fails, nothing changes. Returns the warnings about the chosen folder."""
     if not SAVING_SUPPORTED:
         raise ConfigError("Saving accounts on this computer is not offered on this system. They are kept in memory only.")
+    if _STATE.get("shared"):
+        raise ConfigError("Another copy of the program is already running and using your saved data, so this copy cannot change where it is saved. Close the other copy and start this one again.")
     if mode not in CLIENT_MODES:
         raise ConfigError("Choose where to save your accounts.")
     warnings = []

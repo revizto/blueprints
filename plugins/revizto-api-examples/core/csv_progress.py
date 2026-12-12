@@ -6,7 +6,6 @@ is missing), or "failed" (Revizto refused it). It keeps the row number, the issu
 The file is written in one step, so a crash cannot leave half of it behind.
 """
 import hashlib
-import threading
 import time
 
 from . import config
@@ -14,7 +13,7 @@ from . import config
 NAME = "csv-issue-runs.json"
 KEEP_DAYS = 90
 KEEP_FILES = 50
-_LOCK = threading.Lock()
+_LOCK = config._LOCK   # the storage lock: a journal update (read, change, write) must not interleave with a change of storage location
 
 
 def fingerprint(raw, project, origin):

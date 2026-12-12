@@ -189,6 +189,53 @@ class ClientData(unittest.TestCase):
         t.join(2)
         self.assertEqual(done, [1])
 
+    def test_a_journal_update_waits_for_a_location_change(self):
+        import threading
+        from core import csv_progress
+        config.set_client_data("standard")
+        done = []
+        t = threading.Thread(target=lambda: (csv_progress.mark("fp", "p", "o", 1, "sending"), done.append(1)))
+        with config._LOCK:   # a move is in progress
+            t.start()
+            t.join(0.3)
+            self.assertEqual(done, [])   # the whole read-change-write waits, not just single reads and writes
+        t.join(2)
+        self.assertEqual(done, [1])
+        self.assertEqual(csv_progress.rows("fp")[1]["state"], "sending")
+
+    def test_a_second_copy_of_the_program_saves_nothing(self):
+        saved = dict(config._STATE)
+        try:
+            config.set_client_data("standard")
+            c = self.add()
+            self.assertTrue(config.claim_data_folder())    # the first copy gets the lock
+            first = config._STATE.pop("lockfile")
+            try:
+                with open(config.USER_DATA / "instance.lock", "a+") as probe:   # stands in for a second copy: it cannot get the lock
+                    probe.seek(0)
+                    if os.name == "nt":
+                        import msvcrt
+                        with self.assertRaises(OSError):
+                            msvcrt.locking(probe.fileno(), msvcrt.LK_NBLCK, 1)
+                    else:
+                        import fcntl
+                        with self.assertRaises(OSError):
+                            fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                config._STATE["lockfile"] = first
+                self.assertFalse(config.claim_data_folder())   # the real second copy
+                self.assertEqual(config.client_dir(), None)    # keeps everything in memory
+                self.assertTrue(config.client_data_status()["notice"])
+                with self.assertRaises(config.ConfigError):
+                    config.set_client_data("custom", str(self.custom / "x"))
+                config.add_connection(region_ids()[0], "other", SECRET, region_ids())   # goes to memory only
+                config._STATE.pop("shared")
+                self.assertEqual(len(config.load_connections()), 1)   # the first copy's saved data is untouched
+            finally:
+                first.close()
+        finally:
+            config._STATE.clear()
+            config._STATE.update(saved)
+
     def test_the_standard_folder_is_outside_the_program_folder(self):
         self.assertNotIn(config.ROOT, [config.USER_DATA, *config.USER_DATA.parents])
 
