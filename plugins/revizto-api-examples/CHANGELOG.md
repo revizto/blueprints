@@ -11,6 +11,7 @@
   (`%APPDATA%\Revizto API Examples` on Windows). Client data (connected accounts, CSV progress, last Object Data Checker session, the Pictures and Attachments Folder default) is saved only if you say yes the
   first time (asked after the Terms), in the standard folder or in a folder you choose outside the program folder. On Windows the Client Secret is encrypted for your Windows user. On a Mac or Linux nothing
   is saved. Settings has a new "Where your accounts are saved" section: Change location, Stop saving accounts, Forget saved accounts.
+- Issue Creator from CSV: a row whose outcome was unknown (for example the connection was lost) is no longer created again when the same file is uploaded again; the saved progress is read again when a run starts and before every row, so two open pages cannot create duplicates; an import is never allowed to start while another one is still sending a row; and the reports include the issue numbers of rows created in earlier runs.
 - The program is now downloaded as a ready-to-run ZIP from the GitHub Releases page (one folder, no need to download the whole repository).
 - Issue Creator from Photos now places issues with Revizto's own X, Y, Z coordinates in feet (no axis swap), with the camera above the issue.
 

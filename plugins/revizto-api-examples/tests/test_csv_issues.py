@@ -607,6 +607,66 @@ class Run(unittest.TestCase):
         self.assertEqual((again["previous"], again["rows"][0]["previous"]), ({"created": 0, "unknown": 1}, "unknown"))
         self.assertEqual(self.run_all(again)[0]["rows"], [])
 
+    def test_a_lost_response_is_not_sent_again_when_the_same_file_is_uploaded_again(self):
+        self.behaviour["lost"] = "lost"
+        rows = [{"Issue Title": "lost"}, {"Issue Title": "fine"}]
+        p = self.preview(rows)
+        self.run_all(p)
+        tool.PLANS.clear()   # the program was restarted, or the page was closed
+        n = len(self.sent)
+        again = self.preview(rows)
+        self.assertEqual((again["previous"], again["rows"][0]["previous"]), ({"created": 1, "unknown": 1}, "unknown"))
+        self.assertEqual(self.run_all(again)[0]["rows"], [])
+        self.assertEqual(len(self.sent), n)
+
+    def test_a_second_preview_made_before_the_first_import_finished_cannot_create_duplicates(self):
+        rows = [{"Issue Title": "a"}, {"Issue Title": "b"}]
+        a, b = self.preview(rows), self.preview(rows)   # two browser tabs, both previewed before anything was created
+        self.run_all(a)
+        self.assertEqual(len(self.sent), 2)
+        start = tool.api_run_start(self.req({"import": b["import"]}))
+        self.assertEqual(start["rows"], [])   # the journal is read again when the run starts
+        tool.api_create_row(self.req({"import": b["import"], "row": 2}))   # and again before every row, even if a page asks for it anyway
+        self.assertEqual(len(self.sent), 2)
+        res = tool.api_create_row(self.req({"import": b["import"], "row": 3}))
+        self.assertEqual((res["state"], len(self.sent)), ("created", 2))
+        tool.api_run_end(self.req({"import": b["import"]}))
+
+    def test_a_deliberate_second_run_is_still_possible(self):
+        p = self.preview([{"Issue Title": "a"}])
+        self.run_all(p)
+        again = self.preview([{"Issue Title": "a"}])
+        self.run_all(again, skip=False)
+        self.assertEqual(len(self.sent), 2)
+
+    def test_the_lock_is_kept_while_a_row_is_still_being_sent(self):
+        a, b = self.preview([{"Issue Title": "a"}]), self.preview([{"Issue Title": "b"}])
+        tool.api_run_start(self.req({"import": a["import"]}))
+        tool.RUN["last"] = 0.0                       # the page has been quiet for longer than the idle limit ...
+        tool.PLANS[a["import"]]["busy"] = True       # ... but a request is still running
+        with self.assertRaises(ApiError):
+            tool.api_run_start(self.req({"import": b["import"]}))
+        tool.api_run_end(self.req({"import": a["import"]}))
+        self.assertEqual(tool.RUN["id"], a["import"])   # not released while busy
+        tool.PLANS[a["import"]]["busy"] = False
+        tool.api_run_start(self.req({"import": b["import"]}))
+        tool.api_run_end(self.req({"import": b["import"]}))
+
+    def test_reports_after_a_resumed_import_include_what_earlier_runs_did(self):
+        self.behaviour["lost"] = "lost"
+        rows = [{"Issue Title": "a"}, {"Issue Title": "lost"}, {"Issue Title": "b"}]
+        p = self.preview(rows)
+        tool.api_run_start(self.req({"import": p["import"]}))
+        done = tool.api_create_row(self.req({"import": p["import"], "row": 2}))
+        tool.api_create_row(self.req({"import": p["import"], "row": 3}))   # unknown outcome
+        tool.api_run_end(self.req({"import": p["import"]}))
+        again = self.preview(rows)
+        self.run_all(again)   # only row 4 is new
+        full = tool.api_report(self.req(query={"import": again["import"], "which": "full"}))["text"]
+        self.assertNotIn("Not created", full)
+        self.assertIn(done["uuid"], full)
+        self.assertEqual(tool.api_report(self.req(query={"import": again["import"], "which": "attention"}))["rows"], 1)
+
     def test_files_are_sent_as_the_preview_and_as_comments(self):
         d = Path(self.tmp.name)
         (d / "p.png").write_bytes(Files.PNG)

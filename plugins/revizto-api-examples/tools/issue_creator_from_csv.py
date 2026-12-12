@@ -108,21 +108,34 @@ def api_preview(req):
         camera_ft = cam * (ci.FEET_PER_METER if unit == "meters" else 1.0)
     built = ci.build_plan(req.raw, project, origin, unit, camera_ft, _lookups(conn, project, origin), req.query.get("folder"))
     fp = csv_progress.fingerprint(req.raw, project, origin)
-    before = csv_progress.rows(fp)
-    previous = {"created": 0, "unknown": 0}
-    for e in built["rows"]:
-        p = before.get(e["row"])
-        if p and p.get("state") in ("created", "created_warn", "sending"):
-            e["previous"] = "unknown" if p["state"] == "sending" else p["state"]
-            previous["unknown" if e["previous"] == "unknown" else "created"] += 1
     plan = {"id": uuid.uuid4().hex, "conn": conn.id, "project": project, "project_id": project_id, "origin": origin, "unit": unit, "fp": fp, "plan": built,
-            "results": {}, "busy": False, "previous": previous, "name": os.path.basename(str(req.query.get("name") or "file.csv"))[:120], "made": time.time()}
+            "results": {}, "busy": False, "skip": True, "previous": {"created": 0, "unknown": 0}, "name": os.path.basename(str(req.query.get("name") or "file.csv"))[:120], "made": time.time()}
+    _apply_previous(plan)
     with _LOCK:
         PLANS[plan["id"]] = plan
         for old in sorted(PLANS.values(), key=lambda p: p["made"])[:-MAX_PLANS]:
             if RUN["id"] != old["id"]:
                 PLANS.pop(old["id"], None)
     return _public(plan)
+
+
+PREVIOUS_STATES = ("created", "created_warn", "sending", "unknown")   # saved states that mean "do not create this row again without asking"
+
+
+def _apply_previous(plan):
+    """Mark the rows an earlier run already handled, from the progress journal as it is right now (not as it was at preview, another page may
+    have created rows since). A row left as "sending" or "unknown" counts as unknown: it may exist in Revizto."""
+    before = csv_progress.rows(plan["fp"])
+    previous = {"created": 0, "unknown": 0}
+    for e in plan["plan"]["rows"]:
+        e.pop("previous", None)
+        e.pop("prev", None)
+        p = before.get(e["row"])
+        if p and p.get("state") in PREVIOUS_STATES and e["row"] not in plan["results"]:
+            e["previous"] = "unknown" if p["state"] in ("sending", "unknown") else p["state"]
+            e["prev"] = p
+            previous["unknown" if e["previous"] == "unknown" else "created"] += 1
+    plan["previous"] = previous
 
 
 def _plan(req):
@@ -141,10 +154,13 @@ def api_run_start(req):
         raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header before creating issues.")
     with _LOCK:
         now = time.time()
-        if RUN["id"] and RUN["id"] != plan["id"] and now - RUN["last"] < RUN_IDLE:
+        # a run whose page went quiet no longer blocks a new one, but never while one of its rows is still being sent: that request can take minutes
+        if RUN["id"] and RUN["id"] != plan["id"] and (now - RUN["last"] < RUN_IDLE or any(p["busy"] for p in PLANS.values())):
             raise ApiError("Another import is still running. Wait for it to finish or stop it first.")
         RUN.update(id=plan["id"], last=now)
     skip = bool(req.body.get("skip_created", True))
+    plan["skip"] = skip
+    _apply_previous(plan)
     todo = []
     for e in plan["plan"]["rows"]:
         if e["state"] == "error":
@@ -161,7 +177,8 @@ def api_run_start(req):
 @route("POST", BASE + "/run/end")
 def api_run_end(req):
     with _LOCK:
-        if RUN["id"] == str(req.body.get("import") or ""):
+        plan = PLANS.get(str(req.body.get("import") or ""))
+        if RUN["id"] == str(req.body.get("import") or "") and not (plan and plan["busy"]):   # not while a row is still being sent
             RUN.update(id=None, last=0.0)
     return {"ok": True}
 
@@ -218,6 +235,14 @@ def _create_row(plan, row):
         return done
     if not SESSION["writes_allowed"]:
         raise ApiError("The program is in read-only mode. Untick \"Read-only\" in the page header before creating issues.")
+    if plan.get("skip", True):   # the journal is read again here: another page may have handled this row since the preview
+        p = csv_progress.rows(plan["fp"]).get(row)
+        if p and p.get("state") in PREVIOUS_STATES:
+            unknown = p["state"] in ("sending", "unknown")
+            res = {"row": row, "state": "unknown" if unknown else p["state"], "number": p.get("number"), "uuid": p.get("uuid"),
+                   "message": "Not sent again: an earlier run may already have created this issue. Check Revizto." if unknown else "Not sent again: already created in an earlier run."}
+            plan["results"][row] = res
+            return res
     conn = config.get_connection(plan["conn"])
     try:
         image = _read(entry["image"]) if entry["image"] else None
@@ -267,7 +292,14 @@ def api_report(req):
     which = str(req.query.get("which") or "full")
     if which not in ("full", "failed", "attention"):
         raise ApiError("Choose a report.")
-    head, rows = ci.report_rows(plan["plan"], plan["results"], which)
+    results = {}
+    for e in plan["plan"]["rows"]:   # rows handled in an earlier run keep their issue number and UUID in the reports
+        if e.get("prev"):
+            unknown = e["previous"] == "unknown"
+            results[e["row"]] = {"state": e["previous"], "number": e["prev"].get("number"), "uuid": e["prev"].get("uuid"),
+                                 "message": "Earlier run: it may exist in Revizto, check it." if unknown else "Created in an earlier run."}
+    results.update(plan["results"])
+    head, rows = ci.report_rows(plan["plan"], results, which)
     names = {"full": "import-report", "failed": "failed-rows", "attention": "needs-attention"}
     return {"filename": "issue-creator-%s.csv" % names[which], "text": ci.write_csv([head] + rows, plan["plan"]["delimiter"]), "rows": len(rows)}
 
@@ -278,5 +310,6 @@ def api_forget(req):
     csv_progress.forget(plan["fp"])
     for e in plan["plan"]["rows"]:
         e.pop("previous", None)
+        e.pop("prev", None)
     plan["previous"] = {"created": 0, "unknown": 0}
     return _public(plan)
