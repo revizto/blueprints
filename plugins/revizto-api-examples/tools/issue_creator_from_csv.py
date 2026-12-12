@@ -311,7 +311,7 @@ def api_report(req):
 def api_forget(req):
     plan = _plan(req)
     with _LOCK:
-        if RUN["id"] == plan["id"] or plan["busy"]:
+        if any(p["fp"] == plan["fp"] and (RUN["id"] == p["id"] or p["busy"]) for p in PLANS.values()):   # another tab may be importing the same file
             raise ApiError("An import of this file is running. Forget the saved progress after it ends.")
         csv_progress.forget(plan["fp"])
     for e in plan["plan"]["rows"]:

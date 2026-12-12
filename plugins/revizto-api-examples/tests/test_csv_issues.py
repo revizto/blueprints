@@ -606,6 +606,16 @@ class Run(unittest.TestCase):
         tool.api_run_end(self.req({"import": p["import"]}))
         tool.api_forget(self.req({"import": p["import"]}))
 
+    def test_forgetting_is_refused_while_another_preview_of_the_same_file_is_importing(self):
+        rows = [{"Issue Title": "a"}]
+        a, b = self.preview(rows), self.preview(rows)
+        self.assertNotEqual(a["import"], b["import"])
+        tool.api_run_start(self.req({"import": a["import"]}))
+        with self.assertRaises(ApiError):
+            tool.api_forget(self.req({"import": b["import"]}))   # another tab, same file, same saved progress
+        tool.api_run_end(self.req({"import": a["import"]}))
+        tool.api_forget(self.req({"import": b["import"]}))
+
     def test_the_progress_of_more_than_fifty_files_is_kept(self):
         for i in range(60):
             csv_progress.mark("fp%d" % i, "p", "o", 2, "created", "u%d" % i, i)

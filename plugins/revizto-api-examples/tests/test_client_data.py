@@ -72,6 +72,44 @@ class ClientData(unittest.TestCase):
         config.set_client_data("custom", str(self.custom / "mine"))   # nor must moving
         self.assertIn(locked, config.client_read("connections.json")["connections"])
 
+    @unittest.skipUnless(os.name == "nt", "DPAPI is Windows only")
+    def test_a_move_copies_the_file_when_every_account_is_locked(self):
+        config.set_client_data("standard")
+        locked = {"id": "x", "region": region_ids()[0], "client_id": "c", "client_secret_protected": "AAAA", "accounts": []}
+        config.client_write("connections.json", {"version": 3, "connections": [locked]})
+        self.assertEqual(config.load_connections(), [])   # nothing usable, but the record must not be lost
+        config.set_client_data("custom", str(self.custom / "mine"))
+        self.assertEqual(config.client_read("connections.json")["connections"], [locked])
+
+    def test_the_move_marker_stays_until_the_new_location_is_saved(self):
+        config.set_client_data("standard")
+        self.add()
+        target = self.custom / "mine"
+        real, seen = config._write_choice, []
+        def spy(*a, **k):
+            seen.append((target / config.MARKER).exists())
+            return real(*a, **k)
+        config._write_choice = spy
+        try:
+            config.set_client_data("custom", str(target))
+        finally:
+            config._write_choice = real
+        self.assertEqual(seen, [True])   # a stop at this moment leaves the marker, so the half-finished copy is not trusted later
+        self.assertFalse((target / config.MARKER).exists())   # and it is gone once the choice is saved
+
+    def test_a_lock_that_cannot_be_opened_means_this_copy_saves_nothing(self):
+        saved = dict(config._STATE)
+        lockpath = config.USER_DATA / "instance.lock"
+        config.USER_DATA.mkdir(parents=True, exist_ok=True)
+        lockpath.mkdir()   # a folder in its place: opening it as a file fails
+        try:
+            self.assertFalse(config.claim_data_folder())
+            self.assertIsNone(config.client_dir())
+        finally:
+            lockpath.rmdir()
+            config._STATE.clear()
+            config._STATE.update(saved)
+
     def test_saving_is_offered_on_windows_only(self):
         src = (Path(config.__file__)).read_text(encoding="utf-8")
         self.assertIn('SAVING_SUPPORTED = os.name == "nt"', src)   # the data-folder override must not switch saving on elsewhere

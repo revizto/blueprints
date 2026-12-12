@@ -119,7 +119,8 @@ def claim_data_folder():
         USER_DATA.mkdir(parents=True, exist_ok=True)
         f = open(USER_DATA / "instance.lock", "a+")
     except OSError:
-        return True   # the folder cannot be used at all: the usual messages about it will follow, and there is nothing to protect
+        _STATE["shared"] = True   # without the lock nothing stops two copies from using the same folder, so this one saves nothing
+        return False
     try:
         f.seek(0)
         if os.name == "nt":
@@ -297,7 +298,8 @@ def _unstage(folder):
 
 def _stage(folder, conns, others):
     """Write client data into a folder that holds none yet. On any failure what was written there is removed again.
-    The marker file is written first and removed when every file is in place, so a move that was cut short is recognised and cleaned up later."""
+    The marker file is written first and stays until the new location has been saved (set_client_data removes it then), so a move that was cut short
+    on either side of that moment is recognised and cleaned up later."""
     written = []
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -306,10 +308,9 @@ def _stage(folder, conns, others):
         for name, v in others.items():
             write_json(folder / name, v)
             written.append(name)
-        if conns:
+        if conns or _STATE.get("locked_rows"):   # accounts that cannot be opened here are copied too
             write_json(folder / "connections.json", {"version": 3, "connections": _connection_rows(conns, os.name == "nt")})
             written.append("connections.json")
-        (folder / MARKER).unlink()   # every file is in place
     except (OSError, ConfigError) as e:
         for name in written:
             try:
@@ -378,11 +379,15 @@ def set_client_data(mode, path=""):
             except (OSError, ConfigError) as e:
                 _unstage(new)
                 raise ConfigError("Could not save your choice: %s. Nothing was changed." % (getattr(e, "strerror", None) or e))
+            try:
+                (new / MARKER).unlink()   # the choice is saved: the copy is now the real thing
+            except OSError:
+                pass
             _MEM.clear()
         else:
             _MEM.clear()
             _MEM.update(copy.deepcopy(others))
-            if conns:
+            if conns or _STATE.get("locked_rows"):
                 _MEM["connections.json"] = {"version": 3, "connections": _connection_rows(conns, False)}
             _write_choice(*choice)
         if old is not None:
