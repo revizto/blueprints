@@ -561,8 +561,10 @@ def _clean(region, client_id, client_secret, region_ids):
 def load_connections():
     with _LOCK:
         data = client_read("connections.json", {"connections": []})
+        if not isinstance(data, dict) or not isinstance(data.get("connections"), list):   # a file of the wrong shape is not "no accounts": nothing may be moved or deleted on that basis
+            raise ConfigError("The saved accounts file (connections.json) is not in the expected format. Fix or delete that file, then try again.")
         out, locked, plain, locked_rows = [], 0, False, []
-        for c in (data.get("connections") if isinstance(data, dict) else None) or []:
+        for c in data["connections"]:
             if isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id"):   # an older "name" field is ignored
                 secret = str(c.get("client_secret") or "")
                 if c.get("client_secret_protected"):
@@ -666,6 +668,8 @@ def delete_connection(cid):
 def save_settings(port, open_browser, unit=None, separator=None, camera_height=None, csv_folder=None, photo_epsg=None):
     """Preferences the user can change on the Settings page. The port and the browser choice apply from the next start; the unit and the
     CSV separator are the defaults the tool pages show the next time they open. `unit` and `separator` are left as they are when not given."""
+    if _STATE.get("shared"):   # settings.json also holds the save location, which the copy that owns the data may be changing right now
+        raise ConfigError("Another copy of the program is using your saved settings. Close this copy and change preferences in the other one.")
     if unit is not None and unit not in UNITS:
         raise ConfigError("The unit must be meters or feet.")
     if separator is not None and separator not in SEPARATORS:

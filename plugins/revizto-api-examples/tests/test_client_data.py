@@ -346,6 +346,25 @@ class ClientData(unittest.TestCase):
         self.assertEqual(config.client_dir(), old)
         self.assertEqual((old / "csv-issue-runs.json").read_text(encoding="utf-8"), "null")   # kept, not dropped
 
+    def test_a_move_stops_when_the_accounts_file_has_the_wrong_shape(self):
+        config.set_client_data("standard")
+        old = config.client_dir()
+        for text in ("null", "[]", '{"connections": {"a": 1}}', '{"connections": "x"}'):
+            (old / "connections.json").write_text(text, encoding="utf-8")
+            with self.assertRaises(config.ConfigError, msg=text):
+                config.set_client_data("custom", str(self.custom / "mine"))
+            self.assertEqual((old / "connections.json").read_text(encoding="utf-8"), text)   # kept, not deleted
+            self.assertEqual(config.client_dir(), old)
+
+    def test_a_second_copy_cannot_save_preferences(self):
+        config._STATE["shared"] = True
+        try:
+            with self.assertRaises(config.ConfigError):
+                config.save_settings(8765, True, unit="feet")
+        finally:
+            config._STATE.pop("shared")
+        self.assertEqual(config.save_settings(8765, True, unit="feet")["unit"], "feet")   # the first copy still can
+
     def test_a_move_is_undone_when_the_choice_cannot_be_written(self):
         config.set_client_data("standard")
         c = self.add()
