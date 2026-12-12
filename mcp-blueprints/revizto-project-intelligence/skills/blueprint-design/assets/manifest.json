@@ -1,0 +1,158 @@
+{
+ "skill": "blueprint-design",
+ "version": "2.2.0",
+ "parts": {
+  "adapter.js": "ec6ccb6e5679c0f5bcc518b1749e77e025c9ab657416b5f69b6356ea39018d53",
+  "boot.js": "dde52abf0587ce2136261a6768b2e11275413ffb8c708a8b05c9c394ecd8807f",
+  "bp-10_base.css": "9cb2c49a58bf2826369262eb1b010574420611848b7a4c28026547e88f44cc1f",
+  "bp-20_shell.css": "e760f7770aa7f8c16895cb685d6bf33208e8c1b67d2fd7ff3d1785fc3ef913d5",
+  "bp-30_family.css": "083a92e80c25b28a113956dff015e9c2e6ef34e64414914dda1928c91576909b",
+  "chrome.js": "e10108bc9c6b53f8b037d0d32d54c16b03a7ae6b4b8bceb7e6d4b47b8cc7afde",
+  "conn-chrome.js": "c68ba448614eed653a6a2bcd1399672cf399a4732bc14ed7904ce6879d3fa3b2",
+  "conn-core.js": "39f4f0190ac00c1b7c0ef2b22888e20b11fcfc6f745bfd5fc9a762b8f5338d80",
+  "controls.css": "304cef01ce1b93d8fd7d3597d1bc26867f53f49410c7776de525f90d1f7019e0",
+  "ds-components.css": "3f66623a1a3cf03fed3368e60ac390b02e2a7a72db4cd0f051014480e43acf44",
+  "ds-fonts.css": "f15c13aeec2d68f7d42b8dc905b5662a4852e0c044aafecc39f6d63b58fc1e75",
+  "ds-icons.css": "fbc1faa544b24e0a9dd75508cfa2a22c549496ce97d221baaa1035ea81a0d0dc",
+  "ds-icons.js": "1c3f5d4355df1a537cee86c92712b674b98d75a96a154b85546f9e555ff0115f",
+  "ds-tip.js": "a12ffbffbfbe0fbd67e32adbd8fb37e84df737f3b93b599c3ce3d0d3fd475642",
+  "ds-tokens.css": "383578c5e6346a3519b456ca73490c2feca6729f8a7601a9013d5f94ee5f6f56",
+  "head.html": "4ebd5cddffee2df71dcebcfb06673fbf7f3b8cb2f3ca5c9805bcbd4c449c4925",
+  "host.js": "5e591996f5333f8e7d4e4babd822a30d90235694b2aab331a9985eef2513b7d8",
+  "io.js": "58f20d3e7610a343ab93a266a7e1350158d5ea268043f5307d37d59eb1f9792e",
+  "page.js": "b6419dd0965a04e056768392acef1fc37a6932411ddaa4f4122d280382e14f48",
+  "script_open.html": "cf14a32120c034eafc76d4138166beb8c7a968a3633a0008e74f406dd9d2126d",
+  "shell.html": "3823984248372c01af39f9ccb8ca33225578f39e24a73a3cacafa5105c7cc2c5",
+  "shell.js": "30daa0851cbb86e044f8fc582376c4702526db644855eaaa39fec8d7be3239d6",
+  "style_close.html": "4b9004514dd8bb5287b58e385ae3872bb9ee7c89e61c0c5fe1ab850fea565a57",
+  "tabs.js": "e3f3fc59a5edfb8ef8dfc3486226d3d7b78b896ce38b47f54cdf80021debdb5b",
+  "tail.html": "fc837380d9f5351ff0a5776c8e1f523bb2107106f2ac860e0e76535377ec5b78",
+  "terms.js": "c6b3a3e8c19256e4420bafb30e8c44cc138464aa777860feb9eb3e3008cb029a",
+  "wiring.js": "f126631a98217a5fba446c5dce3a6e2d93153f3bfc3bdb0641268be55ed043f5"
+ },
+ "derivedFrom": {
+  "adapter.js": {
+   "from": "carbon/src/js/08_conn_adapter.js",
+   "how": "Carbon adapter: state cut to the connection view; syncReadBtn and the project-change handler made generic (src_new); shapeErr from 31_vocab.js verbatim"
+  },
+  "boot.js": {
+   "from": "carbon/src/js/91_boot.js",
+   "how": "Carbon boot: calculator renders removed; the no-bridge sentence names no product"
+  },
+  "bp-10_base.css": {
+   "from": "blueprint-v3/src/css/10_base.css",
+   "how": "standard, comments removed (matrix/decomment.py css_decomment)"
+  },
+  "bp-20_shell.css": {
+   "from": "blueprint-v3/src/css/20_shell.css",
+   "how": "standard, comments removed (matrix/decomment.py css_decomment)"
+  },
+  "bp-30_family.css": {
+   "from": "carbon/src/css/50_carbon.css",
+   "how": "Carbon product sheet, Carbon-only rules removed by selector (CARBON_ONLY), plus src_new/family-additions.css"
+  },
+  "chrome.js": {
+   "from": "carbon/src/js/16_chrome.js",
+   "how": "Carbon chrome: About generic, tour steps from config; the tour driver itself unchanged"
+  },
+  "conn-chrome.js": {
+   "from": "conn-standard/src/conn-chrome.js",
+   "how": "standard, comments removed; one remedy re-pointed from the dashboard install to this skill"
+  },
+  "conn-core.js": {
+   "from": "conn-standard/src/conn-core.js",
+   "how": "standard, comments removed; three remedies re-pointed from the dashboard install to this skill; one log tag shortened"
+  },
+  "controls.css": {
+   "from": "release/project-intelligence-showcase/tools/claudeai/controls.css",
+   "how": "verbatim (the port and the controls check require it byte for byte)"
+  },
+  "ds-components.css": {
+   "from": "design-standard/src/ds-components.css",
+   "how": "standard, comments removed (matrix/decomment.py css_decomment)"
+  },
+  "ds-fonts.css": {
+   "from": "design-standard/src/ds-fonts.css",
+   "how": "standard, comments removed (matrix/decomment.py css_decomment)"
+  },
+  "ds-icons.css": {
+   "from": "design-standard/src/ds-icons.css",
+   "how": "standard, comments removed (matrix/decomment.py css_decomment)"
+  },
+  "ds-icons.js": {
+   "from": "design-standard/src/ds-icons.js",
+   "how": "standard, comments removed (matrix/decomment.py decomment)"
+  },
+  "ds-tip.js": {
+   "from": "design-standard/src/ds-tip.js",
+   "how": "standard, comments removed (matrix/decomment.py decomment)"
+  },
+  "ds-tokens.css": {
+   "from": "design-standard/src/ds-tokens.css",
+   "how": "standard, comments removed (matrix/decomment.py css_decomment)"
+  },
+  "head.html": {
+   "from": "carbon/src/html/00_head.html",
+   "how": "Carbon head: CDN libraries removed, title from config"
+  },
+  "host.js": {
+   "from": "carbon/src/js/04_conn_host.js",
+   "how": "Carbon host seam: connector table -> install anchor; namespace, build, tools and argument contract -> config markers; stage regions and object-property hooks removed"
+  },
+  "io.js": {
+   "from": "carbon/src/js/26_csv_io.js",
+   "how": "download() verbatim (the claude.ai port swaps it for the downloads capability)"
+  },
+  "page.js": {
+   "from": "new",
+   "how": "new: the page API your app calls (setDataBadge, showAnalytics, blankData)"
+  },
+  "script_open.html": {
+   "from": "carbon/src/html/90_script_open.html",
+   "how": "verbatim"
+  },
+  "shell.html": {
+   "from": "new",
+   "how": "new: from Carbon 10_shell.html by hand (masthead, tab row, context bar, setup card, footer, modal and Terms scrim kept; Carbon views removed; slots for your mark, tabs, views and terms)"
+  },
+  "shell.js": {
+   "from": "carbon/src/js/92_shell.js",
+   "how": "Carbon shell script (More menu, tab-row height, data-go links) plus the info-button toggle from 51_sources.js"
+  },
+  "style_close.html": {
+   "from": "new",
+   "how": "new"
+  },
+  "tabs.js": {
+   "from": "carbon/src/js/40_tabs.js",
+   "how": "Carbon tabs: tab list from config; chart and grid lifecycle and Carbon figure slots removed (hooks appOnTab, appResize)"
+  },
+  "tail.html": {
+   "from": "carbon/src/html/99_tail.html",
+   "how": "verbatim"
+  },
+  "terms.js": {
+   "from": "carbon/src/js/17_terms.js",
+   "how": "Carbon Terms footer: the agree sentence becomes the config marker; the rest is the standard function"
+  },
+  "wiring.js": {
+   "from": "carbon/src/js/90_wiring.js",
+   "how": "Carbon wiring: the main action calls appRead()"
+  }
+ },
+ "standards": {
+  "design-standard": "1.7.0",
+  "conn-standard": "1.2.4"
+ },
+ "excludedLogoSha256": [
+  "678050a5593ef343caf8c267701d7583297387c362c9f9e6aa86d0f5eb0fbdb0",
+  "cefc012b1e7da42b3333436423af527cdac55af1d6555b0864f08abe06d4ba49",
+  "d446b7297bf6b0dfbc513d260ef2e61feae9921add1f50b7b97c2cc42dcc1d85",
+  "f38e097af7c76a3f2346d1fb2b9f3f3876415643b19a7495495e3a99acd40a2f"
+ ],
+ "excludedLogoPixelSha256": [
+  "640x123:03801c816b5b66e656fb6e1f057c167393ba5d7ea5e02bae3c98975814264dc2",
+  "640x123:9d428537d95acff16bd8a26af713035e2fc22f913ed23c46610dd2df48428752"
+ ],
+ "excludedWhy": "Revizto logo images (as used on Revizto's own pages), by the SHA-256 of their bytes, and the Explorer logos by their decoded pixels. scripts/logo_guard.py pins them; customer pages never carry the Revizto logo (Revizto brand assets are Excluded Materials under the repository Terms)."
+}

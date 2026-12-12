@@ -15,7 +15,7 @@ The Blueprint **opens read-only every session**. Read-only is a toggle you contr
 the write surface becomes available, so you can push reassignments, status changes and more into your
 Revizto project. Every write runs count-first targeting, a diff preview, and an explicit approval step.
 
-**Status:** `v2.1.0` (build `2026-12-07.1`). Version history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** `v2.2.0` (dashboard build `2026-12-07.1`). Version history in [CHANGELOG.md](CHANGELOG.md).
 
 > ### Upgrading? Re-run the install skill.
 >
@@ -97,11 +97,11 @@ off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **
 Then install **revizto-project-intelligence**. The same marketplace also lists the Revizto Project
 Intelligence Matrix; install it too if you want it — each installs on its own.
 
-**Or upload the package.** If you were supplied `revizto-project-intelligence-v2.1.0.plugin` (also
+**Or upload the package.** If you were supplied `revizto-project-intelligence-v2.2.0.plugin` (also
 attached to the GitHub release), upload it from **Plugins → Add** (older layouts: **Directory → Plugins → Personal → Local uploads**). No repository
 access needed.
 
-Either way the install detail should list **4 skills** at version **2.1.0**.
+Either way the install detail should list **5 skills** at version **2.2.0**.
 
 > **Upgrading?** Remove the old entry before installing the new one, or Claude keeps serving the cached
 > version. **Added the marketplace before the rename?**
@@ -122,6 +122,8 @@ Check these skills are switched on — they can arrive switched off. Open the pl
 - `skill-aeco-innovation-revizto-api` — optional, Revizto API and MCP reference.
 - `aeco-explorer` — optional, AECO roles, lifecycle and Revizto feature knowledge that gives the Blueprint's personas
   their context, and a builder for your own AECO Explorer (*"Build our AECO Explorer"*).
+- `blueprint-design` — optional, the Blueprint design language and a builder for your own read-only, Revizto-enabled
+  Blueprint page in your organisation's brand (*"Build our own Blueprint"*).
 
 Confirm with *"list your available skills"* before continuing.
 

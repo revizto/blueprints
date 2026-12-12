@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2.0 — 2026-12-13 (adds the Blueprint design skill; dashboard unchanged, build `2026-12-07.1`)
+
+A new skill, `blueprint-design`, ships in this plugin. The dashboard is unchanged, so there is nothing to re-install.
+
+- **The Blueprint design language, written down.** Page anatomy, colour roles, type, spacing, components, states and
+  their words, and how a Blueprint connects to Revizto, with a review checklist, so Claude can answer design
+  questions and review a page against the language.
+- **Build your own Blueprint.** From a config file and three files of your own (views, app code, app styles) the
+  skill builds a read-only Blueprint page that reads live Revizto data through the Revizto MCP Server, with the
+  masthead, tabs, context bar, connection panel, Terms gate, tour and footer of the Blueprints. A complete example
+  (issue counts by status and priority) is included.
+- **Your brand, not ours.** Your organisation's name, logo and one accent colour, which can be read from your
+  website. The accent is darkened until it reaches 4.5:1; the Revizto logo is refused.
+- **Checked before it is written.** Every build checks the approved parts byte for byte and runs self-tested checks
+  on your files: design tokens only, teal selection, white controls, declared read-only tools, escaping, no sample
+  data, no native dialogs, a tour and your terms. The claude.ai build comes from the repository's own port.
+- **Enable it** under Plugins (or Customize → Skills): `blueprint-design`, optional.
+
 ## 2.1.0 — 2026-12-07 (adds the AECO Explorer skill; dashboard fixes; build `2026-12-07.1`)
 
 A new skill, `aeco-explorer`, ships in this plugin, and the dashboard carries two fixes from the review of 2.0.1.

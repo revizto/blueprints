@@ -10,6 +10,15 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
 [Issue Migrator](mcp-blueprints/revizto-issue-migrator/CHANGELOG.md) ·
 [API Examples](plugins/revizto-api-examples/CHANGELOG.md).
 
+## 13 December 2026 — Blueprint 2.2.0: the Blueprint design skill
+
+- **`blueprint-design`** joins the Blueprint plugin (`mcp-blueprints/revizto-project-intelligence/skills/blueprint-design/`):
+  the Blueprints' design language, and a builder for an organisation's own read-only, Revizto-MCP-connected Blueprint
+  page in its own brand. It is generated from Revizto's design-standard, conn-standard and the shipped Blueprint and
+  Carbon sources; its approved parts are checked byte for byte on every build.
+- **Tests:** CI builds the skill's example page, so every guard runs (and each proves it can fail first), and checks its
+  vendored claude.ai `controls.css` is the repository's.
+
 ## 11 December 2026 — new blueprint: Issue Migrator 1.0.0
 
 - **Revizto Project Intelligence Issue Migrator 1.0.0** (`mcp-blueprints/revizto-issue-migrator/`): copy selected

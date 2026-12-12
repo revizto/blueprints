@@ -32,6 +32,13 @@ jobs:
         run: python3 skills/aeco-explorer/scripts/build.py --config skills/aeco-explorer/assets/example.config.json --out "$RUNNER_TEMP/aeco-explorer.html" --full "$RUNNER_TEMP/aeco-explorer-full.html" --context "$RUNNER_TEMP/explorer-context.md"
       - name: the AECO Explorer's vendored controls.css is the repository's
         run: cmp skills/aeco-explorer/assets/template/controls.css ../../tools/claudeai/controls.css
+      - name: the Blueprint design skill builds its example page (approved parts checked byte for byte; every guard proves it can fail first)
+        run: python3 skills/blueprint-design/scripts/build_blueprint.py --config skills/blueprint-design/assets/example/blueprint.config.json --out-dir "$RUNNER_TEMP/blueprint-design" --allow-example
+      - name: the Blueprint design skill's vendored claude.ai parts are the repository's
+        run: |
+          cmp skills/blueprint-design/scripts/claudeai/controls.css ../../tools/claudeai/controls.css
+          cmp skills/blueprint-design/assets/starter/parts/controls.css ../../tools/claudeai/controls.css
+          for f in shim.html shim-blueprint.html dlblob.js; do cmp "skills/blueprint-design/scripts/claudeai/$f" "../../tools/claudeai/$f"; done
       - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
         run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-dashboard/assets/dashboard.html skills/project-intelligence-dashboard/assets/dashboard-claudeai.html
   matrix:
