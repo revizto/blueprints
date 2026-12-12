@@ -13,7 +13,8 @@ const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
 /* ---------- account, project ---------- */
 function renderSelects() {
-  RV.fillAccountSelect($('#sel_conn'), S.conns, S.conn, (v) => { S.conn = v; invalidate(); loadLicenses(); });
+  RV.fillAccountSelect($('#sel_conn'), S.conns, S.conn, (v) => { if (S.running) return; S.conn = v; invalidate(); loadLicenses(); });
+  $('#sel_conn').disabled = S.running;   /* the run keeps going to the account it started with, so the choice stays put until it ends */
   RV.projectPicker($('#proj_pick'), {licenses: S.licenses, value: S.project, disabled: !S.conn || !signedIn() || S.loading || S.running, placeholder: !S.conn ? 'Choose a Revizto account first' : S.loading ? 'Loading projects…' : 'Choose a project',
     onPick: (l, p) => { S.license = l.uuid; S.project = p.uuid; invalidate(); renderAll(); }});
   $('#proj_note').textContent = !S.conn ? 'Choose a Revizto account first' : !signedIn() ? 'Sign in to this account first' : S.loading ? 'Loading projects…' : '';
@@ -33,7 +34,7 @@ let signinTimer = null;
 function waitForSignin() {
   clearInterval(signinTimer); const t0 = Date.now();
   signinTimer = setInterval(async () => {
-    try { S.conns = await RV.api('/api/connections'); const st = await RV.api('/api/settings'); $('#o_unit').value = st.unit; $('#o_sep').value = st.separator; $('#o_cam').value = st.cameraHeight; $('#o_folder').value = st.csvFolder; } catch (e) { return; }
+    try { S.conns = await RV.api('/api/connections'); } catch (e) { return; }   /* only the account state: the choices the user made meanwhile stay as they are */
     if (signedIn()) { clearInterval(signinTimer); S.notice = ''; S.error = ''; loadLicenses(); }
     else if (Date.now() - t0 > 300000) { clearInterval(signinTimer); S.notice = ''; renderMsg(); }
   }, 1500);
@@ -93,24 +94,29 @@ async function downloadTemplate() {
 function renderTemplateBtn() { $('#btn_tpl').disabled = !(S.origin && S.project && signedIn()) || S.running; }
 
 /* an uploaded file is bound to the choices it was checked with: changing any of them discards the preview */
+let previewGen = 0;   /* every upload and every change of a choice starts a new generation: an answer for an older one is thrown away */
 function invalidate() {
   if (S.running) return;
-  if (S.plan) { S.plan = null; S.results = {}; S.notice = 'The choices changed, so the file needs to be uploaded again.'; }
+  previewGen++;
+  if (S.plan || S.checking) { S.plan = null; S.results = {}; S.checking = false; S.notice = 'The choices changed, so the file needs to be uploaded again.'; }
   renderAll();
 }
 
 /* ---------- upload and preview ---------- */
 async function sendFile(file) {
+  if (S.running) return;   /* a run in progress owns the preview and the results */
   const p = curProject();
   if (!S.conn || !signedIn() || !p) { S.error = 'Choose the account and the project first.'; return renderAll(); }
   if (!S.origin) { S.error = 'Choose the issue origin first.'; return renderAll(); }
+  const gen = ++previewGen; S.checking = true;
   S.error = ''; S.notice = 'Checking ' + file.name + '…'; S.plan = null; S.results = {}; renderAll();
   const q = new URLSearchParams({connection: S.conn, project: S.project, project_id: p.id, origin: S.origin, unit: $('#o_unit').value, camera: $('#o_cam').value, folder: $('#o_folder').value.trim(), name: file.name});
   const conn = S.conn, project = S.project;
   let r, d = {};
-  try { r = await fetch(BASE + '/preview?' + q, {method: 'POST', headers: {'X-Token': TOKEN, 'Content-Type': 'application/octet-stream'}, body: file}); } catch (e) { S.notice = ''; S.error = 'Could not reach the local program.'; return renderAll(); }
+  try { r = await fetch(BASE + '/preview?' + q, {method: 'POST', headers: {'X-Token': TOKEN, 'Content-Type': 'application/octet-stream'}, body: file}); } catch (e) { if (gen !== previewGen) return; S.checking = false; S.notice = ''; S.error = 'Could not reach the local program.'; return renderAll(); }
   try { d = await r.json(); } catch (e) { d = {}; }
-  if (conn !== S.conn || project !== S.project) return;   /* the choices changed while the file was being checked */
+  if (gen !== previewGen || conn !== S.conn || project !== S.project) return;   /* the file or a choice changed while this one was being checked */
+  S.checking = false;
   S.notice = '';
   if (!r.ok) { if (d.auth) { signedOut(conn); S.error = 'Your Revizto session ended. Sign in again.'; } else S.error = d.error || ('HTTP ' + r.status); return renderAll(); }
   S.plan = d; S.results = {}; renderAll();
@@ -179,8 +185,8 @@ function renderPreview() {
   renderDownloads(host);
 }
 function renderDownloads(host) {
-  if (!Object.keys(S.results).length) return;
-  const vals = Object.values(S.results), cnt = (s) => vals.filter((x) => x.state === s).length;
+  /* rows handled in an earlier run count too, so the reports can be downloaded as soon as there is a preview */
+  const vals = S.plan.rows.map((r) => S.results[r.row] || (r.previous ? {state: r.previous} : null)).filter(Boolean), cnt = (s) => vals.filter((x) => x.state === s).length;
   const box = mk('div', 'cv-dl');
   const add = (label, which, n) => { const b = mk('button', 'ap-btn alt', label + (n === undefined ? '' : ' (' + n + ')')); b.type = 'button'; b.addEventListener('click', async () => { try { const r = await RV.api(BASE + '/report?import=' + S.plan.import + '&which=' + which); dl(r.filename, r.text); } catch (e) { S.error = e.message; renderMsg(); } }); box.append(b); };
   host.append(mk('p', 'ap-note', 'Created: ' + (cnt('created') + cnt('created_warn')) + ' · failed: ' + cnt('failed') + ' · unknown outcome: ' + cnt('unknown') + ' · rows with errors in the file: ' + S.plan.counts.error + '.'));
@@ -219,9 +225,10 @@ async function go() {
   const todo = todoRows(); if (!todo.length) return;
   const files = plan.files.length;
   if (!window.confirm('Create ' + plural(todo.length, 'issue') + ' (' + 'issue origin ' + ({none: 'None', '2d': '2D', '3d': '3D'}[S.origin]) + ') in the project "' + proj.title + '"?' + (files ? '\n\n' + plural(files, 'file') + ' from your computer will be uploaded to Revizto.' : '') + '\n\nThese are real issues in Revizto. This cannot be undone from here. Keep this page open until it finishes: closing it stops the run.')) return;
+  S.running = true; S.stop = false; S.error = S.notice = ''; renderAll();   /* locked before the request goes out, so a second click or a changed choice cannot interfere */
   let start;
-  try { start = await RV.api(BASE + '/run/start', {import: plan.import, skip_created: true}); } catch (e) { return fail(e, 'Could not start'); }
-  S.running = true; S.stop = false; S.error = S.notice = ''; $('#progress').hidden = false; $('#btn_stop').disabled = false; renderAll();
+  try { start = await RV.api(BASE + '/run/start', {import: plan.import, skip_created: true}); } catch (e) { S.running = false; renderAll(); return fail(e, 'Could not start'); }
+  $('#progress').hidden = false; $('#btn_stop').disabled = false; renderAll();
   window.addEventListener('beforeunload', leaveGuard);
   try { if (navigator.wakeLock) S.wake = await navigator.wakeLock.request('screen'); } catch (e) { S.wake = null; }
   const rows = start.rows, t0 = Date.now(); let done = 0, fails = 0, lastFail = '';
@@ -262,7 +269,7 @@ function leaveGuard(e) { e.preventDefault(); e.returnValue = ''; }
   const camNote = () => { const m = $('#o_unit').value === 'meters'; $('#cam_note').textContent = 'In ' + (m ? 'meters' : 'feet') + ', the unit chosen in step 3. The camera looks straight down at the issue.'; };
   $('#o_cam').addEventListener('input', invalidate);
   $('#o_unit').addEventListener('change', () => { camNote(); invalidate(); });
-  $('#o_folder').addEventListener('input', () => { if (S.plan) invalidate(); });
+  $('#o_folder').addEventListener('input', invalidate);
   $('#btn_tpl').addEventListener('click', downloadTemplate);
   $('#btn_go').addEventListener('click', go);
   $('#btn_stop').addEventListener('click', () => { S.stop = true; $('#btn_stop').disabled = true; $('#msg').textContent = 'Stopping after the current issue finishes…'; });

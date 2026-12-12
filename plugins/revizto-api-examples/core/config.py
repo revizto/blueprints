@@ -122,21 +122,23 @@ def client_dir():
 
 
 def client_read(name, default=None):
-    d = client_dir()
-    if d is None:
-        return copy.deepcopy(_MEM.get(name, default))
-    return _read_json(d / name, default)
+    with _LOCK:   # the same lock as a change of location, so a read or write never interleaves with a move
+        d = client_dir()
+        if d is None:
+            return copy.deepcopy(_MEM.get(name, default))
+        return _read_json(d / name, default)
 
 
 def client_write(name, data):
-    d = client_dir()
-    if d is None:
-        _MEM[name] = copy.deepcopy(data)
-        return
-    try:
-        write_json(d / name, data)
-    except OSError as e:
-        raise ConfigError("Could not save in %s: %s. Change the location in Settings, or choose not to save your accounts." % (d, e.strerror or e))
+    with _LOCK:
+        d = client_dir()
+        if d is None:
+            _MEM[name] = copy.deepcopy(data)
+            return
+        try:
+            write_json(d / name, data)
+        except OSError as e:
+            raise ConfigError("Could not save in %s: %s. Change the location in Settings, or choose not to save your accounts." % (d, e.strerror or e))
 
 
 def _dpapi(data, protect):
@@ -217,15 +219,22 @@ def _write_choice(mode, path=""):
 
 
 def _delete_client_files(folder):
+    """Delete the client data files in a folder. Returns a message naming what could not be deleted, or "" when all is gone."""
+    failed = []
     for name in CLIENT_FILES:
         try:
             (folder / name).unlink()
-        except OSError:
+        except FileNotFoundError:
             pass
+        except OSError as e:
+            failed.append("%s (%s)" % (name, e.strerror or e))
     try:
         folder.rmdir()   # only if it is now empty
     except OSError:
         pass
+    if failed:
+        return "These files could not be deleted from %s: %s. Close any program that uses them and delete them by hand." % (folder, ", ".join(failed))
+    return ""
 
 
 def client_data_status():
@@ -246,8 +255,36 @@ def client_data_status():
             "encrypted": os.name == "nt", "locked": locked, "notice": notice}
 
 
+def _stage(folder, conns, others):
+    """Write client data into a folder that holds none yet. On any failure what was written there is removed again."""
+    written = []
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, v in others.items():
+            write_json(folder / name, v)
+            written.append(name)
+        if conns:
+            write_json(folder / "connections.json", {"version": 3, "connections": _connection_rows(conns, os.name == "nt")})
+            written.append("connections.json")
+    except (OSError, ConfigError) as e:
+        for name in written:
+            try:
+                (folder / name).unlink()
+            except OSError:
+                pass
+        raise ConfigError("Could not save in %s: %s. Nothing was changed." % (folder, getattr(e, "strerror", None) or e))
+    except Exception:
+        for name in written:
+            try:
+                (folder / name).unlink()
+            except OSError:
+                pass
+        raise ConfigError("Could not encrypt the Client Secrets for saving. Nothing was changed.")
+
+
 def set_client_data(mode, path=""):
-    """Choose where client data is kept (standard / custom / none) and move what exists. Returns the warnings about the chosen folder."""
+    """Choose where client data is kept (standard / custom / none) and move what exists. The new choice takes effect only after everything
+    has been copied there; if that fails, nothing changes. Returns the warnings about the chosen folder."""
     if not SAVING_SUPPORTED:
         raise ConfigError("Saving accounts on this computer is not offered on this system. They are kept in memory only.")
     if mode not in CLIENT_MODES:
@@ -267,6 +304,17 @@ def set_client_data(mode, path=""):
         same = new is not None and old is not None and os.path.normcase(os.path.realpath(str(new))) == os.path.normcase(os.path.realpath(str(old)))
         if same:
             return warnings
+        choice = (mode, str(new) if mode == "custom" else "")
+        if new is not None and any((new / n).exists() for n in CLIENT_FILES):
+            # the folder already holds client data (for example copied from an older version): use it as it is
+            _write_choice(*choice)
+            _MEM.clear()
+            warnings.append("That folder already contained saved data, which is now in use. What was saved in the previous location was left there.")
+            try:
+                load_connections()   # also encrypts any plaintext Client Secret found in it
+            except ConfigError:
+                pass
+            return warnings
         conns = []
         try:
             conns = load_connections()
@@ -281,20 +329,20 @@ def set_client_data(mode, path=""):
                     v = None
                 if v is not None:
                     others[name] = v
-        _write_choice(mode, str(new) if mode == "custom" else "")
-        existing = new is not None and any((new / n).exists() for n in CLIENT_FILES)
-        if existing:   # the folder already holds client data (for example copied from an older program folder): use it as it is
-            _MEM.clear()
-            warnings.append("That folder already contained saved data, which is now in use. What was saved in the previous location was left there.")
-            return warnings
-        for name, v in others.items():
-            client_write(name, v)
-        if conns:
-            _save(conns)
         if new is not None:
+            _stage(new, conns, others)   # raises, with nothing changed, if the copy or the encryption fails
+            _write_choice(*choice)
             _MEM.clear()
+        else:
+            _MEM.clear()
+            _MEM.update(copy.deepcopy(others))
+            if conns:
+                _MEM["connections.json"] = {"version": 3, "connections": _connection_rows(conns, False)}
+            _write_choice(*choice)
         if old is not None:
-            _delete_client_files(old)
+            problem = _delete_client_files(old)
+            if problem:
+                raise ConfigError("Your accounts were moved, but the old copy is still there. " + problem)
     return warnings
 
 
@@ -304,8 +352,9 @@ def forget_client_data():
         d = client_dir()
         _MEM.clear()
         if d is not None:
-            _delete_client_files(d)
-
+            problem = _delete_client_files(d)
+            if problem:
+                raise ConfigError(problem)
 
 def load_settings():
     s = dict(DEFAULT_SETTINGS)
@@ -377,32 +426,45 @@ def _clean(region, client_id, client_secret, region_ids):
 def load_connections():
     with _LOCK:
         data = client_read("connections.json", {"connections": []})
-    out, locked = [], 0
-    for c in (data.get("connections") if isinstance(data, dict) else None) or []:
-        if isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id"):   # an older "name" field is ignored
-            secret = str(c.get("client_secret") or "")
-            if c.get("client_secret_protected"):
-                try:
-                    secret = unprotect_secret(str(c["client_secret_protected"]))
-                except (OSError, ValueError):   # saved by another Windows user or on another computer: it cannot be opened here
-                    locked += 1
-                    continue
-            out.append(Connection(str(c["id"]), str(c["region"]), str(c["client_id"]), secret,
-                                  [str(a) for a in c["accounts"]] if isinstance(c.get("accounts"), list) else []))
-    _STATE["locked"] = locked
-    return out
+        out, locked, plain = [], 0, False
+        for c in (data.get("connections") if isinstance(data, dict) else None) or []:
+            if isinstance(c, dict) and c.get("id") and c.get("region") and c.get("client_id"):   # an older "name" field is ignored
+                secret = str(c.get("client_secret") or "")
+                if c.get("client_secret_protected"):
+                    try:
+                        secret = unprotect_secret(str(c["client_secret_protected"]))
+                    except (OSError, ValueError):   # saved by another Windows user or on another computer: it cannot be opened here
+                        locked += 1
+                        continue
+                elif secret:
+                    plain = True
+                out.append(Connection(str(c["id"]), str(c["region"]), str(c["client_id"]), secret,
+                                      [str(a) for a in c["accounts"]] if isinstance(c.get("accounts"), list) else []))
+        _STATE["locked"] = locked
+        if plain and client_dir() is not None and os.name == "nt":   # a plaintext secret in a saved file (for example from an older version): encrypt it now
+            try:
+                for c in data["connections"]:
+                    if isinstance(c, dict) and c.get("client_secret") and not c.get("client_secret_protected"):
+                        c["client_secret_protected"] = protect_secret(str(c.pop("client_secret")))
+                data["version"] = 3
+                client_write("connections.json", data)
+            except (OSError, ConfigError):
+                pass
+        return out
 
 
-def _save(conns):
+def _connection_rows(conns, encrypt):
     rows = []
-    encrypt = client_dir() is not None and os.name == "nt"
     for c in conns:
         d = c.as_dict()
         if encrypt:   # only the Client Secret is encrypted; the rest stays readable so a person can see what is saved
             d["client_secret_protected"] = protect_secret(d.pop("client_secret"))
         rows.append(d)
-    client_write("connections.json", {"version": 3, "connections": rows})
+    return rows
 
+
+def _save(conns):
+    client_write("connections.json", {"version": 3, "connections": _connection_rows(conns, client_dir() is not None and os.name == "nt")})
 
 def get_connection(cid):
     for c in load_connections():

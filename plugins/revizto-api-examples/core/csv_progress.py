@@ -25,11 +25,17 @@ def fingerprint(raw, project, origin):
 
 
 def _load():
+    # A missing journal means nothing was imported yet. One that exists but cannot be read must stop the import: treating it as empty would let rows that
+    # were already created be created again.
     try:
         data = config.client_read(NAME, None)
-    except config.ConfigError:
+    except config.ConfigError as e:
+        raise config.ConfigError("The saved import progress cannot be read, so no import can run: %s Fix or delete that file (%s), then try again." % (e, NAME))
+    if data is None:
         return {"version": 1, "files": {}}
-    return data if isinstance(data, dict) and isinstance(data.get("files"), dict) else {"version": 1, "files": {}}
+    if not (isinstance(data, dict) and isinstance(data.get("files"), dict)):
+        raise config.ConfigError("The saved import progress (%s) is not in the expected format, so no import can run. Fix or delete that file, then try again." % NAME)
+    return data
 
 
 def _save(data):

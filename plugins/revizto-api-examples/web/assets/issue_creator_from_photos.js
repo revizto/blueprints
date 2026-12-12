@@ -46,7 +46,7 @@ let signinTimer = null;
 function waitForSignin() {
   clearInterval(signinTimer); const t0 = Date.now();
   signinTimer = setInterval(async () => {
-    try { S.conns = await RV.api('/api/connections'); const st = await RV.api('/api/settings'); $('#o_au').value = $('#o_cu').value = st.unit; $('#o_cam').value = st.cameraHeight; $('#o_epsg').value = st.photoEpsg; } catch (e) { return; }
+    try { S.conns = await RV.api('/api/connections'); } catch (e) { return; }   /* only the account state: the choices the user made meanwhile stay as they are */
     if (signedIn()) { clearInterval(signinTimer); S.notice = ''; S.error = ''; loadLicenses(); }
     else if (Date.now() - t0 > 300000) { clearInterval(signinTimer); S.notice = ''; renderMsg(); }
   }, 1500);

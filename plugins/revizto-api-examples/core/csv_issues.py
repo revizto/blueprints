@@ -11,6 +11,7 @@ import io
 import math
 import os
 import re
+import stat
 from pathlib import Path
 
 from . import config
@@ -315,7 +316,31 @@ def check_file(index, raw, image):
         raise ValueError("is empty")
     if image and not _signature_ok(path, ext):
         raise ValueError("is not really a %s picture" % ext.lstrip(".").upper())
-    return {"path": path, "size": size, "name": os.path.basename(path), "type": IMAGE_EXT.get(ext, "application/octet-stream")}
+    try:
+        mtime = os.stat(path).st_mtime_ns
+    except OSError:
+        raise ValueError("cannot be read")
+    return {"path": path, "size": size, "name": os.path.basename(path), "type": IMAGE_EXT.get(ext, "application/octet-stream"),
+            "root": str(index.root), "mtime": mtime}
+
+
+def verify_file(a):
+    """Raises OSError unless the file is still exactly what the preview approved: a regular file at the same place inside the approved folder,
+    reached without passing a link or junction, with the same size and modification time."""
+    root, path = os.path.normcase(a["root"]), os.path.normcase(a["path"])
+    if not (path.startswith(root + os.sep)) or os.path.normcase(os.path.realpath(a["path"])) != path:
+        raise OSError("moved")
+    d = os.path.dirname(a["path"])
+    while os.path.normcase(d) != root:   # every folder between the approved folder and the file
+        if _is_link(d):
+            raise OSError("redirected")
+        parent = os.path.dirname(d)
+        if parent == d:
+            raise OSError("outside")
+        d = parent
+    st = os.stat(a["path"], follow_symlinks=False)
+    if _is_link(a["path"]) or not stat.S_ISREG(st.st_mode) or st.st_size != a["size"] or st.st_mtime_ns != a["mtime"]:
+        raise OSError("changed")
 
 
 # ------------------------------------------------------------------ checking the rows
@@ -680,13 +705,24 @@ def report_rows(plan, results, which):
     """(header, rows) of the report CSV. `results` maps a row number to {"state", "number", "uuid", "message"}."""
     if which == "failed":
         out = []
+        header = list(plan["header"])
+        # a file made from an earlier failed-rows download already has an Error column: fill that one in rather than adding a second
+        col = next((i for i, h in enumerate(header) if norm(h) == "error"), None)
+        if col is None:
+            header.append("Error")
+            col = len(header) - 1
         for e in plan["rows"]:
             res = results.get(e["row"])
             if e["state"] == "error":
-                out.append(e["cells"] + [""] * (len(plan["header"]) - len(e["cells"])) + ["; ".join(e["errors"])])
+                message = "; ".join(e["errors"])
             elif res and res["state"] == "failed":
-                out.append(e["cells"] + [""] * (len(plan["header"]) - len(e["cells"])) + [res.get("message") or "Failed"])
-        return plan["header"] + ["Error"], out
+                message = res.get("message") or "Failed"
+            else:
+                continue
+            cells = list(e["cells"]) + [""] * (len(header) - len(e["cells"]))
+            cells[col] = message
+            out.append(cells)
+        return header, out
     head = ["Row", "Issue Title", "Result", "Revizto issue number", "Issue UUID", "Message"]
     out = []
     for e in plan["rows"]:

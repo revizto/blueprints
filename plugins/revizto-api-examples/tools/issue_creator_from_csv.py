@@ -100,11 +100,11 @@ def api_preview(req):
     camera_ft = 0.0
     if origin == "3d":
         try:
-            cam = float(req.query.get("camera") or 0)
+            cam = float(str(req.query.get("camera") or "").strip())
         except ValueError:
-            cam = 0
-        if not 0 < cam <= 100000:
-            raise ApiError("The camera height must be a positive number.")
+            cam = -1
+        if not 0 <= cam <= 100000:   # 0 is allowed: it is a value Settings accepts, with the camera right at the issue
+            raise ApiError("The camera height must be a number from 0 to 100000.")
         camera_ft = cam * (ci.FEET_PER_METER if unit == "meters" else 1.0)
     built = ci.build_plan(req.raw, project, origin, unit, camera_ft, _lookups(conn, project, origin), req.query.get("folder"))
     fp = csv_progress.fingerprint(req.raw, project, origin)
@@ -186,8 +186,7 @@ def api_run_end(req):
 def _read(a):
     """The bytes of a file the preview approved, after checking again that it is still the same file."""
     try:
-        if ci._is_link(a["path"]) or os.stat(a["path"]).st_size != a["size"]:
-            raise OSError("changed")
+        ci.verify_file(a)   # the same file, in the same place inside the approved folder, with no link on the way to it
         with open(a["path"], "rb") as f:
             data = f.read()
     except OSError:

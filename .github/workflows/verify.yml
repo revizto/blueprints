@@ -78,7 +78,7 @@ jobs:
           manifest = json.loads((root / "MANIFEST.json").read_text(encoding="utf-8"))
           tracked = set(subprocess.check_output(["git", "ls-files", "-z", "--", "."]).decode().split("\0")) - {""}
           assert tracked == set(manifest["files"]) | {"MANIFEST.json"}, "Unexpected or missing Blueprint files"
-          assert manifest["version"] == "0.2.0" and manifest["schemaVersion"] == 14
+          assert manifest["version"] == "0.1.0" and manifest["schemaVersion"] == 14
           for name in ("LICENSE", "NOTICE", "TERMS.md"):
               assert (root / name).read_bytes() == (root.parents[1] / name).read_bytes(), name
           print("Release inventory, version and licence copies verified.")

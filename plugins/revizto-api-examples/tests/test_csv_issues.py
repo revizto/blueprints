@@ -9,6 +9,7 @@ sys.dont_write_bytecode = True
 import datetime
 import json
 import os
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -689,6 +690,56 @@ class Run(unittest.TestCase):
         self.assertIn("Nothing was sent", out[2]["message"])
         self.assertEqual(self.sent, [])
 
+    def test_a_file_replaced_by_another_of_the_same_size_or_moved_behind_a_link_is_not_sent(self):
+        d = Path(self.tmp.name)
+        f = d / "r.pdf"
+        f.write_bytes(b"%PDF data")
+        p = self.preview([{"Issue Title": "a", "Attachment files": "r.pdf"}], folder=str(d))
+        f.write_bytes(b"%PDF DATA")   # the same size, other content
+        os.utime(f, ns=(1, 1))
+        _, out = self.run_all(p)
+        self.assertEqual((out[2]["state"], self.sent), ("failed", []))
+        # a folder swapped for a link to somewhere else after the preview (a symbolic link needs a privilege on Windows, so the test skips there if it is refused)
+        outside = Path(tempfile.mkdtemp(prefix="outside-"))
+        self.addCleanup(shutil.rmtree, outside, True)
+        (d / "sub").mkdir()
+        (d / "sub" / "x.pdf").write_bytes(b"%PDF one")
+        (outside / "x.pdf").write_bytes(b"%PDF two")
+        p2 = self.preview([{"Issue Title": "b", "Attachment files": "sub/x.pdf"}], folder=str(d))
+        shutil.rmtree(d / "sub")
+        try:
+            if os.name == "nt":   # a junction needs no privilege
+                import subprocess
+                if subprocess.run(["cmd", "/c", "mklink", "/J", str(d / "sub"), str(outside)], capture_output=True).returncode:
+                    raise OSError("no junction")
+            else:
+                os.symlink(outside, d / "sub", target_is_directory=True)
+        except OSError:
+            self.skipTest("this account may not create links")
+        _, out2 = self.run_all(p2)
+        self.assertEqual((out2[2]["state"], self.sent), ("failed", []))
+
+    def test_an_unreadable_progress_file_stops_the_import_instead_of_looking_empty(self):
+        (config.client_dir() / "csv-issue-runs.json").write_text("{ not json", encoding="utf-8")
+        with self.assertRaises(config.ConfigError):
+            self.preview([{"Issue Title": "a"}])
+        (config.client_dir() / "csv-issue-runs.json").write_text('["wrong shape"]', encoding="utf-8")
+        with self.assertRaises(config.ConfigError):
+            self.preview([{"Issue Title": "a"}])
+        self.assertEqual(self.sent, [])
+
+    def test_the_failed_rows_file_can_be_uploaded_again_and_fail_again_without_a_second_error_column(self):
+        self.behaviour["refused"] = "refused"
+        p = self.preview([{"Issue Title": "refused"}, {"Issue Title": "ok"}])
+        self.run_all(p)
+        failed = tool.api_report(self.req(query={"import": p["import"], "which": "failed"}))["text"]
+        head = failed.splitlines()[0]
+        self.assertEqual(head.count("Error"), 1)
+        again = tool.api_preview(self.req(query={"connection": self.conn.id, "project": PROJECT, "project_id": "42", "origin": "none", "unit": "feet", "camera": "3", "name": "f.csv"}, raw=failed.encode("utf-8")))
+        self.run_all(again)
+        failed2 = tool.api_report(self.req(query={"import": again["import"], "which": "failed"}))["text"]
+        self.assertEqual(failed2.splitlines()[0].count("Error"), 1)
+
     def test_a_comment_problem_is_a_warning_and_the_row_is_still_created(self):
         self.behaviour["comment_problems"] = ["the text comment was not added"]
         p = self.preview([{"Issue Title": "a", "Comment": "hi"}])
@@ -699,8 +750,10 @@ class Run(unittest.TestCase):
     def test_the_preview_checks_its_inputs(self):
         q = {"connection": self.conn.id, "project": PROJECT, "project_id": "42", "origin": "3d", "unit": "feet", "camera": "0"}
         raw = csv_file("3d", [{"Issue Title": "a", "X (ft)": "1", "Y (ft)": "1", "Z (ft)": "1"}])
-        with self.assertRaises(ApiError):
-            tool.api_preview(self.req(query=q, raw=raw))   # a camera height of 0
+        for bad in ("-1", "abc", ""):
+            with self.assertRaises(ApiError, msg=bad):
+                tool.api_preview(self.req(query=dict(q, camera=bad), raw=raw))
+        tool.api_preview(self.req(query=q, raw=raw))   # a camera height of 0 is what Settings allows, so it works
         with self.assertRaises(ApiError):
             tool.api_preview(self.req(query=dict(q, camera="3", origin="9d"), raw=raw))
         with self.assertRaises(ApiError):

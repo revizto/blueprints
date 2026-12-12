@@ -115,6 +115,53 @@ class ClientData(unittest.TestCase):
         self.assertEqual(config.load_connections(), [])
         self.assertFalse((config.client_dir() / "connections.json").exists())
 
+    def test_a_move_that_fails_changes_nothing(self):
+        config.set_client_data("standard")
+        c = self.add()
+        old = config.client_dir()
+        real = config.protect_secret
+        config.protect_secret = lambda s: (_ for _ in ()).throw(RuntimeError("no encryption"))
+        try:
+            with self.assertRaises(config.ConfigError):
+                config.set_client_data("custom", str(self.custom / "mine"))
+        finally:
+            config.protect_secret = real
+        self.assertEqual(config.client_dir(), old)   # the choice did not move
+        self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
+        self.assertFalse((self.custom / "mine" / "connections.json").exists())   # and nothing was left in the new folder
+
+    @unittest.skipUnless(os.name == "nt", "plaintext secrets are encrypted on Windows only")
+    def test_a_plaintext_secret_in_an_adopted_folder_is_encrypted(self):
+        config.write_json(self.custom / "connections.json", {"version": 1, "connections": [
+            {"id": "old1", "region": region_ids()[0], "client_id": "c", "client_secret": SECRET, "accounts": []}]})
+        config.set_client_data("custom", str(self.custom))
+        text = (self.custom / "connections.json").read_text(encoding="utf-8")
+        self.assertNotIn(SECRET, text)
+        self.assertEqual(config.get_connection("old1").client_secret, SECRET)
+
+    def test_a_file_that_cannot_be_deleted_is_reported_not_hidden(self):
+        from unittest import mock
+        config.set_client_data("standard")
+        self.add()
+        with mock.patch("pathlib.Path.unlink", side_effect=PermissionError(13, "Access is denied")):
+            with self.assertRaises(config.ConfigError) as cm:
+                config.forget_client_data()
+        self.assertIn("connections.json", str(cm.exception))
+        config.forget_client_data()   # once it can be deleted, it works
+        self.assertFalse((config.client_dir() / "connections.json").exists())
+
+    def test_reads_and_writes_wait_for_a_move_in_progress(self):
+        import threading
+        config.set_client_data("standard")
+        done = []
+        with config._LOCK:   # a move holds this lock
+            t = threading.Thread(target=lambda: (config.client_write("csv-issue-runs.json", {"version": 1, "files": {}}), done.append(1)))
+            t.start()
+            t.join(0.3)
+            self.assertEqual(done, [])   # the write waits
+        t.join(2)
+        self.assertEqual(done, [1])
+
     def test_the_standard_folder_is_outside_the_program_folder(self):
         self.assertNotIn(config.ROOT, [config.USER_DATA, *config.USER_DATA.parents])
 
