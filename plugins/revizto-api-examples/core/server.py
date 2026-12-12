@@ -248,7 +248,7 @@ def run():
     cd = config.client_dir()
     print(" Your accounts and project data are %s" % ("saved in: %s" % cd if cd else "kept in memory only (not saved)"))
     if not alone:
-        print(" Another copy of %s is already running for you, so this copy saves nothing\n (accounts and import progress stay in memory). Close the other copy to use your saved data." % APP_NAME)
+        print(config._STATE.get("shared_note") or " Another copy of %s is already running for you, so this copy saves nothing\n (accounts and import progress stay in memory). Close the other copy to use your saved data." % APP_NAME)
     print("=" * 66)
     if settings["open_browser"]:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

@@ -156,6 +156,80 @@ class ClientData(unittest.TestCase):
         probe.close()
         self.assertIsNone(config._try_lock(target / config.LOCK_NAME))   # and this copy holds the new one
 
+    def test_the_old_folder_stays_locked_until_its_files_are_removed(self):
+        config.set_client_data("standard")
+        self.add()
+        old = config.client_dir()
+        config._STATE["datalock"] = config._folder_lock(old)
+        real, seen = config._delete_client_files, []
+        def spy(folder):
+            probe = config._try_lock(folder / config.LOCK_NAME)
+            seen.append(probe is None)   # still held while the files are being deleted
+            if probe:
+                probe.close()
+            return real(folder)
+        config._delete_client_files = spy
+        try:
+            config.set_client_data("custom", str(self.custom / "mine"))
+        finally:
+            config._delete_client_files = real
+        self.assertEqual(seen, [True])
+        probe = config._try_lock(old / config.LOCK_NAME)
+        self.assertIsNotNone(probe)   # and free afterwards
+        probe.close()
+
+    def _restart_on(self, folder):
+        """Forget the locks as a fresh start would, then claim them again for the chosen folder."""
+        saved = dict(config._STATE)
+        if config._STATE.get("lockfile"):
+            config._STATE.pop("lockfile").close()
+        config._release(config._STATE.pop("datalock", None))
+        return saved
+
+    def test_a_missing_client_folder_is_created_and_locked_at_start(self):
+        target = self.custom / "mine"
+        config.set_client_data("custom", str(target))
+        saved = self._restart_on(target)
+        shutil.rmtree(target)   # the folder went missing while the program was closed
+        try:
+            self.assertTrue(config.claim_data_folder())
+            self.assertTrue(target.exists())
+            self.assertIsNone(config._try_lock(target / config.LOCK_NAME))   # created, and held by this copy
+        finally:
+            if config._STATE.get("lockfile"):
+                config._STATE.pop("lockfile").close()
+            config._release(config._STATE.pop("datalock", None))
+            config._STATE.clear()
+            config._STATE.update(saved)
+
+    def test_a_client_folder_that_cannot_be_created_means_this_copy_saves_nothing(self):
+        target = self.custom / "mine"
+        config.set_client_data("custom", str(target))
+        saved = self._restart_on(target)
+        shutil.rmtree(target)
+        target.write_text("a file where the folder should be", encoding="utf-8")
+        try:
+            self.assertFalse(config.claim_data_folder())
+            self.assertIsNone(config.client_dir())
+            self.assertIn("cannot be used", config.client_data_status()["notice"])
+        finally:
+            if config._STATE.get("lockfile"):
+                config._STATE.pop("lockfile").close()
+            config._STATE.clear()
+            config._STATE.update(saved)
+            target.unlink()
+
+    def test_a_folder_with_a_move_marker_is_refused_and_nothing_is_deleted(self):
+        target = self.custom / "mine"
+        target.mkdir()
+        config.write_json(target / "connections.json", {"version": 3, "connections": []})
+        (target / config.MARKER).write_text("x", encoding="utf-8")
+        with self.assertRaises(config.ConfigError) as cm:
+            config.set_client_data("custom", str(target))
+        self.assertIn("marker", str(cm.exception))
+        self.assertTrue((target / "connections.json").exists())
+        self.assertTrue((target / config.MARKER).exists())
+
     def test_a_copy_started_on_a_folder_another_copy_uses_saves_nothing(self):
         saved = dict(config._STATE)
         config.set_client_data("custom", str(self.custom / "mine"))

@@ -154,7 +154,7 @@ def _swap_data_lock():
     """Called when a new location has been saved: the lock taken on the new folder replaces the one on the old folder."""
     old, new = _STATE.pop("datalock", None), _STATE.pop("pending_lock", None)
     if old and old is not new:
-        _release(old)
+        _STATE["retired_lock"] = old   # released by set_client_data once the old files have been removed: until then nobody else may take that folder
     if new:
         _STATE["datalock"] = new
 
@@ -180,11 +180,14 @@ def claim_data_folder():
     _STATE["lockfile"] = f   # kept open on purpose
     # the folder the client data is saved in is locked as well: another user, or another data-folder setting, may point a second copy at the same folder
     d = client_dir()
-    if d is not None and d.exists():
+    if d is not None:
         try:
+            d.mkdir(parents=True, exist_ok=True)   # a missing folder would be recreated, unlocked, by the first write
             g = _folder_lock(d)
-        except OSError:
-            g = None
+        except OSError as e:
+            _STATE["shared"] = True
+            _STATE["shared_note"] = "The folder %s cannot be used for saving (%s), so this copy keeps your accounts in memory only. Fix the folder, or choose another location in Settings, and start the program again." % (d, e.strerror or e)
+            return False
         if g is None:
             _STATE["shared"] = True
             return False
@@ -334,7 +337,9 @@ def client_data_status():
             notice = notice or str(e)
     if _STATE.get("plain_failed"):
         notice = notice or "The Client Secrets in the saved accounts file could not be encrypted, so they are still readable on disk. Connect the accounts again, or choose another location."
-    if _STATE.get("shared"):
+    if _STATE.get("shared_note"):
+        notice = _STATE["shared_note"]
+    elif _STATE.get("shared"):
         notice = "Another copy of the program is already running and using your saved data, so this copy keeps your accounts in memory only and saves nothing. Close the other copy and start this one again to use your saved accounts."
     return {"supported": SAVING_SUPPORTED, "mode": mode, "needsChoice": SAVING_SUPPORTED and mode == "unset", "saving": d is not None,
             "folder": str(d) if d else "", "standardFolder": str(USER_DATA / CLIENT_SUBFOLDER), "preferencesFolder": str(USER_DATA),
@@ -390,6 +395,7 @@ def set_client_data(mode, path=""):
         pending = _STATE.pop("pending_lock", None)   # still here only when the move did not complete
         if pending and pending is not _STATE.get("datalock"):
             _release(pending)
+        _release(_STATE.pop("retired_lock", None))   # the old folder is free for others now that its files are gone
 
 
 def _set_client_data(mode, path=""):
@@ -426,7 +432,8 @@ def _set_client_data(mode, path=""):
                 _STATE.pop("pending_lock")
                 raise ConfigError("Another copy of the program is using that folder. Close the other copy, or choose another folder.")
         if new is not None and (new / MARKER).exists():
-            _unstage(new)   # left by a move that was cut short: start again from the saved data
+            # either a move that was cut short, or a finished one whose marker could not be removed: the folder alone cannot tell, so nothing is deleted
+            raise ConfigError("This folder has an unfinished-move marker and may contain saved client data. Choose another folder, or check what is in it and delete the file %s yourself." % (new / MARKER))
         if new is not None and any((new / n).exists() for n in CLIENT_FILES):
             # the folder already holds client data (for example copied from an older version): use it as it is
             _write_choice(*choice)
