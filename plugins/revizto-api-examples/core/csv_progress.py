@@ -12,6 +12,7 @@ from . import config
 
 NAME = "csv-issue-runs.json"
 KEEP_DAYS = 90
+STATES = ("sending", "created", "created_warn", "failed", "unknown")
 _LOCK = config._LOCK   # the storage lock: a journal update (read, change, write) must not interleave with a change of storage location
 
 
@@ -31,6 +32,13 @@ def _load():
         raise config.ConfigError("The saved import progress cannot be read, so no import can run: %s Fix or delete that file (%s), then try again." % (e, NAME))
     if not (isinstance(data, dict) and isinstance(data.get("files"), dict)):
         raise config.ConfigError("The saved import progress (%s) is not in the expected format, so no import can run. Fix or delete that file, then try again." % NAME)
+    for entry in data["files"].values():   # every file record and row record is checked: one that is silently dropped would let its row be created again
+        if (not isinstance(entry, dict) or not isinstance(entry.get("rows"), dict) or not isinstance(entry.get("updated"), (int, float))
+                or isinstance(entry.get("updated"), bool) or not 0 <= entry["updated"] < float("inf")):
+            raise config.ConfigError("The saved import progress (%s) contains an invalid file record, so no import can run. Fix or delete that file, then try again." % NAME)
+        for row, record in entry["rows"].items():
+            if not str(row).isdigit() or not isinstance(record, dict) or record.get("state") not in STATES:
+                raise config.ConfigError("The saved import progress (%s) contains an invalid row record, so no import can run. Fix or delete that file, then try again." % NAME)
     return data
 
 

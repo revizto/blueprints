@@ -16,11 +16,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("REVIZTO_API_EXAMPLES_DATA", tempfile.mkdtemp(prefix="revizto-api-examples-test-"))
+os.environ["REVIZTO_API_EXAMPLES_DATA"] = tempfile.mkdtemp(prefix="revizto-api-examples-test-")   # always a fresh temporary folder, never saved data
 
 import tools  # noqa: E402
 from core import config, csv_issues as ci, csv_progress, issues, server  # noqa: E402
 config.SAVING_SUPPORTED = True   # saving is offered on Windows only; the tests exercise it on every system
+if not config.USER_DATA.is_relative_to(Path(tempfile.gettempdir()).resolve()):   # a test run deletes saved settings and client data: never the real ones
+    raise SystemExit("The tests must run on a temporary data folder, not on %s" % config.USER_DATA)
 from core.revizto_api import ApiError, AuthRequired, region_ids  # noqa: E402
 from core.session import SESSION  # noqa: E402
 
@@ -645,6 +647,24 @@ class Run(unittest.TestCase):
         self.assertEqual(config.get_connection(self.conn.id).id, self.conn.id)   # nothing was deleted
         tool.api_run_end(self.req({"import": p["import"]}))
         st.api_client_data_forget(self.req({}))
+
+    def test_a_progress_file_with_a_bad_record_stops_the_import(self):
+        now = 1.0e9 * 2
+        bad = ({"version": 1, "files": {"f": {"rows": {"2": None}, "updated": now}}},          # a row record that is null
+               {"version": 1, "files": {"f": {"rows": {"2": {"state": "maybe"}}, "updated": now}}},   # an unknown state
+               {"version": 1, "files": {"f": {"rows": {"x": {"state": "created"}}, "updated": now}}},   # a row number that is not a number
+               {"version": 1, "files": {"f": {"rows": [], "updated": now}}},                    # rows that is not a mapping
+               {"version": 1, "files": {"f": {"rows": {}, "updated": True}}},                   # retention metadata that is not a time
+               {"version": 1, "files": {"f": None}})
+        try:
+            for data in bad:
+                config.client_write(csv_progress.NAME, data)
+                with self.assertRaises(config.ConfigError, msg=str(data)):
+                    csv_progress.rows("f")
+            config.client_write(csv_progress.NAME, {"version": 1, "files": {"f": {"rows": {"2": {"state": "created", "uuid": "u", "number": 1}}, "updated": now}}})
+            self.assertEqual(csv_progress.rows("f")[2]["state"], "created")   # a good one still reads
+        finally:
+            config.client_write(csv_progress.NAME, {"version": 1, "files": {}})
 
     def test_a_progress_file_holding_null_stops_the_import(self):
         p = self.preview([{"Issue Title": "a"}])

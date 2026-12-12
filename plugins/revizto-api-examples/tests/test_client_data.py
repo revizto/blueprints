@@ -8,10 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-os.environ.setdefault("REVIZTO_API_EXAMPLES_DATA", tempfile.mkdtemp(prefix="revizto-api-examples-test-"))
+os.environ["REVIZTO_API_EXAMPLES_DATA"] = tempfile.mkdtemp(prefix="revizto-api-examples-test-")   # always a fresh temporary folder, never saved data
 
 from core import config  # noqa: E402
 config.SAVING_SUPPORTED = True   # saving is offered on Windows only; the tests exercise it on every system
+if not config.USER_DATA.is_relative_to(Path(tempfile.gettempdir()).resolve()):   # a test run deletes saved settings and client data: never the real ones
+    raise SystemExit("The tests must run on a temporary data folder, not on %s" % config.USER_DATA)
 from core.revizto_api import region_ids  # noqa: E402
 
 SECRET = "super-secret-value-123"
