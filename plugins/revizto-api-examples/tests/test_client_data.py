@@ -119,13 +119,13 @@ class ClientData(unittest.TestCase):
         config.set_client_data("standard")
         c = self.add()
         old = config.client_dir()
-        real = config.protect_secret
-        config.protect_secret = lambda s: (_ for _ in ()).throw(RuntimeError("no encryption"))
+        real = config._connection_rows   # stands in for the encryption failing (on Windows) or any other failure while the copy is made
+        config._connection_rows = lambda conns, encrypt: (_ for _ in ()).throw(RuntimeError("cannot prepare the accounts"))
         try:
             with self.assertRaises(config.ConfigError):
                 config.set_client_data("custom", str(self.custom / "mine"))
         finally:
-            config.protect_secret = real
+            config._connection_rows = real
         self.assertEqual(config.client_dir(), old)   # the choice did not move
         self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
         self.assertFalse((self.custom / "mine" / "connections.json").exists())   # and nothing was left in the new folder
