@@ -317,11 +317,12 @@ def check_file(index, raw, image):
     if image and not _signature_ok(path, ext):
         raise ValueError("is not really a %s picture" % ext.lstrip(".").upper())
     try:
-        mtime = os.stat(path).st_mtime_ns
+        st = os.stat(path)
+        mtime = st.st_mtime_ns
     except OSError:
         raise ValueError("cannot be read")
     return {"path": path, "size": size, "name": os.path.basename(path), "type": IMAGE_EXT.get(ext, "application/octet-stream"),
-            "root": str(index.root), "mtime": mtime}
+            "root": str(index.root), "mtime": mtime, "ident": [st.st_dev, st.st_ino]}
 
 
 def verify_file(a):

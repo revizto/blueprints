@@ -190,6 +190,9 @@ def _read(a):
     try:
         ci.verify_file(a)   # the same file, in the same place inside the approved folder, with no link on the way to it
         with open(a["path"], "rb") as f:
+            st = os.fstat(f.fileno())   # the file that is really open, not the name it was reached by
+            if (st.st_size, st.st_mtime_ns) != (a["size"], a["mtime"]) or (a.get("ident") and any(a["ident"]) and [st.st_dev, st.st_ino] != list(a["ident"])):
+                raise OSError("replaced")
             data = f.read()
     except OSError:
         raise ApiError("The file %s changed or disappeared after the preview. Preview the file again." % a["name"])

@@ -26,11 +26,9 @@ def _load():
     # A missing journal means nothing was imported yet. One that exists but cannot be read must stop the import: treating it as empty would let rows that
     # were already created be created again.
     try:
-        data = config.client_read(NAME, None)
+        data = config.client_read(NAME, {"version": 1, "files": {}})   # only a file that is missing gives this: a file holding null fails the check below
     except config.ConfigError as e:
         raise config.ConfigError("The saved import progress cannot be read, so no import can run: %s Fix or delete that file (%s), then try again." % (e, NAME))
-    if data is None:
-        return {"version": 1, "files": {}}
     if not (isinstance(data, dict) and isinstance(data.get("files"), dict)):
         raise config.ConfigError("The saved import progress (%s) is not in the expected format, so no import can run. Fix or delete that file, then try again." % NAME)
     return data

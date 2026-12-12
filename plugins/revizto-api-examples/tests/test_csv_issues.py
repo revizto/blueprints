@@ -374,6 +374,18 @@ class Files(unittest.TestCase):
         index = ci.FileIndex(str(config.ROOT.parent))
         self.assertFalse(any(k.startswith(os.path.normcase(config.ROOT.name + os.sep)) for k in index.entries))
 
+    def test_the_file_that_is_opened_must_be_the_one_that_was_approved(self):
+        a = ci.check_file(ci.FileIndex(str(self.dir)), "report.pdf", False)
+        self.assertEqual(tool._read(a), b"%PDF-1.4 data")
+        target = self.dir / "report.pdf"
+        mtime = target.stat().st_mtime_ns
+        swap = self.dir / "swap.pdf"
+        swap.write_bytes(b"%PDF-1.4 DATA")   # the same size, the same date, but another file
+        os.utime(swap, ns=(mtime, mtime))
+        os.replace(swap, target)
+        with self.assertRaises(ApiError):
+            tool._read(a)
+
     def test_a_file_is_checked_against_its_folder_however_the_folder_is_written(self):
         index = ci.FileIndex(str(self.dir))
         a = ci.check_file(index, "report.pdf", False)
@@ -633,6 +645,17 @@ class Run(unittest.TestCase):
         self.assertEqual(config.get_connection(self.conn.id).id, self.conn.id)   # nothing was deleted
         tool.api_run_end(self.req({"import": p["import"]}))
         st.api_client_data_forget(self.req({}))
+
+    def test_a_progress_file_holding_null_stops_the_import(self):
+        p = self.preview([{"Issue Title": "a"}])
+        config.client_write(csv_progress.NAME, None)   # an existing file whose content is the JSON value null
+        try:
+            with self.assertRaises(config.ConfigError):
+                tool.api_run_start(self.req({"import": p["import"]}))
+        finally:
+            config.client_write(csv_progress.NAME, {"version": 1, "files": {}})
+        self.assertEqual(self.sent, [])
+        self.assertIsNone(tool.RUN["id"])   # and the import was not left reserved
 
     def test_the_progress_of_more_than_fifty_files_is_kept(self):
         for i in range(60):
