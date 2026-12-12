@@ -19,6 +19,7 @@ SECRET = "super-secret-value-123"
 
 class ClientData(unittest.TestCase):
     def setUp(self):
+        config._release(config._STATE.pop("datalock", None))   # a lock left by an earlier test would keep its folder from being removed
         shutil.rmtree(config.USER_DATA / config.CLIENT_SUBFOLDER, ignore_errors=True)
         config.SETTINGS_FILE.unlink(missing_ok=True)
         config._MEM.clear()
@@ -27,6 +28,7 @@ class ClientData(unittest.TestCase):
 
     def tearDown(self):
         config.set_client_data("standard")
+        config._release(config._STATE.pop("datalock", None))
         shutil.rmtree(config.USER_DATA / config.CLIENT_SUBFOLDER, ignore_errors=True)
         config._MEM.clear()
 
@@ -101,6 +103,7 @@ class ClientData(unittest.TestCase):
         saved = dict(config._STATE)
         lockpath = config.USER_DATA / "instance.lock"
         config.USER_DATA.mkdir(parents=True, exist_ok=True)
+        lockpath.unlink(missing_ok=True)
         lockpath.mkdir()   # a folder in its place: opening it as a file fails
         try:
             self.assertFalse(config.claim_data_folder())
@@ -119,6 +122,56 @@ class ClientData(unittest.TestCase):
             self.assertIn("outside the program folder", r.stderr)
         env = dict(os.environ, REVIZTO_API_EXAMPLES_DATA=str(self.custom))
         self.assertEqual(subprocess.run([sys.executable, "-B", "-c", "import core.config"], cwd=str(config.ROOT), env=env, capture_output=True).returncode, 0)
+
+    def _holder(self):
+        """Stands in for another copy of the program: tests clean up whatever lock it still holds."""
+        held = []
+        self.addCleanup(lambda: [f.close() for f in held])
+        return held
+
+    def test_a_folder_in_use_by_another_copy_cannot_be_chosen(self):
+        config.set_client_data("standard")
+        c = self.add()
+        old = config.client_dir()
+        target = self.custom / "mine"
+        target.mkdir()
+        held = self._holder()
+        held.append(config._try_lock(target / config.LOCK_NAME))   # the other copy
+        self.assertIsNotNone(held[0])
+        with self.assertRaises(config.ConfigError) as cm:
+            config.set_client_data("custom", str(target))
+        self.assertIn("Another copy", str(cm.exception))
+        self.assertEqual(config.client_dir(), old)   # nothing moved
+        self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
+
+    def test_the_lock_follows_the_data_to_its_new_folder(self):
+        config.set_client_data("standard")
+        self.add()
+        old = config.client_dir()
+        config._STATE["datalock"] = config._folder_lock(old)   # as claim_data_folder does at start-up
+        target = self.custom / "mine"
+        config.set_client_data("custom", str(target))
+        probe = config._try_lock(old / config.LOCK_NAME)
+        self.assertIsNotNone(probe)   # the old folder is free again
+        probe.close()
+        self.assertIsNone(config._try_lock(target / config.LOCK_NAME))   # and this copy holds the new one
+
+    def test_a_copy_started_on_a_folder_another_copy_uses_saves_nothing(self):
+        saved = dict(config._STATE)
+        config.set_client_data("custom", str(self.custom / "mine"))
+        config._release(config._STATE.pop("datalock"))   # as if it had not been taken yet, as at a fresh start
+        held = self._holder()
+        held.append(config._try_lock(self.custom / "mine" / config.LOCK_NAME))   # the other copy
+        try:
+            self.assertFalse(config.claim_data_folder())
+            self.assertIsNone(config.client_dir())
+        finally:
+            if config._STATE.get("lockfile"):
+                config._STATE.pop("lockfile").close()
+            config._release(config._STATE.pop("datalock", None))
+            config._STATE.clear()
+            config._STATE.update(saved)
+            config.set_client_data("standard")
 
     def test_saving_is_offered_on_windows_only(self):
         src = (Path(config.__file__)).read_text(encoding="utf-8")
@@ -220,7 +273,7 @@ class ClientData(unittest.TestCase):
         self.assertEqual(config.client_dir(), old)
         self.assertEqual(config.get_connection(c.id).client_secret, SECRET)
         mine = self.custom / "mine"
-        self.assertFalse(mine.exists() and any(mine.iterdir()))   # no copy and no marker left behind
+        self.assertFalse(mine.exists() and any(p.name != config.LOCK_NAME for p in mine.iterdir()))   # no copy and no marker left behind
 
     @unittest.skipUnless(os.name == "nt", "plaintext secrets are encrypted on Windows only")
     def test_a_plaintext_secret_in_an_adopted_folder_is_encrypted(self):
@@ -298,6 +351,7 @@ class ClientData(unittest.TestCase):
             finally:
                 first.close()
         finally:
+            config._release(config._STATE.pop("datalock", None))
             config._STATE.clear()
             config._STATE.update(saved)
 

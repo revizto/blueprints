@@ -616,6 +616,14 @@ class Run(unittest.TestCase):
         tool.api_run_end(self.req({"import": a["import"]}))
         tool.api_forget(self.req({"import": b["import"]}))
 
+    def test_the_save_location_cannot_change_during_an_import(self):
+        from tools import settings as st
+        p = self.preview([{"Issue Title": "a"}])
+        tool.api_run_start(self.req({"import": p["import"]}))
+        with self.assertRaises(ApiError):
+            st.api_client_data_set(self.req({"mode": "none"}))
+        tool.api_run_end(self.req({"import": p["import"]}))
+
     def test_saved_accounts_cannot_be_forgotten_during_an_import(self):
         from tools import settings as st
         p = self.preview([{"Issue Title": "a"}])

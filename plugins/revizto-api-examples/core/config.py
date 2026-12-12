@@ -114,16 +114,13 @@ def _choice():
     return mode, path
 
 
-def claim_data_folder():
-    """Called once at start-up. The first copy of the program running for this user holds a lock for as long as it runs; a second copy cannot
-    get it and keeps client data in memory only (nothing is read or written), so the two cannot overwrite each other's import progress or run
-    the same import twice. Returns False for such a second copy. The operating system releases the lock when the program ends, however it ends."""
-    try:
-        USER_DATA.mkdir(parents=True, exist_ok=True)
-        f = open(USER_DATA / "instance.lock", "a+")
-    except OSError:
-        _STATE["shared"] = True   # without the lock nothing stops two copies from using the same folder, so this one saves nothing
-        return False
+LOCK_NAME = ".instance.lock"   # inside a client-data folder: held by the one copy of the program that is using that folder
+
+
+def _try_lock(path):
+    """The open, locked file at `path`, or None when another process holds the lock. Raises OSError when the file cannot be opened at all.
+    The operating system drops the lock when the program ends, however it ends."""
+    f = open(path, "a+")
     try:
         f.seek(0)
         if os.name == "nt":
@@ -134,9 +131,64 @@ def claim_data_folder():
             fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         f.close()
+        return None
+    return f
+
+
+def _folder_lock(folder):
+    """Lock the client-data folder, or reuse the lock this copy already holds on it. Returns (key, file), or None when another copy holds it."""
+    key = os.path.normcase(os.path.realpath(str(folder)))
+    held = _STATE.get("datalock")
+    if held and held[0] == key:
+        return held
+    f = _try_lock(Path(folder) / LOCK_NAME)
+    return (key, f) if f else None
+
+
+def _release(pair):
+    if pair:
+        pair[1].close()
+
+
+def _swap_data_lock():
+    """Called when a new location has been saved: the lock taken on the new folder replaces the one on the old folder."""
+    old, new = _STATE.pop("datalock", None), _STATE.pop("pending_lock", None)
+    if old and old is not new:
+        _release(old)
+    if new:
+        _STATE["datalock"] = new
+
+
+def claim_data_folder():
+    """Called once at start-up. The first copy of the program running for this user holds a lock for as long as it runs; a second copy cannot
+    get it and keeps client data in memory only (nothing is read or written), so the two cannot overwrite each other's import progress or run
+    the same import twice. Returns False for such a second copy. The operating system releases the lock when the program ends, however it ends."""
+    try:
+        USER_DATA.mkdir(parents=True, exist_ok=True)
+        f = open(USER_DATA / "instance.lock", "a+")
+    except OSError:
+        _STATE["shared"] = True   # without the lock nothing stops two copies from using the same folder, so this one saves nothing
+        return False
+    f.close()
+    try:
+        f = _try_lock(USER_DATA / "instance.lock")
+    except OSError:
+        f = None
+    if f is None:
         _STATE["shared"] = True
         return False
     _STATE["lockfile"] = f   # kept open on purpose
+    # the folder the client data is saved in is locked as well: another user, or another data-folder setting, may point a second copy at the same folder
+    d = client_dir()
+    if d is not None and d.exists():
+        try:
+            g = _folder_lock(d)
+        except OSError:
+            g = None
+        if g is None:
+            _STATE["shared"] = True
+            return False
+        _STATE["datalock"] = g
     return True
 
 
@@ -245,6 +297,7 @@ def _write_choice(mode, path=""):
             s = {}
         s["client_data"] = {"mode": mode, "path": path}
         write_json(SETTINGS_FILE, s)
+        _swap_data_lock()   # the choice is saved: from now on this copy holds the lock of the new folder only
 
 
 def _delete_client_files(folder):
@@ -331,6 +384,15 @@ def _stage(folder, conns, others):
 
 
 def set_client_data(mode, path=""):
+    try:
+        return _set_client_data(mode, path)
+    finally:
+        pending = _STATE.pop("pending_lock", None)   # still here only when the move did not complete
+        if pending and pending is not _STATE.get("datalock"):
+            _release(pending)
+
+
+def _set_client_data(mode, path=""):
     """Choose where client data is kept (standard / custom / none) and move what exists. The new choice takes effect only after everything
     has been copied there; if that fails, nothing changes. Returns the warnings about the chosen folder."""
     if not SAVING_SUPPORTED:
@@ -355,6 +417,14 @@ def set_client_data(mode, path=""):
         if same:
             return warnings
         choice = (mode, str(new) if mode == "custom" else "")
+        if new is not None:   # no other copy of the program may be using that folder
+            try:
+                _STATE["pending_lock"] = _folder_lock(new)
+            except OSError as e:
+                raise ConfigError("Cannot save in %s: %s" % (new, e.strerror or e))
+            if _STATE["pending_lock"] is None:
+                _STATE.pop("pending_lock")
+                raise ConfigError("Another copy of the program is using that folder. Close the other copy, or choose another folder.")
         if new is not None and (new / MARKER).exists():
             _unstage(new)   # left by a move that was cut short: start again from the saved data
         if new is not None and any((new / n).exists() for n in CLIENT_FILES):

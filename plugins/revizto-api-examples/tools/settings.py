@@ -91,7 +91,8 @@ def api_client_data(req):
 @route("POST", "/api/client-data")
 def api_client_data_set(req):
     """Choose where accounts and project data are saved (standard / custom / none) and move what exists."""
-    warnings = config.set_client_data(str(req.body.get("mode", "")), req.body.get("path", ""))
+    from tools import issue_creator_from_csv   # a row that is being sent must not be left without its record in the new location
+    warnings = issue_creator_from_csv.run_if_idle(lambda: config.set_client_data(str(req.body.get("mode", "")), req.body.get("path", "")))
     out = config.client_data_status()
     out["warnings"] = warnings
     return out
