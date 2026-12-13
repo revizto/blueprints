@@ -9,8 +9,13 @@
 // Declared differences from the Matrix's: the tool list is read with port.mjs's carbonTools (the conn-standard
 // MOP_TOOLS / CONN_TOOLS declaration), not a `tools:[...]` literal; the OFL gate is unconditional (the build embeds
 // Geist); a product with no connector (P.connectors false) must carry NO install marker, NO tools and NO mcp use;
-// a product that writes (P.writes) must declare exactly those write tools, open read-only and route every write
-// through its write gate (P.writeGuard: each pattern must occur in the build).
+// a product that writes (P.writes) must declare exactly those write tools, and its write boundary is RUN, not
+// pattern-matched: the connection layer and the write gate are cut from each shipped file and driven against a stub
+// bridge (tools/write-boundary.mjs). Zero writes with Read-only on, without an approved run, with a used ticket, on
+// another connection, from a paused run, for an undeclared write, outside the run's projects, after a pause or
+// Read-only during the cooldown, or without the run's lease; exactly one for an approved write. --selftest puts each
+// authorisation bypass back into the file (the hook replaced with `return true`, the core's read-only floor skipped,
+// the ticket not consumed, ...) and the gate must go red on every one.
 //
 //   node tools/verify.mjs              run every gate (exit 1 on any failure)
 //   node tools/verify.mjs --selftest   inject each defect the gates exist to catch; every one must go red
@@ -19,6 +24,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { port as claudeaiPort, NATIVE_DIALOG, withoutShim, carbonTools } from '../../../tools/claudeai/port.mjs';
+import { checkBuild, BYPASSES } from './write-boundary.mjs';
 
 const P = {
   "plugin": "revizto-project-intelligence-issue-migrator",
@@ -35,10 +41,6 @@ const P = {
   "writes": [
     "create_issue",
     "update_issues"
-  ],
-  "writeGuard": [
-    "readOnly:\\s*true",
-    "writeGate:\\s*[A-Za-z_$][\\w$]*"
   ]
 };
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -77,7 +79,7 @@ const emailsIn = t => [...new Set(t.replace(/data:[^,"'\s)]*;base64,[A-Za-z0-9+/
   .match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [])]
   .filter(e => !/@example\.com$/i.test(e) && e.toLowerCase() !== 'support@revizto.com');
 
-function gates(f, out = () => {}) {
+async function gates(f, out = () => {}) {
   const fails = [];
   const ok = (id, name, cond, detail = '') => {
     if (!cond) fails.push(id);
@@ -127,9 +129,9 @@ function gates(f, out = () => {}) {
      (P.connectors ? built.length > 0 : built.length === 0) && JSON.stringify(built) === JSON.stringify(tools.concat(writes || [])),
      'build: ' + built.join(',') + ' | manifest: ' + tools.concat(writes || []).join(','));
   if (W.length) {
-    const miss = (P.writeGuard || []).filter(rx => !new RegExp(rx).test(text));
-    ok('write-guard', 'the build opens read-only and routes every write through its write gate (a tripwire; the behaviour is proven by tools/write-gate.test.mjs)',
-       (P.writeGuard || []).length > 0 && miss.length === 0, 'missing: ' + miss.join(' | '));
+    const wb = await checkBuild(text);
+    ok('write-guard', 'the write boundary, run against a stub bridge: ' + wb.checks.length + ' checks, zero writes on every refusal, exactly one for an approved write',
+       wb.ok && wb.checks.length >= 14, (wb.checks.find(c => !c[0]) || [, 'fewer checks than expected'])[1]);
   }
 
   out('4  VERSION  (one release, one number, in every file that states it)');
@@ -210,6 +212,11 @@ function gates(f, out = () => {}) {
      ca.length > 0 && !NATIVE_DIALOG.test(withoutShim(caText)));
   ok('ca-controls', 'host-proof controls: white checkboxes, radios and fields in any host theme (rvz-controls)',
      caText.split('<style id="rvz-controls">').length === 2 && caText.includes(CONTROLS));
+  if (W.length) {
+    const cwb = ca.length ? await checkBuild(caText) : { ok: false, checks: [[false, 'no claude.ai build']] };
+    ok('ca-write-guard', 'the write boundary of this build, run against a stub bridge: ' + cwb.checks.length + ' checks, zero writes on every refusal, exactly one for an approved write',
+       cwb.ok && cwb.checks.length >= 14, (cwb.checks.find(c => !c[0]) || [, 'fewer checks than expected'])[1]);
+  }
   const caTools = (/var TOOLS = \{([^}]*)\};/.exec(caText) || [])[1];
   if (P.connectors) {
     ok('ca-tools', "the shim's tool list is exactly the manifest's tools (reads" + (W.length ? ' and writes' : '') + ')',
@@ -220,7 +227,7 @@ function gates(f, out = () => {}) {
   return fails;
 }
 
-function selftest() {
+async function selftest() {
   const base = load();
   const mod = (k, fn) => ({ ...base, [k]: fn(base[k]) });
   const json = (s, fn) => { const o = JSON.parse(s); fn(o); return JSON.stringify(o); };
@@ -288,28 +295,34 @@ function selftest() {
     );
   }
   if ((P.writes || []).length) {
-    const g0 = new RegExp((P.writeGuard || [])[0] || '$^');
     cases.push(
       ['tools-write', mod('manifest', s => json(s, o => { o.tools.write.push('delete_issue'); }))],
       ['tools-write', mod('manifest', s => json(s, o => { o.tools.write = []; }))],
       ['tools-build', mod('manifest', s => json(s, o => { o.tools.write.pop(); }))],
-      ['write-guard', mod('html', b => str(b.toString().replace(new RegExp(g0.source, 'g'), 'readOnly: false')))],
-      ['write-guard', mod('html', b => str(b.toString().replace(/writeGate:/g, 'writeGait:')))],
     );
+    // every authorisation bypass, put back into each shipped file, must turn that file's write gate red; a bypass whose
+    // anchor has moved is itself a failure (a mutant that changes nothing would pass for the wrong reason)
+    for (const [k, id] of [['html', 'write-guard'], ['claudeai', 'ca-write-guard']]) {
+      for (const [name, fn] of BYPASSES) {
+        const t = base[k].toString('utf8'), m = fn(t);
+        cases.push([id, m === t ? null : mod(k, () => Buffer.from(m)), name]);
+      }
+    }
   }
-  const clean = gates(base);
+  const clean = await gates(base);
   const blind = clean.length ? ['clean tree is not green: ' + clean.join(', ')] : [];
-  for (const [id, f] of cases) {
-    const red = gates(f).includes(id);
-    console.log((red ? '  PASS  ' : '  FAIL  ') + 'goes red on: ' + id);
-    if (!red) blind.push(id);
+  for (const [id, f, why] of cases) {
+    const label = id + (why ? ' (' + why + ')' : '');
+    const red = f !== null && (await gates(f)).includes(id);
+    console.log((red ? '  PASS  ' : '  FAIL  ') + 'goes red on: ' + label + (f === null ? '  — the mutant no longer applies to the file' : ''));
+    if (!red) blind.push(label);
   }
   console.log(blind.length ? '\nSELFTEST FAILED — blind: ' + blind.join(', ') : '\nSELFTEST PASS — all ' + cases.length + ' injected defects went red.');
   return blind.length ? 1 : 0;
 }
 
-if (process.argv.includes('--selftest')) process.exit(selftest());
+if (process.argv.includes('--selftest')) process.exit(await selftest());
 let total = 0;
-const fails = gates(load(), s => { if (/^  (PASS|FAIL)/.test(s)) total++; console.log(s); });
+const fails = await gates(load(), s => { if (/^  (PASS|FAIL)/.test(s)) total++; console.log(s); });
 console.log('\n' + (total - fails.length) + ' passed, ' + fails.length + ' failed');
 process.exit(fails.length ? 1 : 0);

@@ -212,8 +212,9 @@ skills/
     assets/issue-migrator-claudeai.html the same release for Claude's Artifact tool, derived by tools/claudeai/port.mjs
     assets/manifest.json               size, checksums, version, tools — written by tools/build.mjs
 tools/build.mjs                        writes and checks the manifest from the asset (--check in CI)
-tools/verify.mjs                       repository gates (asset, public-safe, declared tools, version, licence; --selftest)
-tools/write-gate.test.mjs              the write boundary, run from both shipped files against a stub bridge
+tools/verify.mjs                       repository gates (asset, public-safe, declared tools, write boundary, version, licence; --selftest)
+tools/write-boundary.mjs               the write-boundary probe and its bypasses (run by verify.mjs and write-gate.test.mjs)
+tools/write-gate.test.mjs              the same probe, listed check by check for both shipped files
 CHANGELOG.md · CONNECTORS.md · SKILLS-MANIFEST.md · LICENSE · NOTICE · TERMS.md · OFL.txt
 ```
 
@@ -222,13 +223,17 @@ CHANGELOG.md · CONNECTORS.md · SKILLS-MANIFEST.md · LICENSE · NOTICE · TERM
 CI runs this folder's repository gates on every push: `tools/build.mjs --check` (the manifest describes the
 asset), `tools/verify.mjs --selftest` then `tools/verify.mjs` (asset, public-safe, declared-tools, version and licence
 gates, each proven able to fail; the declared-tools gate requires the reads plus exactly `create_issue` and
-`update_issues`, a build that opens read-only, and writes routed through its write gate), `tools/write-gate.test.mjs`
-(the write boundary cut from both shipped files and run against a stub bridge: nothing reaches Revizto with
+`update_issues`, and the write-boundary gates run each shipped file's write boundary rather than look for patterns in
+it, and must go red on each of thirteen authorisation bypasses put back into the file, among them the write-gate hook
+replaced with `return true` and the core's read-only floor skipped), `tools/write-gate.test.mjs`
+(the same probe, check by check: the write boundary cut from both shipped files and run against a stub bridge: nothing reaches Revizto with
 Read-only on, without an approved run, with a used ticket, on another connection, from a paused run, for an
 undeclared write or outside the run's projects, or when the run is paused or Read-only comes on while a write waits
 to be sent; each bypass is put back and must turn a check red), the claude.ai
 port's own checks (`tools/claudeai/port.mjs --selftest` and `--check`, and `tools/claudeai/shim.test.mjs` for the
-connector shim, which forwards `create_issue` and `update_issues` once each and refuses undeclared writes),
+connector shim, which forwards `create_issue` and `update_issues` once each, also when the platform times out,
+rate-limits, refuses or the viewer declines consent, refuses all 32 undeclared write tools on the Revizto surface and
+any write on a connector the install did not name, and goes red on six shim defects put back into it),
 `tools/claudeai/install-helper.test.py` for the install skill's connector helper, and
 `tools/projects/list-projects.test.mjs`, which runs this page's own project-list read against a scripted server that
 refuses data the way the Revizto MCP server can, each check proven to fail on its defect.

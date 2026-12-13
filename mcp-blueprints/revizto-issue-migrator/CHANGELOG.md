@@ -13,7 +13,9 @@
   never changed.
 - **Read-only until you sign off.** Opens read-only every session. A run is sent only after Read-only is switched off
   and the run is approved with a name and a reason; its writes pass a single-use gate that closes when the run ends.
-  The build declares exactly two write tools, and its repository gates fail if that changes.
+  The build declares exactly two write tools, and its repository gates fail if that changes. The gates also run the
+  write boundary of both shipped files against a stub bridge and go red on every authorisation bypass put back into
+  them; the claude.ai shim sends each write once, whatever the platform answers, and refuses every other write tool.
 - **Checked, not assumed.** A copy counts as migrated only when it was read back and matched, and only then is its
   source issue marked. Each copy carries its own tag (`migrated-from-<source project id>-<source issue id>`) as well as
   the shared one. A create whose answer is lost, or that was under way when the page closed, is looked for by that

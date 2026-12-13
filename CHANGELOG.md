@@ -26,12 +26,14 @@ folder — [Blueprint](mcp-blueprints/revizto-project-intelligence/CHANGELOG.md)
   mapped into the target and read back. It is the first item here that writes as its main job: it opens read-only
   every session and writes only a run the user signs off, through a single-use write gate.
 - **Gates for an item that writes.** Its `tools/verify.mjs` requires the manifest's write tools to be exactly
-  `create_issue` and `update_issues`, the build to open read-only and every write to pass its write gate, each check
-  proven able to fail. Its install skill uses Claude's Artifact tool only and never calls a write tool.
+  `create_issue` and `update_issues`, and runs the write boundary of both shipped files against a stub bridge (no
+  pattern match stands in for it): each of thirteen authorisation bypasses put back into a file, the write-gate hook
+  replaced with `return true` among them, must turn that file's gate red. Its install skill uses Claude's Artifact tool only and never calls a write tool.
 - **Tests:** CI runs `mcp-blueprints/revizto-issue-migrator/tools/write-gate.test.mjs` (the write boundary cut from both
   shipped files and run against a stub bridge, including a write withdrawn while it waits to be sent, each bypass
   proven to fail), `tools/claudeai/shim.test.mjs` with the
-  migrator added (each declared write forwarded once, undeclared writes refused), `tools/projects/list-projects.test.mjs`
+  migrator added (each declared write forwarded once, also on a timeout, a 429, a refusal or a declined consent;
+  every other write tool on the Revizto surface refused; six shim defects put back, each proven to fail), `tools/projects/list-projects.test.mjs`
   and `tools/claudeai/install-helper.test.py` for it, and
   `tools/claudeai/port.mjs` derives its claude.ai build. `NOTICE` lists it with the items that embed Geist; the copies
   in every folder, and the JSON Converter's and API Examples' manifest hashes, follow.

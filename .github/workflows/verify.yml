@@ -200,5 +200,5 @@ jobs:
         run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-issue-migrator/assets/issue-migrator.html skills/project-intelligence-issue-migrator/assets/issue-migrator-claudeai.html
       - name: the write boundary, run from both shipped files against a stub bridge (every bypass must go red)
         run: node tools/write-gate.test.mjs
-      - name: asset, public-safe, declared-tools (reads plus exactly two writes), version and licence gates
+      - name: asset, public-safe, declared-tools (reads plus exactly two writes), write-boundary (run, not matched), version and licence gates
         run: node tools/verify.mjs
