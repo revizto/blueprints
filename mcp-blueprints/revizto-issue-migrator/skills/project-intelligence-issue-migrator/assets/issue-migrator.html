@@ -1099,7 +1099,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </div>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-13.1", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-14.1", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_issue_comments","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -4553,6 +4553,7 @@ async function findIssues(){
   }catch(e){
     if(stale()) return;
     let k=null; try{ k=classifyFailure(e); }catch(_){}
+    MG.issues=[]; MG.count=null; MG.cut=false; MG.picked=new Set(); MG.summary="";   
     MG.findErr="<b>Finding issues failed.</b> "+(k&&k.t?esc(k.t)+". ":"")+"Nothing is listed; this is not an empty result.";
     msg.className="mg-msg err"; msg.textContent="Finding issues failed"+(k&&k.t?": "+k.t:"")+". Nothing is listed; this is not an empty result. The server said: "+String((e&&(e.mcpMsg||e.message))||"no answer").slice(0,300);
     mgReportFail(e,"Finding issues");
@@ -4565,7 +4566,7 @@ function issTypeName(i){ return i.customTypeName||((MG.src.wf&&MG.src.wf.types.f
 function memName(list,email){ const m=(list||[]).find(x=>x.email===lc(email)); return m?m.name:(email||"—"); }
 function renderResults(){
   const card=$id("resCard"); if(!card) return;
-  if(!MG.searched){ card.hidden=true; return; }
+  if(!MG.searched||MG.findErr){ card.hidden=true; return; }   
   card.hidden=false;
   const n=MG.issues.length, tot=MG.count;
   $id("resTitle").textContent = tot==null ? fmtN(n)+" issues" : fmtN(tot)+" issue"+(tot===1?"":"s")+" match";
@@ -4954,11 +4955,12 @@ function verifyWrite(r,chunk,commentOnly){const applied=[],already=[],failed=[];
       const errored=e.some(x=>x&&((typeof x.result==="number"&&x.result!==0)||(x.data&&Array.isArray(x.data.errors)&&x.data.errors.length)));
       const diff=e.some(x=>x&&x.data&&x.data.type==="diff");
       if(errored)failed.push(u);
-      else if(commentOnly)applied.push(u);
+      else if(commentOnly){ if(commentConfirmed(e)) applied.push(u); }   
       else if(diff)applied.push(u);else already.push(u);
     }else failed.push(u);
   }
   return {applied,already,failed};}
+function commentConfirmed(e){ return Array.isArray(e)&&e.length>0&&e.every(x=>x&&x.result===0)&&e.some(x=>x.data&&x.data.type==="text"); }
 function refusedOutright(r,u){ const e=r&&r[u];
   return Array.isArray(e)&&e.length>0&&e.every(x=>x&&((typeof x.result==="number"&&x.result!==0)||(x.data&&Array.isArray(x.data.errors)&&x.data.errors.length)));
 }
@@ -5101,7 +5103,7 @@ async function stepIssue(it){
     }
     const c=createdOf(r);
     if(!c){ it.st="unconfirmed"; it.err="Revizto's answer did not name the new issue. The target is checked before anything is re-sent."; return; }
-    it.nu=c.uuid; it.nid=c.id; it.st="created"; it.err=""; if(persistJob()) mgResolveSent(it.idTag);
+    mgSetCopy(it, c.uuid, c.id); it.st="created"; it.err=""; if(persistJob()) mgResolveSent(it.idTag);
   }
   if(it.st==="created"){
     const fa={projectUuid:J.tgtPrj, issueUuids:[it.nu]};
@@ -5121,7 +5123,7 @@ async function stepIssue(it){
       if(has==null){ it.err="Created; its comments could not be read to check the provenance comment. Check and retry reads them again."; return; }
       if(has){ it.commented=true; }
       else{
-        const ck="c:"+copyMarker(it);
+        const ck=commentKey(it);
         if((it.commentTried||mgSentAt(ck))&&!it.commentAgain){ it.commentTried=true;   
           it.err="Revizto did not confirm the provenance comment and the copy does not show it yet. It may still arrive. Check and retry looks again; if the copy has no Copy ref comment, Send again writes it."; persistJob(); return; }
         const prevC=mgSentAt(ck);
@@ -5130,7 +5132,7 @@ async function stepIssue(it){
         try{
           const r=await mgGatedCall("update_issues", {projectUuid:J.tgtPrj, issueUuids:[it.nu], comment:it.prov}, {timeout:MG_WRITE_TIMEOUT});
           if(refusedOutright(r,it.nu)){ mgRestoreSent(ck, prevC); it.commentTried=false; it.err="Revizto refused the provenance comment. Check and retry sends it again."; persistJob(); return; }   
-          if(!verifyWrite(r,[it.nu],true).failed.length) it.commented=true;
+          if(verifyWrite(r,[it.nu],true).applied.length) it.commented=true;
         }catch(e){
           if(neverSent(e)){ mgRestoreSent(ck, prevC); it.commentTried=false; it.err="Created; its provenance comment is still to be sent."; return gateClosed()?"halt":undefined; }
         }
@@ -5141,7 +5143,7 @@ async function stepIssue(it){
         }
       }
     }
-    it.st="updated"; it.err=""; if(persistJob()) mgResolveSent("c:"+copyMarker(it));
+    it.st="updated"; it.err=""; if(persistJob()) mgResolveSent(commentKey(it));
   }
   if(it.st==="updated"){
     let g=null;
@@ -5190,7 +5192,7 @@ async function stepIssue(it){
       try{
         const r=await mgGatedCall("update_issues",{projectUuid:J.srcPrj, issueUuids:[it.k], comment:mk+"\n"+srcMarkText(J,it)},{timeout:MG_WRITE_TIMEOUT});
         if(refusedOutright(r,it.k)){ mgRestoreSent(sk, prevS); it.srcTried=false; it.err="Revizto refused the source issue's comment. Check and retry sends it again."; persistJob(); return; }
-        ok=!verifyWrite(r,[it.k],true).failed.length;
+        ok=verifyWrite(r,[it.k],true).applied.length>0;
       }catch(e){
         if(neverSent(e)){ mgRestoreSent(sk, prevS); it.srcTried=false; it.err="Copied; the source issue's comment is still to be sent."; return gateClosed()?"halt":undefined; }
       }
@@ -5211,13 +5213,16 @@ async function lookupCopy(it){
       it.err="Revizto counted a copy it did not list; nothing was sent. Check and retry asks again."; return "pause"; }
     const mine=lc(it.idTag), owned=new Set(J.items.filter(x=>x!==it&&x.nu).map(x=>x.nu));
     const hits=ents.filter(x=>(fv(x,"tags")||[]).some(t=>lc(t)===mine)&&!owned.has(x.uuid));
-    if(hits.length===1){ it.nu=hits[0].uuid; it.nid=(typeof hits[0].id==="number")?hits[0].id:null; it.st="created"; it.err=""; if(persistJob()) mgResolveSent(it.idTag); return "adopt"; }
+    if(hits.length===1){ mgSetCopy(it, hits[0].uuid, (typeof hits[0].id==="number")?hits[0].id:null); it.st="created"; it.err=""; if(persistJob()) mgResolveSent(it.idTag); return "adopt"; }
     if(hits.length>1){ mgNoAgain(it); it.st="flagged"; it.dups=hits.length; it.err=hits.length+" copies of this issue are in the target. Check them by hand; nothing was sent."; return "flag"; }
     return "none";
   }catch(e){ it.err="Could not check the target for this issue's copy ("+errText(e)+"); nothing was sent."; return "pause"; }
 }
 function mgNoAgain(it){ it.allowCreate=false; it.commentAgain=false; it.srcAgain=false; }
 function copyMarker(it){ return "Copy ref: "+it.idTag; }
+function commentKey(it){ return "c:"+copyMarker(it)+"@"+(it.nu||""); }
+function mgSetCopy(it, uuid, id){ if(it.nu!==uuid){ it.commented=false; it.commentTried=false; it.commentAgain=false; it.commentAt=0; }
+  it.nu=uuid; it.nid=id; }
 function srcMarker(it,J){ return "Copy ref: "+it.idTag+" in project "+(J.tgtId!=null?J.tgtId:J.tgtPrj); }
 function markerRe(m){ return new RegExp(m.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\w-])"); }
 async function hasMarker(prj, uuid, mk){
@@ -5338,9 +5343,9 @@ async function sweepDuplicates(J){
     if(it.st==="flagged"&&it.dups&&n<=1){ it.dups=0; mgNoAgain(it);
       const one=n===1?[...set][0]:"";
       if(one&&it.nu&&one===it.nu){ it.st=it.preFlag||"done"; it.err=""; }
-      else if(one){ it.st="unconfirmed"; it.nu=""; it.nid=null; it.link=""; it.err=live?"One copy of this issue is left in the target. Check and retry reads it back before anything else is sent."
+      else if(one){ it.st="unconfirmed"; mgSetCopy(it,"",null); it.link=""; it.err=live?"One copy of this issue is left in the target. Check and retry reads it back before anything else is sent."
         :"One copy of this issue is left in the target. Tick the issue and run it again: the run reads that copy back and adopts it."; }
-      else { it.st="notfound"; it.nu=""; it.nid=null; it.link=""; it.err=live?"No copy of this issue is left in the target. Create again makes one."
+      else { it.st="notfound"; mgSetCopy(it,"",null); it.link=""; it.err=live?"No copy of this issue is left in the target. Create again makes one."
         :"No copy of this issue is left in the target. Tick the issue and run it again to copy it."; }
       delete it.preFlag; return; }
     if(n>1&&it.dups) it.dups=n;
