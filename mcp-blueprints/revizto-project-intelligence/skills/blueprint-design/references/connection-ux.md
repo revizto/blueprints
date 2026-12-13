@@ -27,7 +27,7 @@ what the user sees, what the layer guarantees, and what your code must do to kee
 |---|---|
 | Consent gates the wire | `callOn()` refuses before sending if the Terms are not accepted for that connection. Never call the bridge or the capability directly. |
 | Declared tools only | `callOn()` refuses a tool that is not declared, and any tool whose name is a write, before sending. Declare every tool in the config's `tools`. |
-| Declared arguments only | Revizto tools refuse unknown arguments. Each tool's argument list in the config is enforced at the door; an argument not listed is stripped loudly. Copy names from the tool's schema. |
+| Declared arguments only | Revizto tools refuse unknown arguments. Each tool's argument list in the config is enforced at the door; an argument not listed is stripped loudly. An argument that is listed and refused by the server fails the read with the server's words; it is never dropped and retried. Copy names from the tool's schema. |
 | Only a real refusal is remembered | A timeout, a rate limit or a network failure is "did not answer", not "refused": it is retried and never stored as the connector's state. |
 | Rate limits are paced | Calls are queued and retried with back-off. Reads are retried; writes would never be (there are none here). Do not add your own retry loop around `callOn()`. |
 | Errors are quoted, not interpreted | `classifyFailure(e)` gives a title and detail built from the page's own refusal or the server's own words, and the remedies that fit. Show them as given. |

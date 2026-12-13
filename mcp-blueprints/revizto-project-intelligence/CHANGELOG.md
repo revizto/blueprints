@@ -16,6 +16,9 @@ A new skill, `blueprint-design`, ships in this plugin. The dashboard is unchange
 - **Checked before it is written.** Every build checks the approved parts byte for byte and runs self-tested checks
   on your files: design tokens only, teal selection, white controls, declared read-only tools, escaping, no sample
   data, no native dialogs, a tour and your terms. The claude.ai build comes from the repository's own port.
+- **Your filters are never dropped.** Every argument your page declares is protected: if the server refuses one, the
+  read stops and says so, rather than being retried without it and quietly counting something else. Each page keeps
+  its own browser storage (consent and choices) under its whole slug.
 - **Enable it** under Plugins (or Customize → Skills): `blueprint-design`, optional.
 
 ## 2.1.0 — 2026-12-07 (adds the AECO Explorer skill; dashboard fixes; build `2026-12-07.1`)

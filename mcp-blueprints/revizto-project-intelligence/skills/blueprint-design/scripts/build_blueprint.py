@@ -135,8 +135,11 @@ guard('G-CFG config is valid', g_cfg, cfg, dict(GOOD, tools={'update_issues': ['
 if FAIL: print('BUILD BLOCKED by:', FAIL); sys.exit(1)
 
 ORG = cfg['organisation'].strip(); TITLE = cfg['title'].strip(); VERSION = str(cfg.get('version', '1.0.0'))
-SLUG = re.sub(r'[^a-z0-9]+', '-', str(cfg.get('slug') or (ORG + ' ' + TITLE)).lower()).strip('-')[:48] or 'blueprint'
-NS = 'bp-' + re.sub(r'[^a-z0-9]', '', SLUG)[:24] + '-'
+# PR #16 review 7: the browser-storage namespace is the WHOLE slug, so two pages never share consent or choices on one
+# origin; a slug too long to keep whole keeps its start and a hash of all of it.
+_SLUG_FULL = re.sub(r'[^a-z0-9]+', '-', str(cfg.get('slug') or (ORG + ' ' + TITLE)).lower()).strip('-') or 'blueprint'
+SLUG = _SLUG_FULL if len(_SLUG_FULL) <= 48 else _SLUG_FULL[:40].rstrip('-') + '-' + hashlib.sha256(_SLUG_FULL.encode()).hexdigest()[:7]
+NS = 'bp-' + SLUG + '-'
 STAMP = A.stamp or datetime.date.today().isoformat() + '.1'
 if not re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', STAMP): print('FAIL --stamp: YYYY-MM-DD.N'); sys.exit(1)
 
@@ -224,9 +227,23 @@ for k, v in (('@@MASTHEAD_MARK@@', mark), ('@@TITLE_HTML@@', title_html), ('@@BR
 host = PT['host.js']
 for k, v in (('@@NS@@', NS), ('@@STAMP@@', STAMP), ('@@VERSION@@', VERSION), ('@@TCS@@', str(cfg['terms']['version'])),
              ('@@APP_TOOLS@@', json.dumps(sorted(cfg['tools']))), ('@@APP_NAME_JSON@@', jsq(full_title)),
-             ('@@ARG_CONTRACT@@', json.dumps({t: list(a) for t, a in sorted(cfg['tools'].items())}))):
+             ('@@ARG_CONTRACT@@', json.dumps({t: list(a) for t, a in sorted(cfg['tools'].items())})),
+             ('@@MEANING_ARGS@@', json.dumps(sorted({a for args in cfg['tools'].values() for a in args})))):
     if host.count(k) != 1: print(f'FAIL template: {k} not exactly once in host.js'); sys.exit(1)
     host = host.replace(k, v)
+
+
+def g_meaning(h):
+    # PR #16 review 7: every argument your app declares decides WHAT is read, so a server that refuses one fails the read;
+    # it is never stripped and retried (a stripped filter changes the figures without a word)
+    m = re.search(r'\n  meaningArgs: (\[[^\]]*\]),', h)
+    if not m: return ['host.js declares no meaningArgs']
+    have = set(json.loads(m.group(1)))
+    return [f'argument {a!r} of {t} is not protected from stripping' for t, args in sorted(cfg['tools'].items()) for a in args if a not in have]
+
+
+guard('G-MEANING your declared arguments fail the read rather than being stripped', g_meaning, host,
+      re.sub(r'\n  meaningArgs: \[[^\]]*\],', '\n  meaningArgs: [],', host))
 if PT['terms.js'].count('@@AGREE_TEXT@@') != 1: print('FAIL template: @@AGREE_TEXT@@ not exactly once in terms.js'); sys.exit(1)
 terms_js = PT['terms.js'].replace('@@AGREE_TEXT@@', E(agree).replace('\\', '\\\\'))
 about = ''.join(f'<p style="margin:0 0 12px">{E(p)}</p>' for p in (cfg.get('about') or [f'{full_title}, built by {ORG} on the Revizto MCP Server.']))

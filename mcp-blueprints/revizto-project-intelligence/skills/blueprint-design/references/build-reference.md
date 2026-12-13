@@ -13,7 +13,7 @@
 | `logo`, `logoAlt` | | Your logo file (relative path, inside this folder) and its alt text (default: the organisation name). |
 | `accent` | | Your brand colour, `#RRGGBB`. Default: Revizto red. See `branding.md`. |
 | `attribution` | | `true` adds a "Built on Revizto" text pill to the footer. Default `false`. |
-| `slug` | | File names and the browser-storage namespace. Default: from organisation and title. Never change it after users have the page: their consent and choices are stored under it. |
+| `slug` | | File names and the browser-storage namespace (`bp-<slug>-`, the whole slug, so no two pages share consent or choices; a slug over 48 characters keeps its start and a hash). Default: from organisation and title. Never change it after users have the page: their consent and choices are stored under it. |
 | `version` | | `MAJOR.MINOR.PATCH`, shown in the footer and About. Default `1.0.0`. |
 | `readLabel`, `readAgainLabel`, `readHint` | | The main action's label before and after the first read, and its hint. |
 | `setup` | | `{title, body}` of the setup card shown before the first read. |
@@ -22,7 +22,7 @@
 | `about` | | Paragraphs for the About dialog (plain text). |
 | `terms` | yes | `{version, file}` (a text file: blank lines separate paragraphs, `## ` starts a heading) or `{version, text: [paragraphs]}`. At least 200 characters. Raising `version` asks every user to accept again. |
 | `reads` | | What the page reads, for the Terms notes ("issue counts by status category and priority"). |
-| `tools` | yes | `{tool_name: [argument names you send]}` for every Revizto MCP tool your app calls, apart from `list_accounts`, `list_licenses` and `list_projects` (the connection layer declares those). Read tools only. |
+| `tools` | yes | `{tool_name: [argument names you send]}` for every Revizto MCP tool your app calls, apart from `list_accounts`, `list_licenses` and `list_projects` (the connection layer declares those). Read tools only. Every argument listed here is protected: if the server refuses one, the read fails and says so; it is never dropped and retried, because a dropped filter changes the figures. |
 | `app` | yes | `{js, css, views}`: your three files. |
 
 ## The page API (what `app.js` can call)

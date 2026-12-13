@@ -30,6 +30,7 @@ const CONN_HOST = {
     "zurich": "Switzerland"
   },
   argContract: @@ARG_CONTRACT@@,
+  meaningArgs: @@MEANING_ARGS@@,
   dom: {
     hostMeta:"cowork-artifact-meta",
     connCard:"connCard", connBtn:"connBtn", connDot:"connDot", connBtnTxt:"connBtnTxt",
