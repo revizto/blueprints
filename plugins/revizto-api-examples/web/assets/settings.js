@@ -114,11 +114,40 @@
     $('#f_save').disabled = false;
   });
 
+  /* where accounts and project data are saved */
+  function drawSaving(st) {
+    const el = $('#cd_state'); el.replaceChildren();
+    if (!st.supported) el.append('Saving accounts is not offered on this system. Your accounts and project data are kept in memory only and are gone when the program stops.');
+    else if (st.saving) { el.append('Saved in '); el.append(mk('code', '', st.folder)); el.append(st.encrypted ? '. Client Secrets are encrypted for your Windows user, so a copy of the files does not work on another computer or for another user.' : '.'); }
+    else el.append(st.mode === 'none' ? 'Not saved. Your accounts and project data are kept in memory only and are gone when the program stops.' : 'No choice made yet.');
+    if (st.locked) el.append(' ' + st.locked + ' saved account' + (st.locked === 1 ? ' could not be opened here (it was saved by another Windows user or on another computer). Connect it again.' : 's could not be opened here (saved by another Windows user or on another computer). Connect them again.'));
+    const n = $('#cd_notice'); n.hidden = !st.notice; n.textContent = st.notice || '';
+    $('#cd_change').hidden = !st.supported; $('#cd_stop').hidden = !st.saving; $('#cd_forget').hidden = !st.saving;
+    $('#p_dir').disabled = !st.saving; $('#p_dir_off').hidden = st.saving;
+  }
+  async function refreshSaving() { try { const st = await api('/api/client-data'); RV.session.clientData = st; drawSaving(st); } catch (e) { say(e.message, 'err'); } }
+  $('#cd_change').addEventListener('click', async () => {
+    say(''); let r; try { r = await RV.chooseClientData(true); } catch (e) { say(e.message, 'err'); return; }
+    if (!r) return;
+    say((r.warnings || []).join(' ') || 'Saved.', r.warnings && r.warnings.length ? 'err' : 'ok');
+    await refreshSaving(); await load(); const s = await api('/api/settings'); $('#p_dir').value = s.csvFolder;
+  });
+  $('#cd_stop').addEventListener('click', async () => {
+    if (!window.confirm('Stop saving your accounts and project data? What is saved is deleted from this computer, and you will connect your accounts again each time you start the program. Your accounts stay usable until you close the program.')) return;
+    try { await api('/api/client-data', {mode: 'none'}); say('Your accounts are no longer saved.', 'ok'); } catch (e) { say(e.message, 'err'); }
+    await refreshSaving(); const s = await api('/api/settings'); $('#p_dir').value = s.csvFolder;
+  });
+  $('#cd_forget').addEventListener('click', async () => {
+    if (!window.confirm('Forget every saved account, the progress of CSV imports, the last Object Data Checker session and the Pictures and Attachments Folder default? They are deleted from this computer and cannot be restored. The custom apps stay in the Developer Portal.')) return;
+    try { await api('/api/client-data/forget', {}); say('Saved accounts and project data deleted.', 'ok'); } catch (e) { say(e.message, 'err'); }
+    await refreshSaving(); await load(); $('#p_dir').value = '';
+  });
+
   /* preferences */
-  try { const s = await api('/api/settings'); $('#p_port').value = s.port; $('#p_open').checked = s.openBrowser; $('#p_folder').textContent = s.dataFolder; } catch (e) { say(e.message, 'err'); }
+  try { const s = await api('/api/settings'); $('#p_port').value = s.port; $('#p_open').checked = s.openBrowser; $('#p_unit').value = s.unit; $('#p_sep').value = s.separator; $('#p_cam').value = s.cameraHeight; $('#p_epsg').value = s.photoEpsg; $('#p_dir').value = s.csvFolder; $('#p_folder').textContent = s.dataFolder; drawSaving(s.clientData); } catch (e) { say(e.message, 'err'); }
   $('#prefs').addEventListener('submit', async (ev) => {
     ev.preventDefault(); say('');
-    try { const s = await api('/api/settings', {port: $('#p_port').value, openBrowser: $('#p_open').checked}); $('#p_port').value = s.port; say('Preferences saved. They apply the next time you start the program.', 'ok'); }
+    try { const s = await api('/api/settings', {port: $('#p_port').value, openBrowser: $('#p_open').checked, unit: $('#p_unit').value, separator: $('#p_sep').value, cameraHeight: $('#p_cam').value, photoEpsg: $('#p_epsg').value, csvFolder: $('#p_dir').value}); $('#p_port').value = s.port; say('Preferences saved. The port and browser options apply the next time you start the program; the tool defaults apply the next time you open a tool page.', 'ok'); }
     catch (e) { say(e.message, 'err'); }
   });
   load();

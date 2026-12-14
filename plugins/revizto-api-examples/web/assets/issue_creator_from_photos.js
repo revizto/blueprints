@@ -46,7 +46,7 @@ let signinTimer = null;
 function waitForSignin() {
   clearInterval(signinTimer); const t0 = Date.now();
   signinTimer = setInterval(async () => {
-    try { S.conns = await RV.api('/api/connections'); } catch (e) { return; }
+    try { S.conns = await RV.api('/api/connections'); } catch (e) { return; }   /* only the account state: the choices the user made meanwhile stay as they are */
     if (signedIn()) { clearInterval(signinTimer); S.notice = ''; S.error = ''; loadLicenses(); }
     else if (Date.now() - t0 > 300000) { clearInterval(signinTimer); S.notice = ''; renderMsg(); }
   }, 1500);
@@ -211,13 +211,14 @@ async function go() {
 }
 
 (async function init() {
-  try { await RV.ready; S.deps = await RV.api(BASE + '/status'); S.conns = await RV.api('/api/connections'); }
+  try { await RV.ready; S.deps = await RV.api(BASE + '/status'); S.conns = await RV.api('/api/connections'); const st = await RV.api('/api/settings'); $('#o_au').value = $('#o_cu').value = st.unit; $('#o_cam').value = st.cameraHeight; $('#o_epsg').value = st.photoEpsg; }
   catch (e) { if (!e.terms) { S.error = 'Could not reach the local program: ' + e.message; renderMsg(); } return; }
   $('#file_in').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
   $('#btn_clear').addEventListener('click', clearPhotos);
   $('#btn_go').addEventListener('click', go);
   $('#btn_stop').addEventListener('click', () => { S.stop = true; $('#btn_stop').disabled = true; });
   $('#o_epsg').addEventListener('input', checkEpsg);
+  if ($('#o_epsg').value) checkEpsg();   // the default from Settings
   /* with "use the file name" ticked the title box is cleared and greyed out; the text typed earlier comes back when it is unticked */
   let typed = 'Imported Photo';
   const syncTitle = () => {

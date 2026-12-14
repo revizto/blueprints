@@ -264,10 +264,67 @@
     if (st.focus) { st.focus = false; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
   };
 
+  /* ---------- where accounts and project data are saved (asked once after the Terms, changeable in Settings) ---------- */
+  function chooseClientData(st, cancelable) {
+    return new Promise((resolve) => {
+      const wrap = mk('div', 'tcs'); wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'cd_h');
+      const box = mk('div', 'tcs-box'), head = mk('div', 'tcs-head'), body = mk('div', 'tcs-body'), foot = mk('div', 'tcs-foot');
+      const h = mk('h2', '', cancelable ? 'Where to save your accounts' : 'Save your Revizto account details on this computer?'); h.id = 'cd_h';
+      head.append(h);
+      body.className = 'tcs-body cd-body';
+      const p1 = mk('p', '', 'The program can remember your connected Revizto accounts, so you do not have to connect them every time you start it. For each account it keeps the Client ID and Client Secret of the custom app you created for that account in the Revizto Developer Portal. '
+        + (st.encrypted ? 'The Client Secrets are encrypted as soon as they are saved, and only your Windows user can open them.' : 'Anyone who can open the saved files can read the Client Secrets.'));
+      const p2 = mk('p'); p2.append(mk('strong', '', 'Your Revizto email and password are never saved.'), document.createTextNode(' You sign in on Revizto\u2019s own page, and the program never sees your password. The email you signed in with is kept in memory only.'));
+      const p3 = mk('p', '', 'The program can also remember what the tools need to pick up where you left off, such as the projects you last worked with.');
+      const p4 = mk('p', '', 'If you choose to save your account details, they are saved in a separate folder, never inside the program folder.');
+      const p5 = mk('p', '', 'Your other preferences, which are not related to project data (such as the port, display units and CSV separator), and your acceptance of the Terms are always saved in this folder:');
+      const p6 = mk('p'); p6.append(mk('code', '', st.preferencesFolder));
+      body.append(p1, p2, p3, p4, p5, p6, mk('h3', '', 'Do you want to save your Revizto account details?'));
+      const opts = [
+        ['standard', 'Yes, in the standard folder (recommended)', st.standardFolder],
+        ['custom', 'Yes, in a folder I choose', 'It must be outside the program folder. Avoid folders that sync to the cloud.'],
+        ['none', 'No, keep them in memory only', 'You will connect your Revizto accounts again each time you start the program.']];
+      const radios = {};
+      let first = st.mode === 'unset' ? 'standard' : st.mode;
+      for (const [v, label, note] of opts) {
+        const lab = mk('label', 'tcs-agree cd-opt'), r = mk('input'); r.type = 'radio'; r.name = 'cd_mode'; r.value = v; r.checked = v === first; radios[v] = r;
+        const t = mk('span'); t.append(mk('strong', '', label), mk('br'), v === 'standard' ? mk('code', '', note) : document.createTextNode(note)); lab.append(r, t); body.append(lab);
+      }
+      const pf = mk('div', 'ap-field cd-folder'), pl = mk('label', 'ap-lbl', 'Folder'), path = mk('input', 'ap-in'); path.id = 'cd_path'; pl.htmlFor = 'cd_path'; path.spellcheck = false; path.autocomplete = 'off';
+      path.placeholder = 'For example D:\\Revizto\\Client data'; if (st.mode === 'custom') path.value = st.folder; pf.append(pl, path); body.append(pf);
+      const sync = () => { pf.style.display = radios.custom.checked ? '' : 'none'; }; for (const r of Object.values(radios)) r.addEventListener('change', () => { sync(); msg.textContent = ''; msg.className = 'ap-msg'; }); sync();      const msg = mk('p', 'ap-msg'), go = mk('button', 'ap-btn', cancelable ? 'Save' : 'Continue'); go.type = 'button';
+      foot.append(msg);
+      let cancel = null; if (cancelable) { cancel = mk('button', 'ap-btn alt', 'Cancel'); cancel.type = 'button'; }
+      foot.append(go); if (cancel) foot.append(cancel);
+      box.append(head, body, foot); wrap.append(box); document.body.append(wrap);
+      const hidden = []; for (const el of Array.from(document.body.children)) if (el !== wrap && !el.inert) { el.inert = true; hidden.push(el); }
+      const close = (v) => { wrap.remove(); for (const el of hidden) el.inert = false; resolve(v); };
+      if (cancel) cancel.addEventListener('click', () => close(null));
+      go.addEventListener('click', async () => {
+        const mode = Object.keys(radios).find((k) => radios[k].checked);
+        go.disabled = true; msg.className = 'ap-msg'; msg.textContent = '';
+        try { const r = await api('/api/client-data', {mode, path: path.value}); close(r); }
+        catch (e) { msg.className = 'ap-msg err'; msg.textContent = e.message; go.disabled = false; }
+      });
+      wrap.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab') return;
+        const f = Array.from(wrap.querySelectorAll('button,input')).filter((x) => !x.disabled && x.offsetParent !== null);
+        if (!f.length) return;
+        const a = f[0], z = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      });
+      radios[first].focus();
+    });
+  }
+  RV.chooseClientData = (cancelable) => api('/api/client-data').then((st) => chooseClientData(st, !!cancelable));
+
   RV.ready = (async function init() {
     try { RV.session = await api('/api/session'); RV.tools = await api('/api/tools'); } catch (e) { const m = document.getElementById('msg'); if (m) m.textContent = e.message; throw e; }
     renderNav();
     if (!RV.session.termsAccepted) await showGate();
+    if (RV.session.clientData && RV.session.clientData.needsChoice) {   /* asked once, the first time; the answer is remembered */
+      const r = await RV.chooseClientData(false); if (r) RV.session.clientData = r;
+    }
   })();
   RV.ready.catch(() => {});
   window.RV = RV;

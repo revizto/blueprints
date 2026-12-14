@@ -70,6 +70,32 @@ def issue_types(conn, project):
     return [{"uuid": t["uuid"], "name": str(t.get("name") or "")} for t in (d.get("types") or []) if t.get("uuid") and t.get("isActive") is not False and not t.get("deletedAt")]
 
 
+def workflow_settings(conn, project):
+    """The project's active issue types with their workflow, and each workflow's statuses, from the workflow settings.
+    Returns {"types": [{uuid, name, workflow, default}], "statuses": {uuid: name}, "workflows": {uuid: [status uuid, ...]}}; deleted entries are left out."""
+    d = call(conn, "GET", "/v5/project/%s/issue-workflow/settings" % project) or {}
+    types = [{"uuid": t["uuid"], "name": str(t.get("name") or ""), "workflow": t.get("workflowUuid") or "", "default": bool(t.get("isDefault"))}
+             for t in (d.get("types") or []) if t.get("uuid") and t.get("isActive") is not False and not t.get("deletedAt")]
+    statuses = {s["uuid"]: str(s.get("name") or "") for s in (d.get("statuses") or []) if s.get("uuid") and not s.get("deletedAt")}
+    workflows = {w["uuid"]: [s["uuid"] for s in (w.get("statuses") or []) if s.get("uuid") in statuses and not s.get("deletedAt")]
+                 for w in (d.get("workflows") or []) if w.get("uuid") and not w.get("deletedAt")}
+    return {"types": types, "statuses": statuses, "workflows": workflows}
+
+
+def project_sheets(conn, project):
+    """The project's 2D sheets (GET /v5/project/{uuid}/sheet/list): [{uuid (the external UUID), path (folder names), number, title}], each sheet once."""
+    d = call(conn, "GET", "/v5/project/%s/sheet/list" % project) or {}
+    out, seen = [], set()
+    for e in (d.get("entities") or []) if isinstance(d, dict) else []:
+        uid = e.get("externalUuid") or e.get("uuid")
+        if not uid or uid in seen:
+            continue
+        seen.add(uid)
+        path = [str((p.get("title") or p.get("name") or "") if isinstance(p, dict) else p) for p in (e.get("path") or [])]
+        out.append({"uuid": str(uid), "path": path, "number": str(e.get("sheetNumber") or ""), "title": str(e.get("title") or e.get("description") or "")})
+    return out
+
+
 PRIORITIES = ("blocker", "critical", "major", "minor", "trivial", "none")
 
 
@@ -126,6 +152,36 @@ def post_comment(conn, project_id, issue_uuid, reporter, kind, text=None, file_b
         if isinstance(item, dict) and item.get("result") not in (0, None):
             return "Revizto answered result %s." % item.get("result")
     return None
+
+
+def post_comments(conn, project_id, issue_uuid, reporter, items):
+    """Add several comments to an issue in one request. `items` is a list of dicts: {"kind": "text", "text": ...},
+    {"kind": "markup", "bytes": ..., "filename": ..., "content_type": ...} or {"kind": "file", "bytes": ..., "filename": ..., "content_type": ...}.
+    Returns a list of short reasons, one for each comment that Revizto did not accept (empty when everything worked). Raises ApiError when the request itself fails."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    created = now.strftime("%Y-%m-%dT%H:%M:%S.") + "%03dZ" % (now.microsecond // 1000)
+    comments, files, labels = {}, {}, []
+    for it in items:
+        cid = str(uuid.uuid4())
+        c = {"type": it["kind"], "uuid": cid, "reporter": reporter, "created": created, "internalProperties": ""}
+        if it["kind"] == "text":
+            c["text"] = it["text"]
+            labels.append("the text comment")
+        else:
+            name = str(it.get("filename") or "file").replace("\r", "").replace("\n", "")
+            c["markup" if it["kind"] == "markup" else "rawFile"] = {}
+            files["file_" + cid] = (name, it["bytes"], it.get("content_type") or "application/octet-stream")
+            labels.append(("the markup image " if it["kind"] == "markup" else "the file ") + name)
+        comments[cid] = c
+    if not comments:
+        return []
+    data = call(conn, "POST", "/v5/comment/add", form={"project_id": str(project_id), "issue_uuid": issue_uuid, "comments": json.dumps(comments)}, files=files or None, ok=(0, 30))
+    problems = []
+    replies = data if isinstance(data, list) else []
+    for i, item in enumerate(replies):
+        if isinstance(item, dict) and item.get("result") not in (0, None):
+            problems.append("%s was not added (Revizto answered result %s)" % (labels[i] if len(replies) == len(labels) else "a comment", item.get("result")))
+    return problems
 
 
 def attach_csv(conn, project_id, issue_uuid, reporter, csv_text):
