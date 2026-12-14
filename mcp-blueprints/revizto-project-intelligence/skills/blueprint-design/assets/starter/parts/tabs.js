@@ -3,6 +3,8 @@ const LS_TAB=LS_NS+"tab";
 let _tabDrawn={}, _activeTab=null;
 function currentTab(){ if(_activeTab) return _activeTab; try{ const v=localStorage.getItem(LS_TAB); if(TABS.some(t=>t.id===v)) return v; }catch(e){} return "overview"; }
 function tabResize(){ if(typeof appResize==="function") try{ appResize(); }catch(e){} }
+/* PR #16 review 9: appResize is called on every viewport change (debounced), as the hook promises */
+try{ let _rzT=0; window.addEventListener("resize", function(){ clearTimeout(_rzT); _rzT=setTimeout(tabResize, 120); }); }catch(e){}
 function showTab(id,opt){
   if(typeof fileDropMissClear==="function") fileDropMissClear();   
   const t=TABS.find(x=>x.id===id)||TABS[0]; id=t.id; _activeTab=id;

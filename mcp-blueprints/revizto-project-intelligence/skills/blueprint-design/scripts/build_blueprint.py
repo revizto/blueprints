@@ -340,9 +340,13 @@ def g_tour(p):
 guard('G-TOUR the guided tour is present and its targets exist', g_tour, page, page.replace('const Tour=(function(){', 'const TourX=(function(){'))
 def g_terms(p):
     out = [f'the Terms gate lacks {need}' for need in ('id="tcsScrim"', 'id="tcsTerms"', 'tcsVersion:"' + str(cfg['terms']['version']) + '"', 'Revizto MCP Server Terms and Conditions') if need not in p]
+    # PR #16 review 9: the box asks the user to agree to the MCP Server terms, so the dialog links them
+    m = re.search(r'id="tcsTerms">(.*?)class="tcs-notes"', p, re.S)
+    if not m or 'href="https://revizto.com/legal/revizto-mcp-server"' not in m.group(1): out.append('the Terms dialog does not link the Revizto MCP Server Terms (https://revizto.com/legal/revizto-mcp-server)')
     if len(re.sub(r'<[^>]+>', '', terms_html(TERMS_SRC))) < 200: out.append('your terms text is under 200 characters: write real terms for this page (what it is, no warranty, whose data, who to contact)')
     return out
 guard('G-TERMS the Terms gate carries your terms and the MCP Server terms', g_terms, page, page.replace('id="tcsTerms"', 'id="tcsX"'))
+guard('G-TERMS-LINK the Terms dialog links the Revizto MCP Server terms', g_terms, page, page.replace('href="https://revizto.com/legal/revizto-mcp-server"', 'href="#"'))
 PRINTS = LG.LOGO_PRINTS + LG.FAKE   # FAKE: the module's stand-in logo, so the guard can be seeded without shipping a real one
 def g_logo(p): return [f'a Revizto logo image (fingerprint {h[:12]})' for h in sorted(LG.b64_print_hits(p, PRINTS))]
 guard('G-LOGO no Revizto logo image anywhere on the page', g_logo, page, page + 'data:image/png;base64,' + LG.B64)
