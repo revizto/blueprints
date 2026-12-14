@@ -21,7 +21,7 @@ ROUTES = {}   # (method, "/api/...") -> (function, public)
 PAGES = {}    # "/path" -> html file name in web/ (without .html)
 SERVER = {"httpd": None}
 MAX_BODY = 30 * 1024 * 1024   # the biggest JSON the page sends is a CSV attached to an issue
-MAX_UPLOAD = 40 * 1024 * 1024  # one photo (Revizto accepts attachments up to 38 MB)
+MAX_UPLOAD = 40 * 1024 * 1024  # one photo (Revizto accepts attachments up to 38 MB); a CSV file for Issue Creator from CSV is far smaller (5 MB)
 CONTENT_TYPES = {".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png",
                  ".ico": "image/x-icon", ".json": "application/json; charset=utf-8"}
 # the page loads nothing from anywhere else; inline script and style are used by the pages themselves
@@ -66,7 +66,7 @@ def render_page(name):
 
 @route("GET", "/api/session", public=True)
 def api_session(req):
-    return {"app": APP_NAME, "version": VERSION, "termsAccepted": terms.accepted(), "writesAllowed": SESSION["writes_allowed"]}
+    return {"app": APP_NAME, "version": VERSION, "termsAccepted": terms.accepted(), "writesAllowed": SESSION["writes_allowed"], "clientData": config.client_data_status()}
 
 
 @route("GET", "/api/terms", public=True)
@@ -238,12 +238,17 @@ def run():
     if httpd is None:
         raise SystemExit("Could not start the local server.")
     SERVER["httpd"] = httpd
+    alone = config.claim_data_folder()
     SESSION["port"] = httpd.server_address[1]
     url = "http://127.0.0.1:%d/" % SESSION["port"]
     print("=" * 66)
     print(" %s %s" % (APP_NAME, VERSION))
     print(" Open: %s   (Ctrl+C to stop, or use Quit in the page)" % url)
-    print(" Your settings are kept in: %s" % config.USER_DATA)
+    print(" Your preferences are kept in: %s" % config.USER_DATA)
+    cd = config.client_dir()
+    print(" Your accounts and project data are %s" % ("saved in: %s" % cd if cd else "kept in memory only (not saved)"))
+    if not alone:
+        print(config._STATE.get("shared_note") or " Another copy of %s is already running for you, so this copy saves nothing\n (accounts and import progress stay in memory). Close the other copy to use your saved data." % APP_NAME)
     print("=" * 66)
     if settings["open_browser"]:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()

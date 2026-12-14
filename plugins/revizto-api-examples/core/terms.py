@@ -1,7 +1,7 @@
 """The Terms and Conditions the user must accept before anything works.
 
 The text is TERMS.md in this folder (a byte-identical copy of the repository's), shown as it is. The acceptance (name, time,
-version of the Terms) is recorded in user-data/terms-accepted.json. A new version of the Terms asks again.
+version of the Terms) is recorded in terms-accepted.json in the program's standard folder (see core/config.py). A new version of the Terms asks again.
 """
 import datetime
 import hashlib

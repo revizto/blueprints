@@ -1,4 +1,4 @@
-"""Check this folder is complete and unchanged, then run the tests. Changes nothing in your user-data folder.
+"""Check this folder is complete and unchanged, then run the tests. Changes none of your saved data.
 
     python check_bundle.py
 """
