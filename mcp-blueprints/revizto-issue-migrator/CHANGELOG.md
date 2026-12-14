@@ -57,7 +57,7 @@
   to what the target then holds: the run's own copy, another copy to read back and adopt, or none (**Not found yet**).
   Stop during a check ends the run as stopped. A comment counts as written only on Revizto's explicit confirmation
   (otherwise the issue's comments are read), and an issue that moves to another copy has that copy's comments checked
-  and, if needed, its own provenance comment written. A failed search lists nothing, partial or old. A run with a flagged issue is kept and reopened until it is settled;
+  and, if needed, its own provenance comment written. A failed search lists nothing, partial or old, and a search's summary describes what it searched. A source project restored on reopening is read as if chosen; the target picker is usable again once a run is put away; a run stopped during its last check is put away by Done when every issue is settled; and a tag of any name (`constructor` included) is counted by the duplicate check. A run with a flagged issue is kept and reopened until it is settled;
   Done checks first and asks. A record of what was sent is cleared only when it is seen in Revizto, never by age. The
   approval dialog says so.
 - **Independent QA before release.** A tab sends and saves only while it holds the connection's lease, and never

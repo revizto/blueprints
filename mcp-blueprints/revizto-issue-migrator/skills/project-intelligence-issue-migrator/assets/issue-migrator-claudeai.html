@@ -1176,7 +1176,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </script>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-14.1", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-15.1", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_issue_comments","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -4396,7 +4396,8 @@ async function readMembers(prj){
   return {list, cut};
 }
 function mgOnSourceLicence(){ mgFillTargetLicences(); mgSyncControls(); }
-function mgOnSourceProjectsLoaded(){ mgFillTargetLicences(); mgFillTargetProjects(); mgSyncControls(); }
+function mgOnSourceProjectsLoaded(){ mgFillTargetLicences(); mgFillTargetProjects(); mgSyncControls();
+  try{ const p=currentProject(); if(p&&p.uuid&&p.uuid!==MG.src.prj) mgOnSourceProject(); }catch(e){} }
 async function mgOnSourceProject(){
   const p = currentProject();
   const keepTgt = MG.tgt;
@@ -4439,19 +4440,19 @@ async function mgFillTargetProjects(){
     list._unread=cs.projectsUnreadable|0; list._capped=!!cs.projectsIsolationCapped; MG.tgt.projects=list; }
   else if(MG.tgt.projects&&MG.tgt.projects._lic===MG.tgt.lic){ list=MG.tgt.projects; }
   else {
-    sel.innerHTML='<option value="">Loading projects…</option>'; sel.disabled=true;
+    sel.innerHTML='<option value="">Loading projects…</option>'; sel.disabled=true; sel.dataset.ok="";
     const lic=MG.tgt.lic, st=CONN_CORE.state();
     try{
       const r = await listProjectsAll(st.dedconn, lic, st.seq, {});
       if(lic!==MG.tgt.lic) return;
       if(r&&r.abort) return;   
-      if(!r){ sel.innerHTML='<option value="">—</option>'; tgtMsg("warn","The target licence's projects could not be read. Press <b>Re-check</b> or choose another licence."); return; }
+      if(!r){ sel.innerHTML='<option value="">—</option>'; sel.dataset.ok=""; tgtMsg("warn","The target licence's projects could not be read. Press <b>Re-check</b> or choose another licence."); return; }
       list=(r.arr||[]).slice(); list._lic=lic; MG.tgt.projects=list;
       list._unread=r.unreadable|0; list._capped=!!r.isolationCapped;
       const notes=(r.truncated?["This licence lists more projects than the picker reads; the list is cut short."]:[])
         .concat(prjEmptyCopy({unreadable:list._unread, capped:list._capped}).notes);
       if(notes.length) tgtMsg("warn",esc(notes.join(" ")));
-    }catch(e){ if(lic!==MG.tgt.lic) return; sel.innerHTML='<option value="">—</option>'; mgReportFail(e,"Reading the target licence's projects",true); return; }
+    }catch(e){ if(lic!==MG.tgt.lic) return; sel.innerHTML='<option value="">—</option>'; sel.dataset.ok=""; mgReportFail(e,"Reading the target licence's projects",true); return; }
   }
   const active=list.filter(p=>p&&p.uuid&&p.uuid!==MG.src.prj&&!p.archived&&!p.frozen)
     .sort((a,b)=>String(a.title||"").localeCompare(String(b.title||"")));
@@ -4459,6 +4460,7 @@ async function mgFillTargetProjects(){
   const ec=prjEmptyCopy({unreadable:list._unread|0, capped:!!list._capped});
   sel.innerHTML='<option value="">'+esc(active.length?"Choose a target project":ec.label)+'</option>'+active.map(p=>'<option value="'+esc(p.uuid)+'"'
     +(p.uuid===MG.tgt.prj?" selected":"")+'>'+esc(p.title||p.uuid)+'</option>').join("");
+  sel.dataset.ok=active.length?"1":"";   
   sel.disabled=!active.length||mgJobActive();
 }
 function tgtMsg(kind, html){ const m=$id("tgtMsg"); if(!m) return; if(!html){ m.hidden=true; m.innerHTML=""; return; }
@@ -4520,7 +4522,7 @@ function mgSyncControls(){
   const job=mgJobActive(), hasSrc=!!MG.src.prj, hasTgt=!!MG.tgt.prj;
   const f=$id("btnFind"); if(f){ f.disabled=!hasSrc||!MG.src.wf||job; f.title=!hasSrc?"Choose a source project first":(!MG.src.wf?"Reading the source project…":""); }
   const tl=$id("selTgtLic"); if(tl) tl.disabled=!mgLicences().length||job;
-  const tp=$id("selTgtProj"); if(tp&&job) tp.disabled=true;
+  const tp=$id("selTgtProj"); if(tp) tp.disabled=job||tp.dataset.ok!=="1";
   const gb=$id("gapBadge"); if(gb){ const g=mgGaps(); gb.hidden=!g.total; gb.textContent=g.total?String(g.total):""; gb.setAttribute("aria-label",g.total?g.total+" gaps to resolve":""); }
   try{ mgSyncRun(); }catch(e){}
   try{ syncSteps(); }catch(e){}
@@ -4625,6 +4627,7 @@ async function findIssues(){
   if(!MG.src.prj) return;
   const {args, errs}=buildIssueArgs(), msg=$id("findMsg");
   if(errs.length){ msg.className="mg-msg err"; msg.textContent=errs.join(" "); return; }
+  const summ=filterSummary(args);   
   const seq=++SEQ.find, srcSeq=SEQ.src, stale=()=>seq!==SEQ.find||srcSeq!==SEQ.src; MG.searched=true; MG.findErr="";
   MG.issues=[]; MG.count=null; MG.cut=false; MG.picked=new Set(); MG.anchor=null; MG.map={status:{},type:{},people:{}};
   msg.className="mg-msg"; msg.textContent="Counting…";
@@ -4644,7 +4647,7 @@ async function findIssues(){
     }
     if(total!=null&&total<MG.issues.length) MG.count=MG.issues.length;   
     MG.cut = MG.issues.length>=MG_READ_MAX||(MG.count!=null&&MG.issues.length<MG.count);
-    MG.summary=filterSummary(args);
+    MG.summary=summ;
     if(MG.tgt.prj&&(MG.tgt.migrated==null||(MG.tgt.ready&&!MG.tgt.migrated.ok))) await mgReadMigrated(stale);   
     if(stale()) return;
     MG.issues.forEach(i=>{ if(!mgIsDup(i)&&!mgSrcMarked(i)) MG.picked.add(i.uuid); });
@@ -5418,13 +5421,13 @@ async function mgSweepNow(J){
   }finally{ J.sweeping=false; MG_SWEEPING=Math.max(0,MG_SWEEPING-1); if(mine) JOB_LOOP=false;
     if(mine&&J.status==="stopping"){ J.status="stopped"; try{ persistJob(); }catch(e){} }   
     if(J.dropAfterSweep){ J.dropAfterSweep=false;   
-      if(J===JOB&&!JOB_LOOP&&J.status==="done"&&!J.sweepErr&&J.items.every(x=>DONE_ST[x.st]&&x.st!=="flagged")){ try{ dropJob(true); }catch(e){} }
+      if(J===JOB&&!JOB_LOOP&&(J.status==="done"||J.status==="stopped")&&!J.sweepErr&&J.items.every(x=>DONE_ST[x.st]&&x.st!=="flagged")){ try{ dropJob(true); }catch(e){} }
       else if(J===JOB){ try{ showDock(); }catch(e){} } }
     if(MG_RERO&&!MG_SWEEPING){ try{ mgReRO(); }catch(e){} } try{ mgSyncControls(); }catch(e){} try{ renderDock(); }catch(e){} try{ renderReport(); }catch(e){}
     if(J.sweepWanted) mgSweepNow(J); }
 }
 async function sweepDuplicates(J){
-  const per={}; let read=0, count=null, complete=false; const started=Date.now();   
+  const per=Object.create(null); let read=0, count=null, complete=false;    const started=Date.now();   
   const fail=(why)=>{ J.sweepErr="Not checked for duplicates: "+why+" Check for duplicates tries again."; J.sweptAt=0; return false; };
   try{
     for(let page=0; page<50; page++){
