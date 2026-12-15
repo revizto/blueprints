@@ -10,12 +10,12 @@
     {
       "name": "revizto-project-intelligence",
       "source": "./mcp-blueprints/revizto-project-intelligence",
-      "description": "Live project intelligence, read-only by default over the Revizto MCP Server — a six-view Cowork dashboard plus the curated Revizto platform skills and the AECO Explorer (industry roles, lifecycle and sourced Revizto feature knowledge, and a builder for your own Explorer). Discovers the installing user's own licence and project at runtime; headline totals are exact, sampled detail is always labelled.",
-      "version": "2.1.0",
+      "description": "Live project intelligence, read-only by default over the Revizto MCP Server — a six-view Cowork dashboard plus the curated Revizto platform skills and the AECO Explorer (industry roles, lifecycle and sourced Revizto feature knowledge, and a builder for your own Explorer), and the Blueprint design language with a builder for your own Revizto-enabled Blueprint pages. Discovers the installing user's own licence and project at runtime; headline totals are exact, sampled detail is always labelled.",
+      "version": "2.2.0",
       "author": {
         "name": "Revizto"
       },
-      "keywords": ["revizto", "bim", "coordination", "mcp", "project-intelligence", "aeco", "aeco-explorer"]
+      "keywords": ["revizto", "bim", "coordination", "mcp", "project-intelligence", "aeco", "aeco-explorer", "blueprint-design"]
     },
     {
       "name": "revizto-project-intelligence-matrix",
@@ -56,6 +56,16 @@
         "name": "Revizto"
       },
       "keywords": ["revizto", "bim", "change-tracking", "custom-properties", "model-comparison", "aeco"]
+    },
+    {
+      "name": "revizto-project-intelligence-issue-migrator",
+      "source": "./mcp-blueprints/revizto-issue-migrator",
+      "description": "Issue migration for Revizto: copy selected issues from one project to another over the Revizto MCP Server, filtered with the Issues API's own fields, mapped into the target and read back. Opens read-only; writes only a run you sign off.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Revizto"
+      },
+      "keywords": ["revizto", "bim", "issues", "issue-migration", "coordination", "mcp", "aeco"]
     }
   ]
 }

@@ -1,0 +1,39 @@
+<div class="stack tabpanel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" hidden>
+<div class="cb-grid">
+  <div class="cb-main">
+    <section class="card" aria-labelledby="ovH">
+      <div class="cardhead">
+        <div><h2 id="ovH">Issues by status</h2><p class="lead" id="ovLead">Nothing read yet</p></div>
+        <button class="infobtn" type="button" aria-expanded="false" aria-controls="ovTip" aria-label="How these counts are made"><span class="ico ico-info" aria-hidden="true"></span></button>
+      </div>
+      <div class="tip" id="ovTip">One count per issue, grouped by its status category, from a single <code>get_issue_stats</code> call on the selected project. Read live; nothing is cached or bundled.</div>
+      <div class="grid g4 ex-kpis">
+        <div class="card metric"><span class="lbl">Total</span><span class="val num" id="exTotal">—</span><span class="ex-sub">every issue counted</span></div>
+        <div class="card metric"><span class="lbl">To do</span><span class="val num" id="exTodo">—</span><span class="ex-sub" id="exTodoP"></span></div>
+        <div class="card metric"><span class="lbl">Tracking</span><span class="val num" id="exTrack">—</span><span class="ex-sub" id="exTrackP"></span></div>
+        <div class="card metric"><span class="lbl">Completed</span><span class="val num" id="exDone">—</span><span class="ex-sub" id="exDoneP"></span></div>
+      </div>
+    </section>
+  </div>
+  <aside class="cb-rail" aria-label="Summary">
+    <section class="card cb-railcard" aria-labelledby="prioH">
+      <div class="card-hd"><h3 id="prioH">Open issues by priority</h3><span class="cb-hint">To do + Tracking</span></div>
+      <div class="cb-hbars" id="exPrio"></div>
+    </section>
+  </aside>
+</div>
+</div>
+
+<div class="stack tabpanel" id="panel-breakdown" role="tabpanel" aria-labelledby="tab-breakdown" hidden>
+<section class="card" aria-labelledby="bdH">
+  <div class="cardhead"><div><h2 id="bdH">Open issues by priority</h2><p class="lead">Issues in To do or Tracking, counted per priority. Export the table as a CSV.</p></div><button class="btn" type="button" id="btnExport" disabled>Export CSV</button></div>
+  <div class="scroll"><table class="atable" id="exTable"><thead><tr><th>Priority</th><th class="num">Open issues</th><th class="num">Share</th></tr></thead><tbody></tbody></table></div>
+</section>
+</div>
+
+<div class="stack tabpanel" id="panel-method" role="tabpanel" aria-labelledby="tab-method" hidden>
+<section class="card" aria-labelledby="mtH">
+  <h2 id="mtH">How this view is made</h2>
+  <p class="lead">Two read-only calls to the Revizto MCP Server, made when you press <b>Read issues</b>: <code>get_issue_stats</code> grouped by status category, then grouped by priority for the issues in To do or Tracking. Counts are per issue. Nothing is stored beyond this browser session.</p>
+</section>
+</div>

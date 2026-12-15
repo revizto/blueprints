@@ -1,0 +1,14 @@
+/* Example view: Issue snapshot. Your own sheet goes here: design tokens only (var(--fs-*), var(--s*), var(--r-*),
+   the palette names), no hex values, no font size under --fs-1, breakpoints max-width 640px and 1024px only.
+   Name your own classes (ex-* here); never restyle a family class you have not read. */
+.ex-kpis{margin-top:var(--s2)}
+.ex-kpis .card{padding:var(--s4)}
+.ex-kpis .card+.card{margin-top:0}
+.ex-sub{font-size:var(--fs-1);color:var(--muted);margin-top:var(--s1)}
+.ex-share{color:var(--muted)}
+@media (max-width:1024px){
+  .ex-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .ex-kpis{grid-template-columns:minmax(0,1fr)}
+}

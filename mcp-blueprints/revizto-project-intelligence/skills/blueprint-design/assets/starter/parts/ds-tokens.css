@@ -1,0 +1,32 @@
+:root{
+ color-scheme:light;
+ --red:#E40001;--red-dark:#4E0000;--red-tint:#FFECEC;
+ --concrete:#1E2E2E;--concrete-mid:#365050;
+ --teal-deep:#009999;--teal-mid:#98BBBB;--teal-light:#CBDDDD;--teal-ink:#007373;--teal-tint:#EFF7F7;
+ --cyan:#38E9E7;--cyan-dark:#0097A7;--cyan-ink:#016B77;
+ --white:#FFFFFF;--paper:#F4F6F6;--line:#E2E8E8;--line-2:#EDF1F1;
+ --ink:#1E2E2E;--muted:#5E6E6E;
+ --teal-wash:#F7FBFB;
+ --on-concrete:#CFE0E0;--on-concrete-muted:#BCD2D2;--on-concrete-line:#33504F;
+ --scrim:rgba(30,46,46,.55);--scrim-strong:rgba(30,46,46,.82);
+ --shadow-pop:0 10px 30px rgba(30,46,46,.20);--shadow-dialog:0 18px 48px rgba(30,46,46,.28);
+ --warn:#C2410C;--warn-bg:#FFF7ED;--warn-line:#F3C89B;
+ --error:#B42318;--error-bg:#FEF2F2;--error-line:#F0B4AC;--error-ink:#7F1D1D;
+ --ok:var(--teal-deep);--focus:var(--teal-deep);
+ --seq-warm-pri-0:#FEE7C0;--seq-warm-pri-1:#F5C283;--seq-warm-pri-2:#EC9C5E;--seq-warm-pri-3:#DF7A4C;
+ --seq-warm-pri-4:#A9533B;
+ --seq-warm-risk-0:#F9F0DE;--seq-warm-risk-1:#E6CFA5;--seq-warm-risk-2:#DDAC6E;--seq-warm-risk-3:#D5894C;
+ --seq-warm-risk-4:#B25A32;--seq-warm-risk-5:#944329;--seq-warm-risk-6:#733226;
+ --seq-teal-0:#E8F6F6;--seq-teal-1:#B7DAD9;--seq-teal-2:#85C0BF;--seq-teal-3:#56A7A6;
+ --seq-teal-4:#327F81;--seq-teal-5:#355B5E;
+ --conf-0:#E1F8F6;--conf-1:#D0D6DA;--conf-2:#E2AD66;--conf-3:#D08B7F;--conf-4:#AD605A;
+ --seq-risk-0:#FFEDCB;--seq-risk-1:#F9C48B;--seq-risk-2:#ECA061;--seq-risk-3:#DB824E;
+ --seq-risk-4:#BA573D;--seq-risk-5:#A23C36;--seq-risk-6:#812E2C;
+ --fs-1:12px;--fs-2:14px;--fs-3:17px;--fs-4:21px;--fs-5:25px;
+ --sans:'Geist',system-ui,-apple-system,sans-serif;--mono:'Geist Mono',ui-monospace,monospace;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+ --r-xs:4px;--r-md:12px;--r-lg:16px;--r-card:var(--r-lg);
+ --ico-size:12px;
+ --brand-red:var(--red);--radius:var(--r-md);--surface:var(--paper);--surface-2:var(--line-2);
+ --ink-2:var(--muted);--concrete-deep:var(--concrete);--bg:var(--white);
+}

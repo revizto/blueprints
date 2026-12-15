@@ -51,13 +51,18 @@
 //       build already carries the host-proof controls (design-standard 1.7.0), which the port accepts verbatim and
 //       never doubles; its anchor download becomes the earlier release's own claude.ai saving through the downloads capability,
 //       byte for byte (the route the Change Tracker already used on claude.ai; dlblob.js needs the shim's RVZ_DOWNLOADS_P).
+//   R12 the Issue Migrator installs the same conn-standard as Carbon, so it is Carbon's port branch for branch on the same
+//       anchors (portCarbon, parameterised: title, shim sentence, save comment). Migrator-only, declared: its head carries no
+//       CDN script; its shim's no-connector sentence says issues are read and written only through a connector; it is the
+//       one asset that writes (create_issue and update_issues, behind its own read-only floor and single-use write gate),
+//       so the shim's tool list is its declaration, writes included, exactly as for the Matrix.
 // Not carried over, with reasons: the Matrix port's private-name scan (the release build is scanned for
 // names before packaging; the shims are fixed files checked here), and its connector cut (a release
 // bakes no connector). Its runtime harness is tools/claudeai/shim.test.mjs.
 // Every edit must match its anchor exactly the expected number of times or the port refuses: never
 // "mostly applies".
 //
-//   node tools/claudeai/port.mjs <matrix|blueprint|carbon|classification|changetracker> <cowork.html> <out.html>
+//   node tools/claudeai/port.mjs <matrix|blueprint|carbon|classification|changetracker|migrator> <cowork.html> <out.html>
 //   node tools/claudeai/port.mjs --check            re-derive both committed claude.ai assets; exit 1 on any byte difference
 //   node tools/claudeai/port.mjs --selftest         every refusal must fire
 import fs from 'node:fs';
@@ -99,6 +104,10 @@ export const ASSETS = {
   changetracker: {
     dir: 'mcp-blueprints/revizto-change-tracker/skills/project-intelligence-change-tracker/assets',
     cowork: 'changetracker.html', claudeai: 'changetracker-claudeai.html',
+  },
+  migrator: {
+    dir: 'mcp-blueprints/revizto-issue-migrator/skills/project-intelligence-issue-migrator/assets',
+    cowork: 'issue-migrator.html', claudeai: 'issue-migrator-claudeai.html',
   },
 };
 
@@ -184,6 +193,8 @@ const CARBON_NOMCP = ['The synthetic views work in full; live clash figures need
   'Carbon ships no sample data; material figures need a connector.'];
 // M4: the Classification Blueprint works in full from an export CSV; only its live read needs a connector (no sample ships).
 const CLS_NOMCP = 'The export CSV route works in full; a live read needs a connector.';
+// R12: the Issue Migrator has no offline route at all.
+const MIG_NOMCP = 'Issues are read and written only through a connector.';
 
 // Carbon only: its header comment is user-facing copy, not dev notes. (Carbon ships no sample data, so the shim no
 // longer hands over to one; the port refuses a Carbon build whose shim would.)
@@ -202,6 +213,7 @@ function shimFor(product, tools) {
   // the shim's header comment ships to users: plain words, as Carbon's (the first two of Carbon's shim edits)
   if (product === 'classification') for (const [a, b] of CARBON_SHIM_EXTRAS.slice(0, 2)) s = rep(s, a, b);
   if (product === 'carbon') for (const [a, b] of CARBON_SHIM_EXTRAS) s = rep(s, a, b);
+  if (product === 'migrator') { s = rep(s, CARBON_NOMCP[0], MIG_NOMCP); for (const [a, b] of CARBON_SHIM_EXTRAS) s = rep(s, a, b); }
   return rep(s, '/*@@RVZ_TOOLS@@*/', list);
 }
 
@@ -346,8 +358,13 @@ function download(name,text,mime){
 }
 `;
 
-function portCarbon(src) {
-  const title = 'Revizto Project Intelligence Carbon Blueprint';
+// R12: the migrator's save comment names no other product
+const MIGRATOR_DOWNLOAD = CARBON_DOWNLOAD.replace("/* PORT: Carbon's saves go through", '/* PORT: saves go through');
+const CARBON_OPTS = { product: 'carbon', title: 'Revizto Project Intelligence Carbon Blueprint', download: CARBON_DOWNLOAD };
+const MIGRATOR_OPTS = { product: 'migrator', title: 'Revizto Project Intelligence Issue Migrator', download: MIGRATOR_DOWNLOAD };
+
+function portCarbon(src, o = CARBON_OPTS) {
+  const title = o.title;
   const head = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n';
   if (!src.startsWith(head + `<title>${title}</title>\n`)) throw new PortError('the Carbon build does not start with the expected head');
@@ -369,7 +386,7 @@ function portCarbon(src) {
   // verbatim and single; refuse an edited or doubled one; inject only when the build has none.
   const ctl = src.split('<style id="rvz-controls">').length - 1;
   if (ctl > 1 || (ctl === 1 && !src.includes(controlsFor('carbon')))) throw new PortError('the build carries a host-proof controls block that is not controls.css verbatim, or more than one');
-  src = rep(src, '<script>', (ctl ? '' : controlsFor('carbon')) + shimFor('carbon', tools) + '<script>');
+  src = rep(src, '<script>', (ctl ? '' : controlsFor('carbon')) + shimFor(o.product, tools) + '<script>');
   // 3. the bridge name
   src = src.replace(/\b(HOST_W|window|w)\.cowork\b/g, '$1.RVZ_BRIDGE');
   // 4. copy that names Cowork as the host (conn-standard, as the Matrix) and Carbon's own (C2)
@@ -391,7 +408,7 @@ function portCarbon(src) {
   const endMark = '}catch(e){ return false; } }\n';
   const b = src.indexOf(endMark, a);
   if (b < 0 || b - a > 600) throw new PortError('the anchor-download download() does not end as expected');
-  src = src.slice(0, a) + DLBLOB() + CARBON_DOWNLOAD + src.slice(b + endMark.length);
+  src = src.slice(0, a) + DLBLOB() + o.download + src.slice(b + endMark.length);
   // 6. remedies that only make sense in Cowork (R5), as the Matrix
   src = rep(src, '    r: ["Open this artifact inside Cowork.",',
     '    r: ["Allow the Revizto tools from this artifact\'s Permissions menu, or check that the Revizto connector is connected.",');
@@ -525,6 +542,7 @@ export function port(product, src) {
   else if (product === 'carbon') out = portCarbon(src);
   else if (product === 'changetracker') out = portChangeTracker(src);
   else if (product === 'classification') out = portClassification(src);
+  else if (product === 'migrator') out = portCarbon(src, MIGRATOR_OPTS);
   else throw new PortError('unknown product ' + product);
   // post-conditions, both products
   const left = out.match(/\b\w+\.cowork\.\w+/g);
@@ -539,6 +557,7 @@ export function port(product, src) {
   if (/@@RVZ_/.test(out)) throw new PortError('a shim placeholder survives');
   if (out.split('<style id="rvz-controls">').length !== 2 || !out.includes(CONTROLS())) throw new PortError('the host-proof controls are missing or duplicated');
   if (product === 'carbon' && /loadSample\(|sample works in full/.test(out)) throw new PortError('carbon: the shim offers a sample, and Carbon ships no sample data');
+  if (product === 'migrator' && /Carbon|sample works in full/.test(out)) throw new PortError('migrator: another product\'s name or a sample offer survives');
   if (NATIVE_DIALOG.test(withoutShim(out))) {
     throw new PortError('a native dialog survives (the claude.ai viewer blocks confirm, alert and prompt)');
   }
@@ -672,6 +691,16 @@ export function selftest() {
   refuses('changetracker: download anchor moved', () => port('changetracker', t.replace(CT_COWORK_DL, CT_COWORK_DL.replace('a.download=name;', 'a.download=String(name);'))));
   refuses('changetracker: an object-URL download left over', () => port('changetracker', t.replace('</script>\n</body>', 'URL.createObjectURL(new Blob([]));</script>\n</body>')));
   refuses('changetracker: native alert', () => port('changetracker', t.replace('</script>\n</body>', 'alert("x");</script>\n</body>')));
+  // R12: the Issue Migrator, Carbon's branch with its own title, shim sentence and save comment
+  const g = fs.readFileSync(path.join(REPO, ASSETS.migrator.dir, ASSETS.migrator.cowork), 'utf8');
+  try { port('migrator', g); } catch (e) { bad.push('the shipped Issue Migrator build ports: ' + e.message); }
+  refuses('migrator: title moved', () => port('migrator', g.replace('<title>Revizto Project Intelligence Issue Migrator</title>', '<title>Migrator</title>')));
+  refuses('migrator: no install marker', () => port('migrator', g.replace('/*@@INSTALL_CONNECTORS@@*/', '')));
+  refuses('migrator: a baked connector', () => port('migrator', g.replace('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]', 'CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__' + ['1a2b3c4d', '1111', '2222', '3333', '444455556666'].join('-') + '__"}]')));
+  refuses('migrator: download anchor moved', () => port('migrator', g.replace('function download(name,text,mime){ try{ const b=new Blob', 'function download(name,text,mime){ try{ var b=new Blob')));
+  refuses('migrator: native confirm', () => port('migrator', g.replace('</script>\n</body>', 'confirm("x");</script>\n</body>')));
+  refuses('migrator: another product named', () => port('migrator', g.replace('</script>\n</body>', 'var t="Carbon";</script>\n</body>')));
+  refuses('migrator: no tools', () => port('migrator', g.replace('const MOP_TOOLS', 'const MOP_TOOLZ')));
   // the skeleton check looks only outside scripts, however a script tag is spelt
   const SKEL = /^<!doctype|<html[\s>]|<\/?body>|<\/?head>/im;
   const cases = [
@@ -714,7 +743,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log('claude.ai builds are the port of the Cowork builds');
     process.exit(check().length ? 1 : 0);
   }
-  if (args.length !== 3) { console.error('usage: port.mjs <matrix|blueprint|carbon|classification|changetracker> <cowork.html> <out.html> | --check | --selftest'); process.exit(2); }
+  if (args.length !== 3) { console.error('usage: port.mjs <matrix|blueprint|carbon|classification|changetracker|migrator> <cowork.html> <out.html> | --check | --selftest'); process.exit(2); }
   try {
     const out = port(args[0], fs.readFileSync(args[1], 'utf8'));
     fs.writeFileSync(args[2], out);

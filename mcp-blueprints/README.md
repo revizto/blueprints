@@ -10,6 +10,7 @@ plus the Change Tracker, which completes the Project Intelligence Blueprints fro
 | [revizto-carbon](revizto-carbon/) | Embodied carbon (A1–A3) from a live project's materials, priced against cited factor libraries. Read-only; ships no sample data, reads live through the connector. |
 | [revizto-classification](revizto-classification/) | Classification against your own list (MasterFormat or Uniclass 2015), exported for Revizto's custom property import. Export-CSV route needs no connector; live reads optional, read-only. |
 | [revizto-change-tracker](revizto-change-tracker/) | Compare two Revizto object-property exports and write the changes back. Offline: no connector. |
+| [revizto-issue-migrator](revizto-issue-migrator/) | Copy selected issues from one project to another: Issues API filters, mapped values, a signed-off run, every copy read back. Opens read-only; writes only a run you approve. |
 
 ## Prerequisites
 
