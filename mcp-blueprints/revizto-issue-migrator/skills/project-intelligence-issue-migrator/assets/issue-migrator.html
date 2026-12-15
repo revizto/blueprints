@@ -1099,7 +1099,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </div>
 <script>
 const LS_NS = "rvz-pimig1-";
-const BUILD = {stamp:"2026-12-15.1", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-15.2", version:"1.0.0", tcsVersion:"2.0"};
 const MOP_TOOLS = [];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_issues","get_issue","list_issue_comments","list_workflows","list_project_members","create_issue","update_issues"]);
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
@@ -3831,8 +3831,7 @@ var CONN_CHROME = Object.freeze({
 if (typeof globalThis !== "undefined") globalThis.CONN_CHROME = CONN_CHROME;
 const tcsEsc = esc;
 function currentProject() {
-  const el = document.getElementById("selProj");
-  const u = (el && el.value) || (CONN_CORE.state().project || "");
+  const u = (CONN_CORE.state().project || "");
   if (!u) return null;
   return (PROJECTS_ALL || []).find(function (p) { return p && p.uuid === u; }) || null;
 }
