@@ -392,6 +392,13 @@ export function port(product, src) {
     throw new PortError('a native dialog survives (the claude.ai viewer blocks confirm, alert and prompt)');
   }
   if (/mcp__[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(out)) throw new PortError('a connector id is baked in');
+  // A release bakes no connector in ANY spelling (Greptile, PR #18): the connector table itself must ship empty, and no
+  // prefix key (bare, "quoted" or 'quoted') may carry an mcp__ value in any quote style, nor may any string literal be a
+  // connector prefix used as a value (uuid- or name-shaped: hosts that list tools by name, 2026-12-17).
+  if (/\bCONNECTORS\s*=\s*\[/.test(out) && !/\bCONNECTORS=\[\/\*@@INSTALL_CONNECTORS@@\*\/\];/.test(out)) throw new PortError('the connector table does not ship empty');
+  if (/const CONFIG=\{connectors:\[/.test(out) && !/const CONFIG=\{connectors:\[\n \/\*[\s\S]*?\*\/\n\],readOnly:/.test(out)) throw new PortError('CONFIG.connectors does not ship empty');
+  if (/["']?\bprefix["']?\s*:\s*["'`]mcp__[A-Za-z0-9]/.test(out)) throw new PortError('a connector name is baked in');
+  if (/[=:(,\[]\s*(["'`])mcp__[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*__\1/.test(out)) throw new PortError('a connector prefix is baked in as a value');
   if (/^<!doctype|<html[\s>]|<\/?body>|<\/?head>/im.test(outsideScripts(out))) {
     throw new PortError('a document skeleton tag survives (the Artifact tool supplies it)');
   }
@@ -439,6 +446,17 @@ export function selftest() {
   refuses('matrix: second app script', () => port('matrix', m.replace('</style>\n</head>', '</style>\n<script></script>\n</head>')));
   refuses('matrix: file picker back', () => port('matrix', m.replace('<script>', '<script>const HOST_FILE_PICKER=1;')));
   refuses('matrix: a baked connector', () => port('matrix', m.replace('/*@@INSTALL_CONNECTORS@@*/', '/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__' + ['1a2b3c4d', '1111', '2222', '3333', '444455556666'].join('-') + '__"}')));
+  refuses('matrix: a baked connector name', () => port('matrix', m.replace('/*@@INSTALL_CONNECTORS@@*/', '/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__Revizto_Sydney_MCP__"}')));
+  // Greptile (PR #18): every spelling of a baked connector, before or after the marker, is refused
+  for (const [k, e] of [['quoted key', '{"prefix":"mcp__Revizto_Sydney_MCP__","name":"Revizto Sydney MCP"}'],
+      ['single quotes', "{prefix:'mcp__Revizto_Sydney_MCP__'}"], ['single-quoted key', "{'prefix':'mcp__Revizto_Sydney_MCP__'}"],
+      ['template literal', '{prefix:`mcp__Revizto_Sydney_MCP__`}'], ['spaced', '{ prefix : "mcp__Revizto_Sydney_MCP__" }'],
+      ['built prefix', '{prefix:P}'], ['string elsewhere', '{}']]) {
+    const bake = k === 'string elsewhere' ? s => s.replace('</script>', 'var P="mcp__Revizto_Sydney_MCP__";</script>') : s => s;
+    refuses('matrix: a baked connector (' + k + ', after the marker)', () => port('matrix', bake(m.replace('/*@@INSTALL_CONNECTORS@@*/', '/*@@INSTALL_CONNECTORS@@*/' + e))));
+    refuses('matrix: a baked connector (' + k + ', before the marker)', () => port('matrix', bake(m.replace('/*@@INSTALL_CONNECTORS@@*/', e + ',/*@@INSTALL_CONNECTORS@@*/'))));
+  }
+  refuses('blueprint: a baked connector (quoted key)', () => port('blueprint', b.replace('],readOnly:', '{"prefix":"mcp__Revizto_Sydney_MCP__","name":"x"},\n],readOnly:')));
   refuses('matrix: native alert', () => port('matrix', m.replace('</script>', 'alert("x");</script>')));
   refuses('matrix: native confirm through window', () => port('matrix', m.replace('</script>', 'window.confirm ("x");</script>')));
   refuses('matrix: nobridge remedy moved', () => port('matrix', m.replace('Open this artifact inside Cowork.', 'Open this artifact in Cowork.')));
@@ -462,6 +480,7 @@ export function selftest() {
   refuses('carbon: wrong head', () => port('carbon', c.replace('<!DOCTYPE html>', '<!doctype html>')));
   refuses('carbon: title moved', () => port('carbon', c.replace('<title>Revizto Project Intelligence Carbon Blueprint</title>', '<title>Carbon</title>')));
   refuses('carbon: no install marker', () => port('carbon', c.replace('/*@@INSTALL_CONNECTORS@@*/', '')));
+  refuses('carbon: a baked connector (quoted key)', () => port('carbon', c.replace('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]', "CONNECTORS=[{'prefix':'mcp__Revizto_Sydney_MCP__'},/*@@INSTALL_CONNECTORS@@*/]")));
   refuses('carbon: marker outside the table', () => port('carbon', c.replace('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]', 'CONNECTORS=[]/*@@INSTALL_CONNECTORS@@*/')));
   refuses('carbon: a baked connector', () => port('carbon', c.replace('CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/]', 'CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__' + ['1a2b3c4d', '1111', '2222', '3333', '444455556666'].join('-') + '__"}]')));
   refuses('carbon: file input back', () => port('carbon', c.replace('<p id="impMsg"', '<input type="file" id="impFile"><p id="impMsg"')));

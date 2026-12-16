@@ -62,7 +62,7 @@ Every check first runs on a seeded defect and must catch it, or the build stops.
 | G-APPCSS | A selector without one of your own classes (restyling the page itself); a colour that is not a palette token (hex, `rgb()`, `color-mix()`, a named colour); a font size not `var(--fs-1..5)`; any radius not a token, 999px, 50% or 0; a media query other than max-width 640px, max-width 1024px or prefers-reduced-motion; a transform that scales text down; a design token redeclared anywhere; `font`, `zoom`, `url()`, `@import`, `!important`, CSS escapes or a dark scheme | Your own classes and tokens (`design-language.md`). Your own custom properties are fine. |
 | G-PILLS | A selected tab or pressed toggle ends up any colour but the teal pill | Remove your override |
 | G-CONTROLS | The white-controls block is missing, edited or doubled | Rebuild; do not edit the page |
-| G-ANCHOR, G-NOID | The install anchor is missing, or a connector id is baked in | Rebuild; connectors go in at install, never in code |
+| G-ANCHOR, G-NOID | The install anchor is missing, or a connector id or name is baked in | Rebuild; connectors go in at install, never in code |
 | G-TOOLS | Your app calls an undeclared or write tool; calls `callOn` other than directly with a literal tool name; or uses the connection internals, `fetch`, `import()`, timers given strings, `eval` or `Function`, `Reflect`, storage, navigation, or computed `window[...]`/`this[...]` access | Declare it, name it literally, call through `callOn()` only |
 | G-OVERRIDE | Your app defines, or assigns to, a name the page already defines | Rename yours |
 | G-HOOKS | `appRead()` or `appReset()` is missing | Define them |

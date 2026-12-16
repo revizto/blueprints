@@ -9,7 +9,7 @@ description: >
   which colours, type sizes and spacing to use. Also use to review an existing page against the Blueprint design
   language. Builds read-only Claude artifacts that read live Revizto data through the Revizto MCP Server.
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
 ---
 
 # Blueprint design language and builder

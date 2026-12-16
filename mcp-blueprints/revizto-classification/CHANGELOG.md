@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.1 — 17 December 2026 (installs on hosts that name connectors)
+
+A fix release. Re-install to pick it up.
+
+- **Installs where Claude names a connector's tools by connector name.** Cowork now lists a connector's tools as
+  `mcp__Revizto_Sydney_MCP__list_licenses`, with no connector id anywhere. The install skill stopped there as
+  "host not supported", or asked for an id the user cannot see, and the claude.ai build refused every call on such a
+  prefix. The skill now installs whatever prefix the session's tool names carry and never asks for an id or uuid; the
+  page routes each call by the installed prefix, id-shaped or name-shaped, to the connector's display name. Id-shaped
+  prefixes work as before.
+- **The Add box keeps a whole connector name** (PR #18 review): `mcp__Revizto_<uuid>__…` is that name, never the uuid
+  inside it; a uuid is fished out of free text only when nothing else parses. **On claude.ai the Add box refuses a connector
+  the install did not name**, with the re-install remedy, instead of reporting success for a connection it cannot read.
+- **The connection panel's Add box takes a connector name** (as Claude lists its tools, or as typed with spaces) as
+  well as an id, and no longer says a name won't work.
+
 ## 1.0.0 — 7 December 2026 (first release in Revizto Blueprints)
 
 - **Classification for Revizto, with no classification text shipped.** Bring your own `code,title` list as a CSV —

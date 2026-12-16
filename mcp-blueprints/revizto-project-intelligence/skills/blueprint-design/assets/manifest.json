@@ -1,6 +1,6 @@
 {
  "skill": "blueprint-design",
- "version": "2.2.0",
+ "version": "2.2.1",
  "parts": {
   "adapter.js": "ec6ccb6e5679c0f5bcc518b1749e77e025c9ab657416b5f69b6356ea39018d53",
   "boot.js": "dde52abf0587ce2136261a6768b2e11275413ffb8c708a8b05c9c394ecd8807f",
@@ -9,7 +9,7 @@
   "bp-30_family.css": "083a92e80c25b28a113956dff015e9c2e6ef34e64414914dda1928c91576909b",
   "chrome.js": "e10108bc9c6b53f8b037d0d32d54c16b03a7ae6b4b8bceb7e6d4b47b8cc7afde",
   "conn-chrome.js": "c68ba448614eed653a6a2bcd1399672cf399a4732bc14ed7904ce6879d3fa3b2",
-  "conn-core.js": "39f4f0190ac00c1b7c0ef2b22888e20b11fcfc6f745bfd5fc9a762b8f5338d80",
+  "conn-core.js": "1b0e5f3d41b878df80c9130d31a2d821e0415917fe8c5c8dfe154832dcb5cb14",
   "controls.css": "304cef01ce1b93d8fd7d3597d1bc26867f53f49410c7776de525f90d1f7019e0",
   "ds-components.css": "3f66623a1a3cf03fed3368e60ac390b02e2a7a72db4cd0f051014480e43acf44",
   "ds-fonts.css": "f15c13aeec2d68f7d42b8dc905b5662a4852e0c044aafecc39f6d63b58fc1e75",

@@ -1194,7 +1194,7 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
 </div>
 <script>
 const LS_NS = "rvz-pice1-";
-const BUILD = {stamp:"2026-12-08.1", version:"1.0.0", tcsVersion:"2.0"};
+const BUILD = {stamp:"2026-12-17.1", version:"1.0.1", tcsVersion:"2.0"};
 const MOP_TOOLS = ["list_scenes_and_models","list_model_objects","list_object_property_definitions"];
 const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
 const CONN_TOOLS = ["list_accounts","list_licenses","list_projects"].concat(MOP_TOOLS, ["list_search_sets"]);
@@ -1338,7 +1338,8 @@ const SWEEP_STALE_MS = 60000;
 const MCP_WRITE_RE = /(update|create|delete|change|add|remove|invite|set|restore|reorder)_/;
 const CONN_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function connIdOf(p) { var m = String(p || "").match(/^mcp__(.+?)__$/); return m ? m[1] : ""; }
-function isConnPrefix(p) { return CONN_UUID_RE.test(connIdOf(p)); }
+const CONN_NAME_RE = /^[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*$/;   /* a host that lists tools by connector name: mcp__Revizto_Sydney_MCP__ */
+function isConnPrefix(p) { var id = connIdOf(p); return CONN_UUID_RE.test(id) || CONN_NAME_RE.test(id); }
 function loadConns() {
   var a = lsJSON(LS_CONN_KEY(), []);
   if (!Array.isArray(a)) return [];
@@ -1348,7 +1349,11 @@ function loadConns() {
 }
 function saveConns(a) { lsSet(LS_CONN_KEY(), JSON.stringify(a || [])); }
 function normPrefix(raw) {
-  var m = String(raw || "").match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  var s = String(raw || "").trim();
+  var t = s.match(/^mcp__([A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*)__/), id = t ? t[1] : s.replace(/\s+/g, "_");
+  if (CONN_UUID_RE.test(id)) return "mcp__" + id.toLowerCase() + "__";
+  if (CONN_NAME_RE.test(id)) return "mcp__" + id + "__";   /* a whole name first: mcp__Revizto_<uuid>__ is a NAME, not that uuid */
+  var m = s.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
   return m ? ("mcp__" + m[0].toLowerCase() + "__") : "";
 }
 function allConnectors() {
@@ -1370,8 +1375,10 @@ function connHas(tool, pfx) {
 }
 function addUserConn(raw) {
   var p = normPrefix(raw);
-  if (!p) return { err: "That isn't a connector id. Paste the uuid (8-4-4-4-12) or the full mcp__<uuid>__ prefix — a name like “ireland” won't work." };
+  if (!p) return { err: "That isn't a Revizto MCP connection. Enter the connector's name as Claude lists its tools (mcp__<name>__…, e.g. Revizto_Sydney_MCP), or its id." };
   if (allConnectors().some(function (c) { return c.prefix === p; })) return { err: "That connection is already configured." };
+  var rt = (typeof window !== "undefined" && window.RVZ_BRIDGE && typeof window.RVZ_BRIDGE.routes === "function") ? window.RVZ_BRIDGE.routes : null;
+  if (rt && !rt(p)) return { err: "This page reaches only the Revizto connectors named when it was installed. To add " + connIdOf(p) + ", re-run the install skill with that connector connected." };   /* claude.ai: no install name, no route */
   var a = loadConns(); if (a.indexOf(p) < 0) { a.push(p); saveConns(a); }
   _connNames = null;                                   
   CONNSTATE[p] = { prefix: p, state: "unchecked", env: "prod" };
@@ -2588,7 +2595,7 @@ var CONN_CORE = Object.freeze({
   MCP_PAGE_MAX: MCP_PAGE_MAX, PRJ_PAGE_CAP: PRJ_PAGE_CAP, PROBE_N: PROBE_N, LIC_FF_MAX: LIC_FF_MAX,
   SWEEP_STALE_MS: SWEEP_STALE_MS, MEANING_ARGS: MEANING_ARGS, MCP_WRITE_RE: MCP_WRITE_RE,
   ORPHAN_MAX: ORPHAN_MAX, ORPHAN_TTL_MS: ORPHAN_TTL_MS,
-  CONN_UUID_RE: CONN_UUID_RE, connIdOf: connIdOf, isConnPrefix: isConnPrefix, normPrefix: normPrefix,
+  CONN_UUID_RE: CONN_UUID_RE, CONN_NAME_RE: CONN_NAME_RE, connIdOf: connIdOf, isConnPrefix: isConnPrefix, normPrefix: normPrefix,
   loadConns: loadConns, saveConns: saveConns, addUserConn: addUserConn, allConnectors: allConnectors,
   connCfg: connCfg, connHas: connHas, connInstalled: connInstalled, connDeclaredTools: connDeclaredTools,
   connOrder: connOrder, connLabel: connLabel, connHostNames: connHostNames, connRegionMix: connRegionMix,

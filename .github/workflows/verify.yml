@@ -41,6 +41,8 @@ jobs:
           for f in shim.html shim-blueprint.html dlblob.js; do cmp "skills/blueprint-design/scripts/claudeai/$f" "../../tools/claudeai/$f"; done
       - name: the project list reads around the server's format refusals (each check proven to fail on its defect)
         run: node ../../tools/projects/list-projects.test.mjs skills/project-intelligence-dashboard/assets/dashboard.html skills/project-intelligence-dashboard/assets/dashboard-claudeai.html
+      - name: the connection panel's Add box takes a connector name or id in every build
+        run: node ../../tools/claudeai/addbox.test.mjs
   matrix:
     runs-on: ubuntu-26.04
     defaults:
