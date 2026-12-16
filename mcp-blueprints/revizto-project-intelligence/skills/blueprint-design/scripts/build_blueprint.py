@@ -278,7 +278,11 @@ def g_anchor(p):
     return [] if n == 1 and 'CONNECTORS=[' + ANCHOR + ']' in p else [f'the install anchor occurs {n} times or is not inside CONNECTORS=[ ]']
 guard('G-ANCHOR one install anchor', g_anchor, page, page.replace(ANCHOR, ''))
 UUID_PFX = re.compile(r'mcp__[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}', re.I)
-guard('G-NOID no connector id is baked in', lambda p: UUID_PFX.findall(p)[:3], page, page + 'mcp__' + '-'.join(('7' * 8, '7' * 4, '7' * 4, '7' * 4, '7' * 12)) + '__')
+# hosts that list tools by connector NAME (2026-12-17): a name-shaped prefix baked as a value, or under a prefix key in any quote style
+NAME_PFX = re.compile(r'''[=:(,\[]\s*(["'`])mcp__[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*__\1|["']?\bprefix["']?\s*:\s*["'`]mcp__[A-Za-z0-9]''')
+NOID = lambda p: (UUID_PFX.findall(p) + [m.group(0) for m in NAME_PFX.finditer(p)])[:3]
+guard('G-NOID no connector id is baked in', NOID, page, page + 'mcp__' + '-'.join(('7' * 8, '7' * 4, '7' * 4, '7' * 4, '7' * 12)) + '__')
+guard('G-NOID no connector name is baked in', NOID, page, page + '<script>var C=[{"prefix":"mcp__Revizto_Sydney_MCP__"}];</script>')
 DECLARED = set(cfg['tools']) | CHAIN
 guard('G-TOOLS your app calls Revizto only through callOn, with declared read tools', lambda js: PC.check_tools(js, DECLARED, READ_TOOL, WRITE_VERB),
       APP_JS, 'const c=callOn; c(p,"update_issues",{})')
@@ -378,7 +382,7 @@ with tempfile.TemporaryDirectory() as td:
     if r.returncode != 0: print('FAIL G-PORT the claude.ai port refused the page: ' + (r.stderr or r.stdout).strip()[:400]); sys.exit(1)
     cpage = open(ca, encoding='utf-8').read()
 print('PASS G-PORT claude.ai build derived by the repository port')
-for name, fn in (('G-PILLS', CHK_PILL.problems), ('G-CONTROLS', CHK_CTL.problems), ('G-LOGO', g_logo), ('G-NOID', lambda p: UUID_PFX.findall(p)[:3])):
+for name, fn in (('G-PILLS', CHK_PILL.problems), ('G-CONTROLS', CHK_CTL.problems), ('G-LOGO', g_logo), ('G-NOID', NOID)):
     res = fn(cpage)
     print(f'{"FAIL" if res else "PASS"} {name} (claude.ai build)' + (f': {res[0]}' if res else ''))
     if res: FAIL.append(name + ' (claude.ai)')

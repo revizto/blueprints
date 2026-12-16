@@ -14,6 +14,9 @@ A fix release. Re-install the dashboard to pick it up.
   well as an id, and no longer says a name won't work.
 - **Blueprint design skill:** a page you build with it routes name-shaped prefixes the same way (`conn-core.js`, the
   claude.ai shims and `install_connectors.py`).
+- **Release checks refuse a baked connector in any spelling** (PR #18 review): the port and the design skill's
+  G-NOID now catch a name-shaped prefix as well as a uuid, under a bare, double- or single-quoted `prefix` key, in any
+  quote style, or as a string value; the Matrix's connector table must ship empty, as the others' already did.
 
 ## 2.2.0 — 2026-12-13 (adds the Blueprint design skill; dashboard unchanged, build `2026-12-07.1`)
 
