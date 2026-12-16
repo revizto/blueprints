@@ -6,7 +6,7 @@ description: >
   pre-built Revizto Project Intelligence Carbon Blueprint (a fixed, self-contained HTML file bundled with this plugin) as an
   artifact, optionally pointed at the installing user's own Revizto MCP connectors for live, read-only reads.
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Revizto Project Intelligence Carbon Blueprint — install action
@@ -77,9 +77,13 @@ settings, because a claude.ai artifact reaches a connector by name, not by id. L
 "connectors this session" list maps each connector id to its name. Copy each Revizto connector's name
 exactly as listed. Never guess a name.
 
-Path A also needs the prefix to be a connector **id** (`mcp__` + a UUID + `__`), because the page matches
-connectors by id. If the Revizto tools in this session have no UUID-shaped prefix, stop and tell the user
-this host is not supported yet — do not install an artifact that cannot read.
+The prefix is the leading `mcp__<…>__` segment of this session's Revizto tool names, whatever its shape. Some
+hosts name it by connector id (`mcp__1a2b3c4d-…__`); others, including current Cowork, by the connector's name with
+spaces as underscores (`mcp__Revizto_Sydney_MCP__`). Both work: the page routes each call by the prefix you install.
+**Never ask the user for a connector id or uuid** — they cannot see one, and none is needed. Where the host lists
+tools by name and gives no separate name list, the display name is the prefix's name with its underscores read as
+spaces (`Revizto_Sydney_MCP` → `Revizto Sydney MCP`); if the first live read then reports that connector as not
+connected, ask the user for the name exactly as shown in **Customize → Connectors** and re-run step 3.
 
 Two Revizto-side conditions are easy to miss, and both surface later as "unreadable licence" rather than
 as a connection error, so mention them if licences come back blocked:
@@ -161,7 +165,7 @@ const CONNECTORS=[/*@@INSTALL_CONNECTORS@@*/];
 
 The marker string is also recorded in `manifest.json` → `.anchor`. Read the installer's actual Revizto
 MCP tool prefix from the connected tool names in this session — the leading `mcp__<connector-id>__`
-segment (e.g. `mcp__1a2b3c4d-…__list_licenses` → prefix `mcp__1a2b3c4d-…__`). For **each** connected
+segment (e.g. `mcp__Revizto_Sydney_MCP__list_licenses` → prefix `mcp__Revizto_Sydney_MCP__`, or `mcp__1a2b3c4d-…__list_licenses` → `mcp__1a2b3c4d-…__`). For **each** connected
 Revizto region, add one entry, in install order. Path B:
 
 ```js
@@ -200,7 +204,7 @@ raw = open(data, encoding="utf-8", newline="").read(); os.remove(data)   # newli
 lines = (raw[:-1] if raw.endswith("\n") else raw).split("\n")
 assert len(lines) >= 2 and len(lines) % 2 == 0, "STOP: write two lines per connector (prefix, then name). Redo this step."
 CONNS = list(zip(lines[0::2], lines[1::2]))
-assert all(re.fullmatch(r"mcp__[A-Za-z0-9_-]+__", p) for p, _ in CONNS), "STOP: a prefix is not mcp__<id>__. Redo this step."
+assert all(re.fullmatch(r"mcp__[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*__", p) for p, _ in CONNS), "STOP: a prefix is not mcp__<id>__ or mcp__<Name>__. Copy it from this session's tool names. Redo this step."
 assert not any(re.search(r"[\x00-\x1f\x7f]", n) for _, n in CONNS), "STOP: a connector name holds a control character. Tell the user."
 js = lambda v: json.dumps(v, ensure_ascii=False).replace("<", "\\u003c")
 ent = ",".join("{prefix:%s,env:\"prod\",origin:\"current\"%s}" % (js(p), (",name:" + js(n)) if n else "") for p, n in CONNS)

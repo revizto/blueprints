@@ -97,11 +97,11 @@ off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **
 Then install **revizto-project-intelligence**. The same marketplace also lists the Revizto Project
 Intelligence Matrix; install it too if you want it — each installs on its own.
 
-**Or upload the package.** If you were supplied `revizto-project-intelligence-v2.2.0.plugin` (also
+**Or upload the package.** If you were supplied `revizto-project-intelligence-v2.2.1.plugin` (also
 attached to the GitHub release), upload it from **Plugins → Add** (older layouts: **Directory → Plugins → Personal → Local uploads**). No repository
 access needed.
 
-Either way the install detail should list **5 skills** at version **2.2.0**.
+Either way the install detail should list **5 skills** at version **2.2.1**.
 
 > **Upgrading?** Remove the old entry before installing the new one, or Claude keeps serving the cached
 > version. **Added the marketplace before the rename?**

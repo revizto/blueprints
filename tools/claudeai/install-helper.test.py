@@ -78,6 +78,17 @@ for skill_dir, asset, page, claudeai in TARGETS:
     check(r.returncode != 0 and out == ca, claudeai + ': Path A refuses a blank name for any one of several connectors')
     r, out, _ = run([PFX, 'Revizto Sydney MCP'], ca_p)
     check(r.returncode == 0 and 'Revizto Sydney MCP' in out, claudeai + ': Path A accepts a named connector')
+    # hosts that list tools by connector name (2026-12-17): the prefix is mcp__<Name>__, with no uuid anywhere
+    NPFX = 'mcp__Revizto_Sydney_MCP__'
+    r, out, _ = run([NPFX, 'Revizto Sydney MCP'], ca_p)
+    got = readback(out) if r.returncode == 0 else []
+    check(r.returncode == 0 and len(got) == 1 and got[0]['prefix'] == NPFX and got[0].get('name') == 'Revizto Sydney MCP',
+          claudeai + ': Path A accepts a name-shaped prefix (mcp__Revizto_Sydney_MCP__)')
+    r, out, _ = run([NPFX, 'Revizto Sydney MCP', PFX, 'Revizto Ireland MCP'], ca_p)
+    check(r.returncode == 0 and [g['prefix'] for g in readback(out)] == [NPFX, PFX], claudeai + ': a name-shaped and a uuid prefix together, in order')
+    for bad in ['mcp__Revizto__Sydney__', 'mcp___Sydney__', 'mcp__Sydney___', 'mcp__Revizto Sydney__']:
+        r, out, _ = run([bad, 'n'], ca_p)
+        check(r.returncode != 0 and out == ca, claudeai + ': a prefix the page could not route is refused ' + repr(bad))
 check(not os.path.exists(CANARY), 'no name ran a command')
 shutil.rmtree(TMP, ignore_errors=True)
 print('\n%s' % ('all passed' if not fails else '%d FAILED' % fails))

@@ -35,7 +35,7 @@ If a licence can't be read, the dashboard explains the actual cause: the account
 
 ## Finding a connector's prefix
 
-Each connection exposes its tools with a unique `mcp__<connector-id>__` prefix — that string goes in the `prefix` field above. To read it, in the Cowork session (with the connector connected) ask Claude to *"list the Revizto MCP tool names you can call"*; the leading segment up to and including the trailing `__` (e.g. `mcp__1a2b3c4d-5e6f-7890-abcd-ef1234567890__`) is the prefix. Multiple connected regions show multiple distinct prefixes. The install skill reads these automatically; do it by hand only to verify or when configuring outside a Cowork install.
+Each connection exposes its tools with a unique `mcp__<connector-id>__` prefix — that string goes in the `prefix` field above. To read it, in the Cowork session (with the connector connected) ask Claude to *"list the Revizto MCP tool names you can call"*; the leading segment up to and including the trailing `__` (e.g. `mcp__1a2b3c4d-5e6f-7890-abcd-ef1234567890__`) is the prefix. Multiple connected regions show multiple distinct prefixes. The install skill reads these automatically; do it by hand only to verify or when configuring outside a Cowork install. Depending on the host, that segment is the connector's id (`mcp__1a2b3c4d-…__`) or its name with spaces as underscores (`mcp__Revizto_Sydney_MCP__`); both work, and you never need to look up an id.
 
 > **Note:** the dashboard routes by the `mcp__<id>__` prefix, which is per-user and derived in the artifact runtime. Configure `CONFIG.connectors` with the real per-install prefix (the install skill reads it for you). Flag it if a clearly-connected connection won't resolve.
 

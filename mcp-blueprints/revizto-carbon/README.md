@@ -10,7 +10,7 @@ It is a design-stage screening figure, not an EPD-verified assessment.
 Reading a project needs the Revizto MCP connector, and is **read-only, always**: this build has no write path
 to Revizto. It ships no sample data: every figure comes from a live read of your own project.
 
-**Status:** `v1.0.0`. Version history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** `v1.0.1`. Version history in [CHANGELOG.md](CHANGELOG.md).
 
 > ### Upgrading? Re-run the install skill.
 >
@@ -83,7 +83,7 @@ add a second one.
 off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
 Then install **revizto-project-intelligence-carbon**.
 
-The install detail should list **1 skill** at version **1.0.0**.
+The install detail should list **1 skill** at version **1.0.1**.
 
 > **Upgrading?** Remove the old entry before installing the new one, or Claude keeps serving the cached
 > version.
@@ -113,7 +113,7 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 - **Live data:** if the Connections panel opens, choose your Revizto connector. The **Terms** gate then opens,
   before anything is read. Accept it and allow the Revizto tools when the artifact asks; then choose a licence and
   project and press **Read materials**.
-- The footer reads **build … · Carbon 1.0.0**, and **About** reads **Version 1.0.0**.
+- The footer reads **build … · Carbon 1.0.1**, and **About** reads **Version 1.0.1**.
 
 ### Troubleshooting
 

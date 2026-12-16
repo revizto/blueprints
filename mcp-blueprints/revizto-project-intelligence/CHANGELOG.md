@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.1 — 2026-12-17 (installs on hosts that name connectors; dashboard build `2026-12-17.1`)
+
+A fix release. Re-install the dashboard to pick it up.
+
+- **Installs where Claude names a connector's tools by connector name.** Cowork now lists a connector's tools as
+  `mcp__Revizto_Sydney_MCP__list_licenses`, with no connector id anywhere. The install skill stopped there as
+  "host not supported", or asked for an id the user cannot see, and the dashboard's claude.ai build refused every
+  call on such a prefix. The skill now installs whatever prefix the session's tool names carry and never asks for an
+  id or uuid; the page routes each call by the installed prefix, id-shaped or name-shaped, to the connector's display
+  name. Id-shaped prefixes work as before.
+- **The connection panel's Add box takes a connector name** (as Claude lists its tools, or as typed with spaces) as
+  well as an id, and no longer says a name won't work.
+- **Blueprint design skill:** a page you build with it routes name-shaped prefixes the same way (`conn-core.js`, the
+  claude.ai shims and `install_connectors.py`).
+
 ## 2.2.0 — 2026-12-13 (adds the Blueprint design skill; dashboard unchanged, build `2026-12-07.1`)
 
 A new skill, `blueprint-design`, ships in this plugin. The dashboard is unchanged, so there is nothing to re-install.

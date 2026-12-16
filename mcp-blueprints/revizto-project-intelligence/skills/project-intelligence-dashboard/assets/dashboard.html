@@ -1872,7 +1872,7 @@ const CONFIG={connectors:[
     MCP server is its own connection: the Blueprint reads from exactly ONE at a time and you choose
     which in the MCP Server panel. Leaving this empty is valid - the Blueprint shows a connect CTA and
     a connection can be added at runtime from that panel. */
-],readOnly:false,tcsVersion:"2.0",buildStamp:"2026-12-07.1",version:"2.1.0"};
+],readOnly:false,tcsVersion:"2.0",buildStamp:"2026-12-17.1",version:"2.2.1"};
 /* (WS21 licence-first commentary removed 2026-07-29 — it asserted the opposite of the WS28 model above:
    "users pick a LICENCE, never a connector", every connection probed, serving connection auto-resolved.
    WS28 dedicates one connection explicitly. missing:[] still means recon-verified tool gaps. Consent is
@@ -1888,14 +1888,15 @@ const CONFIG={connectors:[
    connector ids. Validate on the way IN (reject at the Add box) and on the way OUT (purge legacy junk once). */
 const CONN_UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function connIdOf(p){var m=String(p||"").match(/^mcp__(.+?)__$/);return m?m[1]:"";}
-function isConnPrefix(p){return CONN_UUID_RE.test(connIdOf(p));}
+const CONN_NAME_RE=/^[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*$/;/* a host that lists tools by connector name: mcp__Revizto_Sydney_MCP__ */
+function isConnPrefix(p){var id=connIdOf(p);return CONN_UUID_RE.test(id)||CONN_NAME_RE.test(id);}
 function loadUserConns(){try{var a=JSON.parse(localStorage.getItem("rvz_userconns")||"[]");if(!Array.isArray(a))return [];
   var ok=a.filter(function(x){return typeof x==="string"&&isConnPrefix(x);});
   if(ok.length!==a.length)saveUserConns(ok);/* one-time self-heal: drop malformed entries so they stop being probed */
   return ok;}catch(e){return [];}}
 function saveUserConns(a){try{localStorage.setItem("rvz_userconns",JSON.stringify(a));}catch(e){}}
-function normPrefix(s){s=String(s||"").trim();if(!s)return"";var m=s.match(/mcp__(.+?)__/);var id=m?m[1]:s;
-  return CONN_UUID_RE.test(id)?"mcp__"+id+"__":"";}
+function normPrefix(s){s=String(s||"").trim();if(!s)return"";var m=s.match(/mcp__(.+?)__/);var id=m?m[1]:s.replace(/\s+/g,"_");
+  return CONN_UUID_RE.test(id)?"mcp__"+id+"__":CONN_NAME_RE.test(id)?"mcp__"+id+"__":"";}
 (function(){loadUserConns().forEach(function(p){if(!CONFIG.connectors.some(function(c){return c.prefix===p;}))CONFIG.connectors.push({prefix:p,wsHost:"ws.revizto.com",missing:[],user:true});});})();
 let CONN_SEEN=(function(){try{return JSON.parse(localStorage.getItem("rvz_connstate")||"{}")||{};}catch(e){return {};}})();/* last-seen per-connection health, restored so the panel shows continuity instead of a blank start */
 /* QA: persisted the RETIRED {ok,count} shape, so every entry serialised as {ok:false,count:0} and
@@ -1904,7 +1905,7 @@ let CONN_SEEN=(function(){try{return JSON.parse(localStorage.getItem("rvz_connst
 function saveConnState(){try{var o={};Object.keys(CONNSTATE||{}).forEach(function(p){var x=CONNSTATE[p];if(!x)return;
   o[p]={state:x.state||"",licCount:x.licCount||0,regions:x.regions||[],email:(x.who&&x.who.email)||"",t:Date.now(),kt:(x.kind&&x.kind.t)||""};});
   localStorage.setItem("rvz_connstate",JSON.stringify(o));CONN_SEEN=o;}catch(e){}}
-function addUserConn(raw){var p=normPrefix(raw);if(!p)return{err:"That isn't a connector id. Paste the uuid (8-4-4-4-12) or the full mcp__<uuid>__ prefix — a name like “ireland” won't work."};if((CONFIG.connectors||[]).some(function(c){return c.prefix===p;}))return{err:"That connection is already configured"};var a=loadUserConns();if(a.indexOf(p)<0){a.push(p);saveUserConns(a);}CONFIG.connectors.push({prefix:p,wsHost:"ws.revizto.com",missing:[],user:true});return{ok:p};}
+function addUserConn(raw){var p=normPrefix(raw);if(!p)return{err:"That isn't a Revizto MCP connection. Enter the connector's name as Claude lists its tools (mcp__<name>__…, e.g. Revizto_Sydney_MCP), or its id."};if((CONFIG.connectors||[]).some(function(c){return c.prefix===p;}))return{err:"That connection is already configured"};var a=loadUserConns();if(a.indexOf(p)<0){a.push(p);saveUserConns(a);}CONFIG.connectors.push({prefix:p,wsHost:"ws.revizto.com",missing:[],user:true});return{ok:p};}
 const REGION_NAMES={"ap-southeast-2":"ANZ / APAC (Sydney)","ali-me-central-1":"KSA (Riyadh)","me-central-1":"KSA (Riyadh)","us-east-1":"North America (USA)","virginia":"North America (USA)","canada":"Canada","eu-west-1":"Europe (Ireland)","ireland":"Europe (Ireland)","london":"United Kingdom","frankfurt":"UAE (Frankfurt)","saopaulo":"South America (Brazil)","singapore":"Southeast Asia (Singapore)","sydney":"ANZ (Australia)","tokyo":"Japan","ksa":"KSA","zurich":"Switzerland"};
 function regionName(c){return REGION_NAMES[c]||c||"—";}
 /* WS28: the DEDICATED connection is the root of all state. Licence + project selections are scoped to

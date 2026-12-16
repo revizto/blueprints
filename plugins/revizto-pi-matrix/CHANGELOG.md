@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.4 — Installs on hosts that name connectors (17 December 2026)
+
+A fix release. Re-install to pick it up.
+
+- **Installs where Claude names a connector's tools by connector name.** Cowork now lists a connector's tools as
+  `mcp__Revizto_Sydney_MCP__list_licenses`, with no connector id anywhere. The install skill stopped there as
+  "host not supported", or asked for an id the user cannot see, and the claude.ai build refused every call on such a
+  prefix. The skill now installs whatever prefix the session's tool names carry and never asks for an id or uuid; the
+  page routes each call by the installed prefix, id-shaped or name-shaped, to the connector's display name. Id-shaped
+  prefixes work as before.
+- **The connection panel's Add box takes a connector name** (as Claude lists its tools, or as typed with spaces) as
+  well as an id, and no longer says a name won't work.
+
 ## 1.0.3 — Re-check asks the server again (7 December 2026)
 
 A fix release, from the review of 1.0.2.

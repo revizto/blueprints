@@ -10,13 +10,17 @@
 (function(){
   /* RELEASE: no connector is baked in. The install skill writes each connector's display name beside
      its prefix in the page's own connector table; NAMES reads that table at call time. */
+  /* A connector prefix is mcp__<id>__: <id> is the connector's uuid where the host lists tools by id, or its
+     name (spaces as underscores) where the host lists them by name, e.g. mcp__Revizto_Sydney_MCP__. A call is
+     routed by the configured prefix it starts with, so both shapes reach the connector by its display name. */
+  var ID_PFX = /^mcp__[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*__$/;
   function NAMES_OF(){
     var out = {};
     try{
       var list = /*@@RVZ_CONNECTOR_TABLE@@*/;
       (list || []).forEach(function(c){
-        var m = c && /^mcp__([0-9a-f-]{36})__$/i.exec(String(c.prefix || ""));
-        if(m && c.name) out[m[1].toLowerCase()] = String(c.name);
+        var p = String((c && c.prefix) || "");
+        if(ID_PFX.test(p) && c.name) out[p.toLowerCase()] = String(c.name);
       });
     }catch(e){}
     return out;
@@ -67,10 +71,12 @@
   }
   window.RVZ_BRIDGE = {
     callMcpTool: function(fullName, args){
-      var m = /^mcp__([0-9a-f-]{36})__(.+)$/i.exec(String(fullName||""));
-      if(!m) return Promise.resolve(errResult("Unknown tool: " + fullName));
-      var server = NAMES_OF()[m[1].toLowerCase()], tool = m[2];
-      if(!server) return Promise.resolve(errResult("Failed to parse SSE message (connector " + m[1] + " has no connector name in this install; run the install skill again)"));
+      var f = String(fullName||""), lf = f.toLowerCase(), names = NAMES_OF(), pfx = "";
+      Object.keys(names).forEach(function(p){ if(lf.indexOf(p) === 0 && lf.length > p.length && p.length > pfx.length) pfx = p; });
+      var m = /^mcp__([A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*)__(.+)$/.exec(f);
+      if(!pfx && !m) return Promise.resolve(errResult("Unknown tool: " + fullName));
+      if(!pfx) return Promise.resolve(errResult("Failed to parse SSE message (connector " + m[1] + " has no connector name in this install; run the install skill again)"));
+      var server = names[pfx], tool = f.slice(pfx.length);
       if(!TOOLS[tool]) return Promise.resolve(errResult("Unknown tool: " + tool + " is not declared by this page"));
       return mcpP.then(function(mcp){
         if(!mcp) throw new Error("No MCP bridge in this host");

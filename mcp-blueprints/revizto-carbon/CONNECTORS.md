@@ -34,7 +34,7 @@ const CONNECTORS=[{prefix:"mcp__<your-connector-id>__",env:"prod",origin:"curren
 ```
 
 Each connection exposes its tools with a unique `mcp__<connector-id>__` prefix. The install skill reads it for you,
-and on the Artifact-tool path it also writes the connector's display name (`name`), which the artifact uses to reach it.
+and on the Artifact-tool path it also writes the connector's display name (`name`), which the artifact uses to reach it. Depending on the host, that segment is the connector's id (`mcp__1a2b3c4d-…__`) or its name with spaces as underscores (`mcp__Revizto_Sydney_MCP__`); both work, and you never need to look up an id.
 
 Terms acceptance is recorded **per connection, at the first live read**, on this device.
 

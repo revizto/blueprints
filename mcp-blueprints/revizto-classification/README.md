@@ -17,7 +17,7 @@ Objects come from a Revizto *Export object properties to CSV* file (no connector
 route) or from a live read through the Revizto MCP connector (optional, **read-only**). It ships no sample data.
 This build has no write path to Revizto.
 
-**Status:** `v1.0.0`. Version history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** `v1.0.1`. Version history in [CHANGELOG.md](CHANGELOG.md).
 
 > ### Upgrading? Re-run the install skill.
 >
@@ -92,7 +92,7 @@ add a second one.
 off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
 Then install **revizto-project-intelligence-classification**.
 
-The install detail should list **1 skill** at version **1.0.0**.
+The install detail should list **1 skill** at version **1.0.1**.
 
 > **Upgrading?** Remove the old entry before installing the new one, or Claude keeps serving the cached
 > version.
@@ -119,7 +119,7 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
 
 - The Classification Blueprint opens on **Source**: drop an export CSV or read live.
 - The **Terms** gate appears before the first file or live read. Accept it, and the read runs.
-- The footer reads **build … · Classification 1.0.0**, and **About** reads **Version 1.0.0**.
+- The footer reads **build … · Classification 1.0.1**, and **About** reads **Version 1.0.1**.
 
 ### Troubleshooting
 

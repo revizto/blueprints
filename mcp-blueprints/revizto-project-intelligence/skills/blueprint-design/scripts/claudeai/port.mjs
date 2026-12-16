@@ -392,6 +392,7 @@ export function port(product, src) {
     throw new PortError('a native dialog survives (the claude.ai viewer blocks confirm, alert and prompt)');
   }
   if (/mcp__[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(out)) throw new PortError('a connector id is baked in');
+  if (/prefix\s*:\s*"mcp__[A-Za-z0-9]/.test(out)) throw new PortError('a connector name is baked in');   // hosts that list tools by name (2026-12-17)
   if (/^<!doctype|<html[\s>]|<\/?body>|<\/?head>/im.test(outsideScripts(out))) {
     throw new PortError('a document skeleton tag survives (the Artifact tool supplies it)');
   }
@@ -439,6 +440,7 @@ export function selftest() {
   refuses('matrix: second app script', () => port('matrix', m.replace('</style>\n</head>', '</style>\n<script></script>\n</head>')));
   refuses('matrix: file picker back', () => port('matrix', m.replace('<script>', '<script>const HOST_FILE_PICKER=1;')));
   refuses('matrix: a baked connector', () => port('matrix', m.replace('/*@@INSTALL_CONNECTORS@@*/', '/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__' + ['1a2b3c4d', '1111', '2222', '3333', '444455556666'].join('-') + '__"}')));
+  refuses('matrix: a baked connector name', () => port('matrix', m.replace('/*@@INSTALL_CONNECTORS@@*/', '/*@@INSTALL_CONNECTORS@@*/{prefix:"mcp__Revizto_Sydney_MCP__"}')));
   refuses('matrix: native alert', () => port('matrix', m.replace('</script>', 'alert("x");</script>')));
   refuses('matrix: native confirm through window', () => port('matrix', m.replace('</script>', 'window.confirm ("x");</script>')));
   refuses('matrix: nobridge remedy moved', () => port('matrix', m.replace('Open this artifact inside Cowork.', 'Open this artifact in Cowork.')));

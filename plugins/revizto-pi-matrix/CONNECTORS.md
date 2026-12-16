@@ -38,7 +38,7 @@ const CONNECTORS=[{prefix:"mcp__<your-connector-id>__",env:"prod",origin:"curren
 
 Each connection exposes its tools with a unique `mcp__<connector-id>__` prefix. The install skill reads
 it for you; to see it yourself, ask Claude to *"list the Revizto MCP tool names you can call"* — the
-leading segment up to and including the trailing `__` is the prefix.
+leading segment up to and including the trailing `__` is the prefix. Depending on the host, that segment is the connector's id (`mcp__1a2b3c4d-…__`) or its name with spaces as underscores (`mcp__Revizto_Sydney_MCP__`); both work, and you never need to look up an id.
 
 Terms acceptance is recorded **per connection, at the first live read**, on this device.
 

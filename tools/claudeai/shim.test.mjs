@@ -142,7 +142,7 @@ await run('classification', F, 'CONNECTORS', 'var CONNECTORS=[' + entry + '];');
       ['a write the shim sends twice', s => s.replace(CALL, 'mcp.callTool(server, tool, args || {}).catch(function(){}); ' + CALL)],
       ['an undeclared write added to the shim\'s list', s => s.replace('var TOOLS = {', 'var TOOLS = {delete_issue:1,')],
       ['the declared-tool check removed', s => s.replace('if(!TOOLS[tool]) return', 'if(false) return')],
-      ['the install-name check removed', s => s.replace('if(!server) return Promise.resolve(', 'if(!server) server = "Revizto Sydney MCP"; if(false) return Promise.resolve(')],
+      ['the install-name check removed', s => s.replace('if(!pfx) return Promise.resolve(', 'if(!pfx) { pfx = "mcp__" + m[1].toLowerCase() + "__"; names[pfx] = "Revizto Sydney MCP"; } if(false) return Promise.resolve(')],
       ['a declined consent turned into an ordinary error', s => s.replace('throw new Error("No MCP bridge: connector access was not granted', 'return errResult("No MCP bridge: connector access was not granted')],
     ];
     for (const [name, fn] of SHIM_MUTANTS) {
@@ -150,6 +150,55 @@ await run('classification', F, 'CONNECTORS', 'var CONNECTORS=[' + entry + '];');
       if (m === mshim) { ok('migrator self-test: the mutant "' + name + '" applies to the shim', false, 'the shim moved: re-anchor it'); continue; }
       const red = (await migratorWrites(m)).some(r => !r[1]);
       ok('migrator self-test: "' + name + '" turns a write check red', red);
+    }
+  }
+}
+// Connector-name hosts (2026-12-17). Claude now lists a connector's tools as mcp__<Connector_Name>__<tool>
+// (e.g. mcp__Revizto_Sydney_MCP__list_accounts), with no uuid anywhere, and the install skill writes that prefix.
+// Each shim must route such a prefix by its install name, keep refusing an unnamed one, and still route a uuid
+// prefix beside it. Then the old uuid-only routing is put back into a copy of each shim and must turn a check red.
+{
+  const NAME = 'mcp__Revizto_Sydney_MCP__', NAME2 = 'mcp__Revizto_Ireland_MCP__';
+  async function names(shim, tableVar) {
+    const out = [], chk = (n, c, d = '') => out.push([n, !!c, d]);
+    const calls = [];
+    const mcp = { callTool: async (server, tool, args) => { calls.push([server, tool, args]); return { payload: { ok: true, tool } }; } };
+    const win = { claude: { use: async n => n === 'mcp' ? mcp : n === 'sample' ? (async () => ({ text: '' })) : n === 'downloads' ? { save: async () => {} } : null },
+      localStorage: { setItem(){}, removeItem(){}, getItem(){ return null; } } };
+    const tbl = '[{prefix:"' + NAME + '",name:"Revizto Sydney MCP"},{prefix:"mcp__' + ID + '__",name:"Revizto Ireland MCP"}]';
+    const decl = tableVar === 'CONFIG' ? 'var CONFIG={connectors:' + tbl + '};' : 'var CONNECTORS=' + tbl + ';';
+    let w; try { w = new Function('window', 'document', decl + '\n' + shim + '\n;return window;')(win, { body: { classList: { add(){} } } }); }
+    catch (e) { return [['the shim runs', false, e.message]]; }
+    await new Promise(r => setTimeout(r, 20));
+    const B = w.RVZ_BRIDGE;
+    let r = await B.callMcpTool(NAME + 'list_accounts', {});
+    chk('a name-shaped prefix routes by its install name and the full tool name', !r.isError && calls[0] && calls[0][0] === 'Revizto Sydney MCP' && calls[0][1] === 'list_accounts', JSON.stringify([r, calls[0]]));
+    r = await B.callMcpTool('mcp__' + ID + '__list_projects', {});
+    chk('a uuid prefix beside it still routes by its own name', !r.isError && calls[1] && calls[1][0] === 'Revizto Ireland MCP' && calls[1][1] === 'list_projects', JSON.stringify([r, calls[1]]));
+    const n = calls.length; r = await B.callMcpTool(NAME2 + 'list_accounts', {});
+    chk('a name-shaped prefix the install did not name is refused with the classified message, never sent',
+      calls.length === n && r.isError && /Failed to parse SSE message \(connector Revizto_Ireland_MCP has no connector name/.test(r.content[0].text), JSON.stringify(r));
+    r = await B.callMcpTool(NAME + 'delete_everything', {});
+    chk('an undeclared tool on a name-shaped prefix is refused before the platform', calls.length === n && r.isError && /Unknown tool/.test(r.content[0].text), JSON.stringify(r));
+    r = await B.callMcpTool('list_accounts', {});
+    chk('a bare tool name is still an unknown tool', calls.length === n && r.isError && /Unknown tool/.test(r.content[0].text), JSON.stringify(r));
+    return out;
+  }
+  const UUID_ONLY = [
+    ['names keyed by uuid only', s => s.replace('if(ID_PFX.test(p) && c.name)', 'if(/^mcp__[0-9a-f-]{36}__$/i.test(p) && c.name)')],
+    ['calls parsed by uuid only', s => s.replace('var m = /^mcp__([A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*)__(.+)$/.exec(f);', 'var m = /^mcp__([0-9a-f-]{36})__(.+)$/i.exec(f); if(!m) pfx = "";')],
+  ];
+  const PRODUCTS = [['matrix', M, 'CONNECTORS'], ['blueprint', Bp, 'CONFIG'], ['carbon', C, 'CONNECTORS'], ['classification', F, 'CONNECTORS'],
+    ['migrator', path.join(REPO, 'mcp-blueprints/revizto-issue-migrator/skills/project-intelligence-issue-migrator/assets/issue-migrator-claudeai.html'), 'CONNECTORS']];
+  for (const [product, file, tv] of PRODUCTS) {
+    const shim = shimScript(fs.readFileSync(file, 'utf8'));
+    const base = await names(shim, tv);
+    base.forEach(([n, c, d]) => ok(product + ': ' + n, c, d));
+    if (!base.every(r => r[1])) continue;
+    for (const [name, fn] of UUID_ONLY) {
+      const m = fn(shim);
+      if (m === shim) { ok(product + ' self-test: the mutant "' + name + '" applies to the shim', false, 'the shim moved: re-anchor it'); continue; }
+      ok(product + ' self-test: "' + name + '" turns a connector-name check red', (await names(m, tv)).some(r => !r[1]));
     }
   }
 }

@@ -11,7 +11,7 @@ It reads and writes through the Revizto MCP connector, source and target on the 
 read-only every session**: nothing is written until you switch Read-only off, review the run and sign it off with your
 name and a reason. It ships no sample data: everything it shows comes from a live read of your own projects.
 
-**Status:** `v1.0.0`. Version history in [CHANGELOG.md](CHANGELOG.md).
+**Status:** `v1.0.1`. Version history in [CHANGELOG.md](CHANGELOG.md).
 
 > ### Upgrading? Re-run the install skill.
 >
@@ -81,7 +81,7 @@ add a second one.
 off. Older Cowork layouts: **Directory → Plugins → Personal → +**, then **Sync**.
 Then install **revizto-project-intelligence-issue-migrator**.
 
-The install detail should list **1 skill** at version **1.0.0**.
+The install detail should list **1 skill** at version **1.0.1**.
 
 > **Upgrading?** Remove the old entry before installing the new one, or Claude keeps serving the cached
 > version.
@@ -110,7 +110,7 @@ If Claude starts *designing* one instead, the skill is not enabled — go back t
   before anything is read. Accept it and allow the Revizto tools when the artifact asks; then choose the source and
   target projects and press **Find issues**.
 - **Read-only** shows on, and **Review and run** says nothing can be written until you switch it off.
-- The footer reads **build … · Issue Migrator 1.0.0**, and **About** reads **Version 1.0.0**.
+- The footer reads **build … · Issue Migrator 1.0.1**, and **About** reads **Version 1.0.1**.
 
 ### Troubleshooting
 
