@@ -14,6 +14,9 @@ A fix release. Re-install the dashboard to pick it up.
   well as an id, and no longer says a name won't work.
 - **Blueprint design skill:** a page you build with it routes name-shaped prefixes the same way (`conn-core.js`, the
   claude.ai shims and `install_connectors.py`).
+- **The Add box keeps a whole connector name** (PR #18 review): `mcp__Revizto_<uuid>__…` is that name, never the uuid
+  inside it; a uuid is fished out of free text only when nothing else parses. **On claude.ai the Add box refuses a connector
+  the install did not name**, with the re-install remedy, instead of reporting success for a connection it cannot read.
 - **Release checks refuse a baked connector in any spelling** (PR #18 review): the port and the design skill's
   G-NOID now catch a name-shaped prefix as well as a uuid, under a bare, double- or single-quoted `prefix` key, in any
   quote style, or as a string value; the Matrix's connector table must ship empty, as the others' already did.

@@ -180,6 +180,8 @@ await run('classification', F, 'CONNECTORS', 'var CONNECTORS=[' + entry + '];');
       calls.length === n && r.isError && /Failed to parse SSE message \(connector Revizto_Ireland_MCP has no connector name/.test(r.content[0].text), JSON.stringify(r));
     r = await B.callMcpTool(NAME + 'delete_everything', {});
     chk('an undeclared tool on a name-shaped prefix is refused before the platform', calls.length === n && r.isError && /Unknown tool/.test(r.content[0].text), JSON.stringify(r));
+    chk('routes() names exactly the installed prefixes, uuid or name, any case',
+      B.routes && B.routes(NAME) && B.routes(NAME.toUpperCase()) && B.routes('mcp__' + ID + '__') && !B.routes(NAME2) && !B.routes(''), typeof B.routes);
     r = await B.callMcpTool('list_accounts', {});
     chk('a bare tool name is still an unknown tool', calls.length === n && r.isError && /Unknown tool/.test(r.content[0].text), JSON.stringify(r));
     return out;

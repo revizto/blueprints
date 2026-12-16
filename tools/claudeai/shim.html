@@ -70,6 +70,8 @@
     return errResult(msg);   /* tool_error and the rest: the server's own words, classified by conn-core */
   }
   window.RVZ_BRIDGE = {
+    /* a prefix this page can reach: one the install named (the Add box refuses any other) */
+    routes: function(prefix){ return !!NAMES_OF()[String(prefix || "").toLowerCase()]; },
     callMcpTool: function(fullName, args){
       var f = String(fullName||""), lf = f.toLowerCase(), names = NAMES_OF(), pfx = "";
       Object.keys(names).forEach(function(p){ if(lf.indexOf(p) === 0 && lf.length > p.length && p.length > pfx.length) pfx = p; });

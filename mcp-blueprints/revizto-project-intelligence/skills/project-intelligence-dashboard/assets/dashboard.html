@@ -1896,7 +1896,7 @@ function loadUserConns(){try{var a=JSON.parse(localStorage.getItem("rvz_userconn
   return ok;}catch(e){return [];}}
 function saveUserConns(a){try{localStorage.setItem("rvz_userconns",JSON.stringify(a));}catch(e){}}
 function normPrefix(s){s=String(s||"").trim();if(!s)return"";var m=s.match(/mcp__(.+?)__/);var id=m?m[1]:s.replace(/\s+/g,"_");
-  return CONN_UUID_RE.test(id)?"mcp__"+id+"__":CONN_NAME_RE.test(id)?"mcp__"+id+"__":"";}
+  if(CONN_UUID_RE.test(id))return"mcp__"+id+"__";if(CONN_NAME_RE.test(id))return"mcp__"+id+"__";var u=s.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);return u?"mcp__"+u[0]+"__":"";}
 (function(){loadUserConns().forEach(function(p){if(!CONFIG.connectors.some(function(c){return c.prefix===p;}))CONFIG.connectors.push({prefix:p,wsHost:"ws.revizto.com",missing:[],user:true});});})();
 let CONN_SEEN=(function(){try{return JSON.parse(localStorage.getItem("rvz_connstate")||"{}")||{};}catch(e){return {};}})();/* last-seen per-connection health, restored so the panel shows continuity instead of a blank start */
 /* QA: persisted the RETIRED {ok,count} shape, so every entry serialised as {ok:false,count:0} and
@@ -1905,7 +1905,7 @@ let CONN_SEEN=(function(){try{return JSON.parse(localStorage.getItem("rvz_connst
 function saveConnState(){try{var o={};Object.keys(CONNSTATE||{}).forEach(function(p){var x=CONNSTATE[p];if(!x)return;
   o[p]={state:x.state||"",licCount:x.licCount||0,regions:x.regions||[],email:(x.who&&x.who.email)||"",t:Date.now(),kt:(x.kind&&x.kind.t)||""};});
   localStorage.setItem("rvz_connstate",JSON.stringify(o));CONN_SEEN=o;}catch(e){}}
-function addUserConn(raw){var p=normPrefix(raw);if(!p)return{err:"That isn't a Revizto MCP connection. Enter the connector's name as Claude lists its tools (mcp__<name>__…, e.g. Revizto_Sydney_MCP), or its id."};if((CONFIG.connectors||[]).some(function(c){return c.prefix===p;}))return{err:"That connection is already configured"};var a=loadUserConns();if(a.indexOf(p)<0){a.push(p);saveUserConns(a);}CONFIG.connectors.push({prefix:p,wsHost:"ws.revizto.com",missing:[],user:true});return{ok:p};}
+function addUserConn(raw){var p=normPrefix(raw);if(!p)return{err:"That isn't a Revizto MCP connection. Enter the connector's name as Claude lists its tools (mcp__<name>__…, e.g. Revizto_Sydney_MCP), or its id."};if((CONFIG.connectors||[]).some(function(c){return c.prefix===p;}))return{err:"That connection is already configured"};var rt=(window.RVZ_BRIDGE&&typeof window.RVZ_BRIDGE.routes==="function")?window.RVZ_BRIDGE.routes:null;if(rt&&!rt(p))return{err:"This page reaches only the Revizto connectors named when it was installed. To add " + connIdOf(p) + ", re-run the install skill with that connector connected."};var a=loadUserConns();if(a.indexOf(p)<0){a.push(p);saveUserConns(a);}CONFIG.connectors.push({prefix:p,wsHost:"ws.revizto.com",missing:[],user:true});return{ok:p};}
 const REGION_NAMES={"ap-southeast-2":"ANZ / APAC (Sydney)","ali-me-central-1":"KSA (Riyadh)","me-central-1":"KSA (Riyadh)","us-east-1":"North America (USA)","virginia":"North America (USA)","canada":"Canada","eu-west-1":"Europe (Ireland)","ireland":"Europe (Ireland)","london":"United Kingdom","frankfurt":"UAE (Frankfurt)","saopaulo":"South America (Brazil)","singapore":"Southeast Asia (Singapore)","sydney":"ANZ (Australia)","tokyo":"Japan","ksa":"KSA","zurich":"Switzerland"};
 function regionName(c){return REGION_NAMES[c]||c||"—";}
 /* WS28: the DEDICATED connection is the root of all state. Licence + project selections are scoped to

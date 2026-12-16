@@ -1258,6 +1258,8 @@ input[type=checkbox]:disabled,input[type=radio]:disabled{cursor:not-allowed;opac
     return errResult(msg);   /* tool_error and the rest: the server's own words, classified by conn-core */
   }
   window.RVZ_BRIDGE = {
+    /* a prefix this page can reach: one the install named (the Add box refuses any other) */
+    routes: function(prefix){ return !!NAMES_OF()[String(prefix || "").toLowerCase()]; },
     callMcpTool: function(fullName, args){
       var f = String(fullName||""), lf = f.toLowerCase(), names = NAMES_OF(), pfx = "";
       Object.keys(names).forEach(function(p){ if(lf.indexOf(p) === 0 && lf.length > p.length && p.length > pfx.length) pfx = p; });
@@ -1433,10 +1435,11 @@ function loadConns() {
 function saveConns(a) { lsSet(LS_CONN_KEY(), JSON.stringify(a || [])); }
 function normPrefix(raw) {
   var s = String(raw || "").trim();
-  var m = s.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
-  if (m) return "mcp__" + m[0].toLowerCase() + "__";
   var t = s.match(/^mcp__([A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*)__/), id = t ? t[1] : s.replace(/\s+/g, "_");
-  return CONN_NAME_RE.test(id) ? ("mcp__" + id + "__") : "";
+  if (CONN_UUID_RE.test(id)) return "mcp__" + id.toLowerCase() + "__";
+  if (CONN_NAME_RE.test(id)) return "mcp__" + id + "__";   /* a whole name first: mcp__Revizto_<uuid>__ is a NAME, not that uuid */
+  var m = s.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+  return m ? ("mcp__" + m[0].toLowerCase() + "__") : "";
 }
 function allConnectors() {
   var out = (HOSTCFG.connectors || []).slice();
@@ -1459,6 +1462,8 @@ function addUserConn(raw) {
   var p = normPrefix(raw);
   if (!p) return { err: "That isn't a Revizto MCP connection. Enter the connector's name as Claude lists its tools (mcp__<name>__…, e.g. Revizto_Sydney_MCP), or its id." };
   if (allConnectors().some(function (c) { return c.prefix === p; })) return { err: "That connection is already configured." };
+  var rt = (typeof window !== "undefined" && window.RVZ_BRIDGE && typeof window.RVZ_BRIDGE.routes === "function") ? window.RVZ_BRIDGE.routes : null;
+  if (rt && !rt(p)) return { err: "This page reaches only the Revizto connectors named when it was installed. To add " + connIdOf(p) + ", re-run the install skill with that connector connected." };   /* claude.ai: no install name, no route */
   var a = loadConns(); if (a.indexOf(p) < 0) { a.push(p); saveConns(a); }
   _connNames = null;                                   
   CONNSTATE[p] = { prefix: p, state: "unchecked", env: "prod" };

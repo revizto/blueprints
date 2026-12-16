@@ -10,6 +10,9 @@ A fix release. Re-install to pick it up.
   prefix. The skill now installs whatever prefix the session's tool names carry and never asks for an id or uuid; the
   page routes each call by the installed prefix, id-shaped or name-shaped, to the connector's display name. Id-shaped
   prefixes work as before.
+- **The Add box keeps a whole connector name** (PR #18 review): `mcp__Revizto_<uuid>__…` is that name, never the uuid
+  inside it; a uuid is fished out of free text only when nothing else parses. **On claude.ai the Add box refuses a connector
+  the install did not name**, with the re-install remedy, instead of reporting success for a connection it cannot read.
 - **The connection panel's Add box takes a connector name** (as Claude lists its tools, or as typed with spaces) as
   well as an id, and no longer says a name won't work.
 
